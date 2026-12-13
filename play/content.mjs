@@ -1,3 +1,4 @@
+import {OTHER_DIFFICULTY_IDS,gameSettings} from './difficulty-catalog.mjs';
 import {levelContent} from './level-content.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
 import {moreGames} from './more-content.mjs';
@@ -40,3 +41,40 @@ games.push(...extraGames,...moreGames,...newPreferenceTests,...preferenceTests);
 for(const game of games){if(levelContent[game.id])Object.assign(game,levelContent[game.id]);}
 
 for(const game of games){if(game.kind==='test')game.explain.push('상세 결과' +'는 실제 선택한 질문·보기의 근거, 주제별 해석과 구체적인 활동 두 가지를 보여 줍니다. 1등과 동점인 방향을 모두 해석하고, 다른 방향의 응답이 있으면 함께 나타난 취향도 따로 보여 줍니다. 이 해석은 표준화된 검사 결과가 아닌 자체 편집한 활동 아이디어입니다.');}
+
+for(const g of games){if(!OTHER_DIFFICULTY_IDS.includes(g.id))continue;const ds=['easy','normal','hard'].map(d=>gameSettings(g.id,d));g.how[0]='시작 전에 쉬움·보통·어려움을 선택합니다. '+g.how[0];g.explain.unshift(...ds.map((v,i)=>['쉬움','보통','어려움'][i]+': '+v.description+'.'));g.explain.push('별도 난이도 표시가 없는 아래 기본 규칙과 예시는 보통 기준입니다. 어려움의 제한시간은 화면에 표시되며, 풀이·되돌리기 도움은 사용할 수 없습니다. 난이도 바꾸기 또는 다시 시작으로 새로 도전할 수 있습니다.');}
+const revised={
+ 'number-rush':{name:'숫자 순서 도전',desc:'1부터 차례대로. 6·9·16칸 중 난이도를 골라 같은 조건끼리 기록을 겨뤄요.',how:['난이도를 고르고 시작하면 시간이 흐릅니다.','쉬움 6개·보통 9개·어려움 16개를 1부터 순서대로 누릅니다.','완료하면 닉네임과 기록이 같은 난이도의 순위에 자동 등록됩니다. 통신 실패 시 저장 여부를 화면에서 확인하세요.'],explain:['쉬움은 3열 2행, 보통은 3×3, 어려움은 4×4입니다. 배치는 한국 시간 매일 바뀌며 같은 날짜·난이도는 같습니다.','완료 시간이 짧을수록 높은 순위입니다. 순위는 서버가 입력 순서와 소요 시간을 검증합니다. 기존 1~9 기록은 보통에 보존합니다.','잘못 누르면 실수만 늘어나고 다음 숫자는 그대로입니다. 다른 화면으로 이동하면 기록 도전이 취소됩니다.'],example:['쉬움에서 1~6을 끝내면 종료됩니다. 어려움은 16까지 눌러야 종료됩니다.']},
+ 'room-maker':{how:['쉬움은 자유롭게 꾸밉니다. 보통은 보이는 배경·가구·액자 조건을 맞춥니다.','어려움은 조건을 기억한 뒤 가리기 버튼을 누르고 맞춥니다.','조건을 맞춘 뒤에도 자유롭게 수정하고 PNG로 저장할 수 있습니다.']},
+ 'profile-card':{how:['쉬움은 자유롭게 선택합니다. 보통은 배경·캐릭터 조건을 맞춥니다.','어려움은 조건을 기억하고 가린 뒤 맞춥니다. 닉네임은 자유입니다.','카드를 PNG로 저장할 수 있습니다. 입력한 이름은 서버로 보내지 않습니다.']},
+ 'water-jugs':{name:'물통으로 딱 맞추기'},'river-team':{name:'두 팀의 강 건너기'},'picture-logic':{name:'그림 논리 퍼즐'},'daily-lock':{name:'오늘의 숫자 자물쇠'},
+ 'peg-jump':{explain:['쉬움 5개·보통 9개·어려움 13개의 구슬로 시작합니다. 거꾸로 이동을 생성해 마지막 구슬 1개까지 풀 수 있는 판을 만듭니다.','구슬은 인접 구슬 하나를 뛰어넘어 빈칸으로 이동하며 뛰어넘은 구슬을 제거합니다. 대각선은 안 됩니다.']},
+ 'tower-hanoi':{explain:['쉬움 3개·보통 4개·어려움 5개 원반을 오른쪽 기둥으로 옮깁니다. 최소 이동은 각각 7·15·31회입니다.','작은 원반 위에 큰 원반을 놓을 수 없습니다. 어려움은 180초, 되돌리기 없이 진행합니다.']}
+};for(const g of games)if(revised[g.id])Object.assign(g,revised[g.id]);
+for(const id of ['three-in-row','four-in-row','flip-discs','dots-boxes','pawn-race']){const g=games.find(v=>v.id===id);g.how[0]='컴퓨터 대전이 기본이며 같은 기기 2인도 가능합니다. '+g.how[0];g.explain.push('난이도에 따른 컴퓨터 수 읽기 차이는 컴퓨터 대전에서 적용됩니다. 2인 모드에서도 어려움의 시간·도움 제한은 유지됩니다.');}
+
+const descriptions={
+ 'daily-lock':'세 자리부터 네 자리까지. 단서를 대조해 오늘의 숫자 암호를 찾으세요.',
+ 'matching-pairs':'4·6·8쌍 중 골라 같은 글자를 연결하세요. 어려움은 더 빠르게 닫힙니다.',
+ 'reaction-signal':'초록 신호 뒤 반응하세요. 난이도에 따라 반응 여유와 도전 횟수가 달라집니다.',
+ 'maze-path':'4×4부터 7×7까지. 벽을 피해 오른쪽 아래 출구에 도착하세요.',
+ 'peg-jump':'5·9·13개 구슬에서 시작해 마지막 하나만 남겨 보세요.',
+ 'tower-hanoi':'원반 3·4·5개를 순서대로 옮기세요. 큰 원반은 작은 원반 위에 놓을 수 없습니다.',
+ 'water-jugs':'작은 물통을 채우고 부어 목표량을 만드세요. 난이도마다 물통과 목표가 바뀝니다.',
+ 'river-team':'두 팀을 안전하게 건너게 하세요. 인원과 배 정원은 난이도에 따라 달라집니다.',
+ 'last-stone':'마지막 돌을 가져오면 승리. 돌 개수와 컴퓨터의 전략을 골라 도전하세요.',
+ 'pour-colors':'2·3·4색 물을 같은 색끼리 모으세요. 빈 병을 잘 활용해 보세요.',
+ 'typing-line':'짧은 문장부터 긴 문장까지. 띄어쓰기와 마침표를 맞춰 입력하세요.',
+ 'word-ladder':'한 번에 한 글자씩 바꾸세요. 난이도마다 출발·목표 단어가 달라집니다.',
+ 'picture-logic':'행과 열의 숫자 단서로 4×4·5×5·7×7 그림을 채우세요.',
+ 'mine-field':'작은 5×5부터 큰 8×8까지. 지뢰를 피하고 안전한 칸을 모두 여세요.',
+ 'word-search':'판 속에 숨은 단어를 찾아보세요. 난이도가 오르면 판과 단어가 늘어납니다.',
+ 'color-code':'3·4·5자리 색 암호를 단서로 추리하세요. 어려울수록 시도 횟수가 적습니다.'
+};for(const g of games){if(descriptions[g.id])g.desc=descriptions[g.id];if(g.id==='color-code')g.name='색 암호 맞추기';if(['four-in-row','flip-discs','dots-boxes','pawn-race'].includes(g.id))g.desc=g.desc.replace('한 화면에서 둘이 번갈아 둡니다.','컴퓨터 대전과 같은 기기 2인이 가능합니다.').replace('두 사람용','컴퓨터·2인용');if(g.id==='three-in-row')g.explain=g.explain.map(v=>v.replace('컴퓨터는 가능한 수를 끝까지 비교합니다.','어려움의 컴퓨터는 가능한 수를 끝까지 비교합니다.'));if(OTHER_DIFFICULTY_IDS.includes(g.id)&&!g.how[0].includes('난이도')&&!g.how[0].includes('쉬움'))g.how[0]='난이도를 고른 뒤 시작합니다. '+g.how[0];}
+const newHow={
+ 'water-jugs':['난이도를 고르면 물통 용량과 목표 리터가 표시됩니다.','채우기·비우기·붓기를 선택하세요. 붓기는 출발 통이 비거나 도착 통이 찰 때까지입니다.','어느 한 물통에 목표량을 정확히 남기면 완료합니다.'],
+ 'river-team':['난이도에 따라 두 팀 각 2·3·5명, 배 정원 2·2·3명입니다.','배에 탈 A·B팀 인원 조합을 선택해 건너갑니다. 빈 배는 이동하지 않습니다.','A팀이 있는 강가에서 B팀이 A팀보다 많아지지 않게 모두 건너세요.'],
+ 'picture-logic':['난이도에 따라 4×4·5×5·7×7 판을 고릅니다.','행·열의 숫자는 연속한 색칠 칸의 묶음입니다. 묶음 사이는 한 칸 이상 비웁니다.','칸을 눌러 색칠·X·빈칸을 바꾸고 그림 확인을 누릅니다.'],
+ 'word-search':['난이도를 골라 단어 목록을 확인합니다.','단어의 첫 칸과 마지막 칸을 누릅니다. 가로·세로·대각선 한 직선입니다.','목록의 모든 단어를 찾으면 완료합니다.'],
+ 'color-code':['난이도별 자리·색·시도 횟수를 확인합니다. 쉬움만 정답에 중복 색이 없습니다.','각 칸을 눌러 색을 바꾼 뒤 이 조합 확인을 누릅니다.','제자리·다른 자리 개수를 이용해 주어진 시도 안에 암호를 맞춥니다.']
+};for(const g of games)if(newHow[g.id])g.how=newHow[g.id];

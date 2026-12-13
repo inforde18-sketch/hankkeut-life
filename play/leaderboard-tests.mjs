@@ -59,4 +59,14 @@ for(const [index,difficulty]of ['easy','normal','hard'].entries()){
  a=await call('?game='+key+'&period=day',null,time+60070);assert.equal(a.value.game,key);assert(a.value.entries.some(e=>e.nickname==='난이도검사'&&e.score===index+1));
 }
 assert.equal((await call('/start',{game:'color-spot-level-impossible',consent:true},startTime+900000)).r.status,400);
+
+// Real HTTP handler + disposable SQLite: variants must never share rows or proof lengths.
+for(const [index,difficulty]of ['easy','normal','hard'].entries()){
+ const time=startTime+1000000+index*5000,key='number-rush'+(difficulty==='normal'?'':'-'+difficulty),count=[6,9,16][index];
+ cookie='';a=await call('/start',{game:key,nickname:'숫자난이도'+index,consent:true},time);assert.equal(a.r.status,201);cookie=a.r.headers.get('set-cookie').split(';')[0];const session=a.value;
+ assert.equal((await call('/finish',{runId:session.runId,proof:{clicks:Array.from({length:count-1},(_,i)=>i+1)}},time+1000)).r.status,400);
+ a=await call('/finish',{runId:session.runId,proof:{clicks:Array.from({length:count},(_,i)=>i+1)}},time+2000);assert.equal(a.r.status,200);
+ assert.equal((await call('/publish',{runId:session.runId,nickname:'숫자난이도'+index,consent:true},time+2010)).r.status,201);
+ const list=await call('?game='+key+'&period=day',null,time+2020);assert.equal(list.value.game,key);assert(list.value.entries.some(e=>e.nickname==='숫자난이도'+index));assert(!list.value.entries.some(e=>/숫자난이도/.test(e.nickname)&&e.nickname!=='숫자난이도'+index));
+}
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');
