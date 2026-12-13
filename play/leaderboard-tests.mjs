@@ -9,7 +9,7 @@ async function call(path='',data=null,now=startTime,options={}){const headers={'
 assert.equal(periodStart('day',Date.parse('2026-12-13T03:00Z')),Date.parse('2026-12-12T15:00Z'));
 assert.equal(periodStart('week',Date.parse('2026-12-13T03:00Z')),Date.parse('2026-12-06T15:00Z'));
 assert.equal(periodStart('month',Date.parse('2026-12-13T03:00Z')),Date.parse('2026-11-30T15:00Z'));
-for(const name of ['관리자','놀다감공식','씨_발','ㅅㅂ','a@b.com','01012345678','좋은\u200b이름','<img>','a','abcdefghijklmnop'])assert.equal(cleanNickname(name),null,name);
+for(const name of ['피코노리공식','piconori_admin','관리자','놀다감공식','씨_발','ㅅㅂ','a@b.com','01012345678','좋은\u200b이름','<img>','a','abcdefghijklmnop'])assert.equal(cleanNickname(name),null,name);
 assert.equal(cleanNickname('  달빛_산책  '),'달빛_산책');assert.equal(cleanNickname('Alice 7'),'Alice 7');
 let a=await call('?game=color-spot&period=day');assert.equal(a.r.status,200);assert.deepEqual(a.value.entries,[]);assert(!a.r.headers.has('set-cookie'));
 assert.equal((await call('?game=unknown')).r.status,400);assert.equal((await call('?game=constructor')).r.status,400);assert.equal((await call('/start',{game:'__proto__',consent:true})).r.status,400);assert.equal((await call('?period=garbage')).r.status,400);

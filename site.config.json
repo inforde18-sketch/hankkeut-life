@@ -1,11 +1,11 @@
 {
-  "name": "놀다감",
+  "name": "피코노리",
   "tagline": "잠깐 들러 즐기고 가는 곳",
   "url": "https://hankkeut-life.pages.dev",
   "publicLaunch": true,
   "contactEmail": "",
   "contactUrl": "https://github.com/inforde18-sketch/hankkeut-life/issues",
-  "operatorName": "놀다감",
+  "operatorName": "피코노리",
   "dailyPublishLimit": 1,
   "publicationPaused": true,
   "paidAIEnabled": false,
@@ -25,5 +25,5 @@
   "siteClosed": true,
   "closedAt": "2026-12-13",
   "siteExperience": "play",
-  "displayName": "놀다감"
+  "displayName": "피코노리"
 }
