@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import {readFile,stat} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {GAME_IDS,kstDate,colorRound,memoryRound,numberBoard,lockPuzzle,solveClues,feedback,roomSvg,profileSvg} from './core.mjs';
+import {games,stories} from './content.mjs';
+import pages from '../runtime/play-pages.generated.mjs';
+import meta from '../runtime/publication-meta.generated.mjs';
+import {onRequest} from '../functions/_middleware.js';
+const config=JSON.parse(await readFile('site.config.json','utf8'));
+assert.equal(config.siteExperience,'play');assert(config.siteClosed&&config.publicationPaused&&!config.ads.enabled&&!config.social.enabled);
+for(const[path,expected]of [['content/articles.json','fc8148d53ed9691f9f8e2bf65746b1eb618a4a90'],['content/queue.json','543b9b98ed4b52a6830fc3e461ac12d1d8f7c63e']]){const b=await readFile(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),expected,'Original content changed');}
+assert.deepEqual(games.map(g=>g.id),GAME_IDS);assert.equal(games.length,8);
+assert.equal(kstDate(new Date('2026-12-12T14:59:59Z')),'2026-12-12');assert.equal(kstDate(new Date('2026-12-12T15:00:00Z')),'2026-12-13');
+let puzzleChecks=0;
+for(let n=0;n<120;n++){
+ const day=kstDate(new Date(Date.UTC(2026,0,1+n))),p=lockPuzzle(day),solutions=solveClues(p.clues);assert.equal(solutions.length,1);assert.deepEqual(solutions[0],p.answer);assert.deepEqual(lockPuzzle(day),p);assert(p.clues.every(c=>c.after<c.before));puzzleChecks++;
+ assert.deepEqual([...numberBoard(day)].sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9]);
+ for(let r=0;r<5;r++){const color=colorRound(day,r);assert(color.target>=0&&color.target<color.size**2);assert(color.difference>=8);}
+ for(let r=0;r<3;r++){const m=memoryRound(day,r);assert.equal(m.targets.length,3+r);assert.equal(new Set(m.targets).size,3+r);assert(m.targets.every(n=>n>=0&&n<16));}
+}
+assert.deepEqual(feedback([0,1,2],[0,2,1]),{exact:1,misplaced:2});assert.deepEqual(feedback([0,1,2],[3,4,5]),{exact:0,misplaced:0});
+for(const story of Object.values(stories)){const seen=new Set(),endings=new Set();function visit(key,depth){assert(depth<12);if(seen.has(key))return;seen.add(key);const n=story.nodes[key];assert(n);if(n.ending)endings.add(n.ending);else{assert(n.choices.length>=2);for(const[,next]of n.choices)visit(next,depth+1);}}visit(story.start,0);assert.equal(seen.size,Object.keys(story.nodes).length);assert.equal(endings.size,3);}
+const rooms=new Set();for(let palette=0;palette<3;palette++)for(let object=0;object<3;object++)for(let poster=0;poster<3;poster++)rooms.add(roomSvg({palette,object,poster}));assert.equal(rooms.size,27);
+assert(profileSvg({nickname:'<script>&"'}).includes('&lt;script&gt;&amp;&quot;'));assert(!profileSvg({nickname:'<script>'}).includes('<script>'));assert(profileSvg({nickname:''}).includes('오늘의 나'));
+const response=(path,method='GET')=>onRequest({request:new Request('https://hankkeut-life.pages.dev'+path,{method}),next:async()=>new Response('static asset')});
+assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,8);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,8);
+for(const[path,route]of Object.entries(pages.routes)){
+ assert.equal((await response(path)).status,200,path);const head=await response(path,'HEAD');assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal((await response(path,'POST')).status,405);
+ if(!route.type.startsWith('text/html'))continue;assert(route.body.includes('lang="ko"'));assert.equal((route.body.match(/<h1[ >]/g)||[]).length,1);assert(!/undefined|googlesyndication|api\.openai\.com|onclick=/.test(route.body));
+ for(const m of route.body.matchAll(/(?:href|src)="(\/[^"#?]*)(?:[?#][^"]*)?"/g)){const link=m[1];if(link.startsWith('/play-assets/'))await stat('dist'+link);else assert(pages.routes[link],'Broken internal link: '+link);}
+}
+for(const p of JSON.parse(await readFile('content/articles.json','utf8'))){assert.equal((await response('/articles/'+p.slug+'/')).status,410);await assert.rejects(stat('dist/articles/'+p.slug+'/index.html'));}
+for(const path of ['/api/comments?article=any','/api/comments?report=1','/assets/share.png','/sns/','/feed.xml','/ads.txt'])for(const method of ['GET','POST'])assert.equal((await response(path,method)).status,410);
+assert.equal((await response('/not-a-game/')).status,404);assert.equal((await response('/games/color-spot')).status,200);
+const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,8);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
+assert(!Object.keys(pages.routes).some(p=>p.startsWith('/articles/')));assert.deepEqual(meta.articles,[]);
+const app=await readFile('play/app.mjs','utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(app));
+assert(!(await readFile('.github/workflows/free-publish.yml','utf8')).includes('schedule:'));
+console.log(`Playground checks passed: 8 games / 8 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);

@@ -11,6 +11,9 @@ const read = async name => JSON.parse(await readFile(name, 'utf8'));
 const [config, posts, queue, reviews] = await Promise.all([
   'site.config.json', 'content/articles.json', 'content/queue.json', 'content/publication-reviews.json',
 ].map(read));
+await mkdir('runtime',{recursive:true});
+await writeFile('runtime/play-pages.generated.mjs','export default {routes:{},notFound:"",assets:[]};\n');
+if (config.siteExperience === 'play') { await import('../play/build.mjs'); process.exit(0); }
 if (config.siteClosed) {
   if (!config.publicationPaused || config.ads.enabled || config.social.enabled) throw Error('Closed site must keep all operations disabled');
   const dist = resolve('dist');

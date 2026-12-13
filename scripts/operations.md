@@ -1,3 +1,15 @@
+# 한끗놀이터 새 구축 · 2026-12-13
+
+현재 공개 홈은 무료 게임 8개와 설명·풀이 8개로 구성한 한끗놀이터입니다. siteExperience=play를 사용하며 기존 생활정보 글 34편과 예약 원고 6편은 원본 보존만 합니다. 기존 articles·topics·sns·댓글·광고 경로는 HTTP 410입니다. siteClosed=true는 기존 콘텐츠의 폐쇄 유지 값이며 새 놀이터 공개 여부는 siteExperience로 구분합니다. publicationPaused와 광고·SNS 비활성을 유지합니다. Codex sns 자동화는 사용자 승인으로 삭제 완료했습니다. 재검토·광고 활성화·새 글 자동 공개는 별도 요청 없이 하지 않습니다.
+
+## 검사
+
+node scripts/build.mjs / node scripts/check.mjs / node scripts/test-publication-clock.mjs / node scripts/publish-due.mjs --dry-run. 새 게임은 play/content.mjs와 core.mjs·app.mjs 및 설명 페이지를 함께 보완합니다. 이미지·이야기를 타 사이트에서 복제하지 않습니다. 점수 백분위·사용자 수·순위를 만들어 표시하지 않습니다.
+
+아래는 폐쇄한 생활정보 사이트의 보관 기록입니다. 현재 실행 지시가 아닙니다.
+
+---
+
 # 사이트 폐쇄 · 2026-12-13
 
 사용자 요청으로 기존 한끗생활 공개 사이트를 폐쇄했습니다. 모든 경로는 HTTP 410이며 robots.txt만 크롤링 차단 안내를 반환합니다. 댓글·문의 POST도 처리하지 않습니다. 광고·SNS·새 글 발행은 꺼져 있습니다. 공개 원본 34편과 예약 원고 6편은 저장소에만 보존합니다. 자동 일정은 제거됐으며 재개는 별도의 사용자 요청이 있어야 합니다. 아래는 운영 당시의 보관용 절차로, 현재 실행 지시가 아닙니다.

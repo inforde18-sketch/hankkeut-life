@@ -1,4 +1,5 @@
 import {readFileSync as readClosureConfig} from 'node:fs';
+if (JSON.parse(readClosureConfig('site.config.json','utf8')).siteExperience === 'play') { await import('../play/tests.mjs'); process.exit(0); }
 if (JSON.parse(readClosureConfig('site.config.json','utf8')).siteClosed) { await import('./test-closed-site.mjs'); process.exit(0); }
 import {readFile,readdir,stat} from 'node:fs/promises';
 import {resolve,sep} from 'node:path';
