@@ -18,3 +18,18 @@ button,a,select{-webkit-tap-highlight-color:transparent}button:focus-visible,a:f
 /* Section margins already account for the sticky header; avoid double offset. */
 html{scroll-padding-top:0}.card-meta{color:#626e59}.art-note{color:#626e59}.skip{z-index:100}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.game-card{transition:none}.game-card:hover{transform:none}}
+/* Quick picks: keep phrases intact and give both games equal space. */
+.quick-picks{grid-template-columns:190px repeat(2,minmax(0,1fr)) 150px;gap:16px;padding:24px;align-items:stretch}
+.quick-intro{align-self:center;min-width:0}
+.quick-intro h2{font-size:21px;line-height:1.45;word-break:keep-all;overflow-wrap:normal}
+.quick-intro h2 span{display:block;white-space:nowrap}
+.quick-link{min-height:88px;height:auto;padding:16px;gap:12px}
+.quick-link>span:not(.quick-icon):not(.quick-arrow){min-width:0}
+.quick-link small{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.quick-link strong{line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.quick-arrow{margin-left:auto;flex-shrink:0}
+.surprise{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px;min-width:0}
+.surprise strong,.surprise small{margin:0;word-break:keep-all}
+@media(max-width:1050px){.quick-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:22px}.quick-intro{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px}.quick-intro h2{display:flex;flex-wrap:wrap;gap:0 5px;font-size:20px}.quick-intro h2 span{display:inline-block}.surprise{grid-column:1/-1;flex-direction:row;gap:9px;min-height:48px;padding:10px;border:0;background:#f4f6ef;border-radius:12px}.surprise>span{font-size:22px}}
+@media(max-width:560px){.quick-picks{padding:18px;gap:12px}.quick-intro{gap:5px 12px}.quick-intro h2{font-size:19px}.quick-link{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-height:154px;padding:14px}.quick-link strong{font-size:16px}.quick-link small{font-size:11px}.quick-arrow{display:none}.surprise{gap:7px;flex-wrap:wrap}.surprise small{font-size:11px}}
+@media(max-width:350px){.quick-picks{padding:14px;gap:10px}.quick-intro h2{font-size:18px}.quick-link{padding:12px;min-height:160px}.quick-link strong{font-size:15px}.surprise small{display:none}}
