@@ -25,7 +25,10 @@ export function search(seed,difficulty){
  const syllables=[...'가나다라마바사아자차카타파하'];board=board.map(v=>v||pick(rng,syllables));return{size,board,words:placed};
 }
 export function ladder(seed,difficulty,words){
- const candidates=[];for(const start of words){const dist=new Map([[start,0]]),queue=[start];for(let i=0;i<queue.length;i++)for(const word of words)if(!dist.has(word)&&C.ladderLegal(queue[i],word,words)){dist.set(word,dist.get(queue[i])+1);queue.push(word);}for(const[goal,d]of dist)if(d>0&&(difficulty==='easy'?d>=2&&d<=3:difficulty==='normal'?d>=4&&d<=5:d>=6))candidates.push({start,goal,words,distance:d});}if(!candidates.length)throw Error('연결 가능한 단어를 찾지 못했습니다.');return pick(random(seed+':ladder'),candidates);
+ return pick(random(seed+':ladder'),ladderPool(difficulty,words));
+}
+export function ladderPool(difficulty,words){
+ const candidates=[];for(const start of words){const dist=new Map([[start,0]]),queue=[start];for(let i=0;i<queue.length;i++)for(const word of words)if(!dist.has(word)&&C.ladderLegal(queue[i],word,words)){dist.set(word,dist.get(queue[i])+1);queue.push(word);}for(const[goal,d]of dist)if(d>0&&(difficulty==='easy'?d>=2&&d<=3:difficulty==='normal'?d>=4&&d<=5:d>=6))candidates.push({start,goal,words,distance:d});}if(!candidates.length)throw Error('연결 가능한 단어를 찾지 못했습니다.');return candidates;
 }
 export function pipes(seed,difficulty){
  const size={easy:2,normal:4,hard:6}[difficulty],n=size*size,end=(size-1)*size,rng=random(seed+':pipes'),visited=Array(n).fill(false),path=[0];visited[0]=true;let nodes=0;
