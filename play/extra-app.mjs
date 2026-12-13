@@ -5,7 +5,7 @@ import {pairDeck,slideBoard,slideMove,slideSolved,lightPuzzle,toggleLights,sudok
 import {extraGames,preferenceTests} from './extra-content.mjs';
 export function mountExtra(id,api){
  const {el,btn,msg,status,replace,result,share,day,setCleanup}=api,difficulty=api.difficulty||'normal',root=api.root;
- const h=text=>el('h2',{},text),note=text=>msg(text,'small-note'),grid=(size,cls='')=>el('div',{class:'play-grid '+cls,'data-size':size,style:`--size:${size}`}),seed=()=>day+':'+id+':'+Date.now();
+ const h=text=>el('h2',{},text),note=text=>msg(text,'small-note'),grid=(size,cls='')=>el('div',{class:'play-grid '+cls,'data-size':size,style:`--size:${size}`}),seed=()=>crypto.randomUUID();
  const again=()=>api.restart?api.restart():mountExtra(id,api);api.onReset(again);
  const intro=(title,text,fn)=>api.skipIntro?fn():replace(h(title),msg(text),btn('시작하기',fn));
  const test=[...newPreferenceTests,...preferenceTests].find(t=>t.id===id);

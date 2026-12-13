@@ -11,3 +11,5 @@
 @media(max-width:480px){.bottles[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}.universal-hud{gap:6px}.universal-hud strong{font-size:14px}.universal-hud .small-note{font-size:12px}.nonogram-clue{font-size:11px}}
 
 .bottles[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}.more-dpad .button{touch-action:none;user-select:none}.more-grid .more-cell[data-value="4096"]{background:#896818;color:#fff;font-size:22px}.game-stage h2:focus{outline-offset:5px}@media(prefers-reduced-motion:reduce){.jug-water{transition:none}}
+
+.catalog-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.catalog-caption{gap:12px;flex-wrap:wrap}[data-random-next]{min-height:44px;margin-right:12px}
