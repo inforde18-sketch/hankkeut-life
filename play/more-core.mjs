@@ -61,3 +61,6 @@ export function warehouseParse(lines){const w=lines[0].length,cells=lines.join('
 export function warehouseMove(s,d){const[dx,dy]=directions[d],x=s.player%s.w+dx,y=Math.floor(s.player/s.w)+dy;if(!inside(x,y,s.w,s.h))return null;const to=y*s.w+x;if(s.walls.has(to))return null;const n=clone(s);if(s.boxes.has(to)){const xx=x+dx,yy=y+dy,next=yy*s.w+xx;if(!inside(xx,yy,s.w,s.h)||s.walls.has(next)||s.boxes.has(next))return null;n.boxes.delete(to);n.boxes.add(next);}n.player=to;return n;}
 export const warehouseSolved=s=>[...s.boxes].every(i=>s.goals.has(i));
 export function knightMoves(i,visited=[]){const out=[];for(const[dx,dy]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const x=i%5+dx,y=Math.floor(i/5)+dy,j=y*5+x;if(inside(x,y,5)&&!visited.includes(j))out.push(j);}return out;}
+
+// dpad: up/right/down/left; merge engine: left/up/right/down.
+export const mergeDirection=direction=>[1,2,3,0][direction];

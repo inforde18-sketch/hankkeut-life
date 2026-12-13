@@ -1,3 +1,4 @@
+import './reliability-tests.mjs';
 import './all-difficulty-tests.mjs';
 import './difficulty-tests.mjs';
 import './preference-details-tests.mjs';

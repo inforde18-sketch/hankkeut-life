@@ -1,7 +1,8 @@
+import {difficultyFromSearch} from './game-session.mjs';
 import {LEVEL_LIMIT_MS,LEVEL_STEP_LIMITS,levelGames,difficulties,rankKeyFor,colorLevel,memoryLevel,warehouseLevel} from './level-rules.mjs';
 import {warehouseMove,warehouseSolved} from './more-core.mjs';
 import {rankStart,rankFinish,rankCancel,rankSelect} from './leaderboard-client.mjs';
-export function mountLevel(id,api,initialDifficulty='normal'){
+export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(location.search)){
  if(!Object.hasOwn(levelGames,id))return false;
  const {root,el,btn,msg,status,replace,result,setCleanup}=api,meta=levelGames[id];
  let difficulty=Object.hasOwn(difficulties,initialDifficulty)?initialDifficulty:'normal';
@@ -33,7 +34,7 @@ export function mountLevel(id,api,initialDifficulty='normal'){
  function resetIntro(){active=false;dispose();rankCancel();mountLevel(id,api,difficulty);}
  function intro(keyboard=false){
   const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));
-  for(const [key,value]of Object.entries(difficulties)){const b=btn(value.label,event=>{difficulty=key;intro(event.detail===0);},'difficulty-option');b.setAttribute('aria-pressed',String(difficulty===key));b.dataset.difficulty=key;group.append(b);}
+  for(const [key,value]of Object.entries(difficulties)){const b=btn(value.label,event=>{difficulty=key;const url=new URL(location.href);if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro(event.detail===0);},'difficulty-option');b.setAttribute('aria-pressed',String(difficulty===key));b.dataset.difficulty=key;group.append(b);}
   const help={
    'color-spot':{easy:'3×3에서 천천히 커집니다. 색 차이가 비교적 뚜렷해요.',normal:'3×3에서 시작해 6×6까지 커지고 색 차이가 줄어듭니다.',hard:'처음부터 4×4입니다. 판이 빨리 커지고 색 차이도 작아요.'},
    'memory-grid':{easy:'처음에는 두 칸을 2.4초 동안 보여줍니다. 칸 수가 천천히 늘어요.',normal:'처음에는 두 칸을 1.8초 동안 보여줍니다. 레벨에 따라 칸 수가 늘어요.',hard:'4×4에서 세 칸을 1.4초 동안 보여주며 시작합니다. 기억할 칸이 더 많아요.'},
