@@ -1,11 +1,11 @@
 {
-  "name": "한끗생활",
-  "tagline": "알아두면 달라지는 하루",
+  "name": "놀다감",
+  "tagline": "잠깐 들러 즐기고 가는 곳",
   "url": "https://hankkeut-life.pages.dev",
   "publicLaunch": true,
   "contactEmail": "",
   "contactUrl": "https://github.com/inforde18-sketch/hankkeut-life/issues",
-  "operatorName": "한끗생활",
+  "operatorName": "놀다감",
   "dailyPublishLimit": 1,
   "publicationPaused": true,
   "paidAIEnabled": false,
@@ -25,5 +25,5 @@
   "siteClosed": true,
   "closedAt": "2026-12-13",
   "siteExperience": "play",
-  "displayName": "한끗놀이터"
+  "displayName": "놀다감"
 }
