@@ -11,6 +11,23 @@ const read = async name => JSON.parse(await readFile(name, 'utf8'));
 const [config, posts, queue, reviews] = await Promise.all([
   'site.config.json', 'content/articles.json', 'content/queue.json', 'content/publication-reviews.json',
 ].map(read));
+if (config.siteClosed) {
+  if (!config.publicationPaused || config.ads.enabled || config.social.enabled) throw Error('Closed site must keep all operations disabled');
+  const dist = resolve('dist');
+  if (dirname(dist) !== root) throw Error('Invalid closed output path');
+  await rm(dist, {recursive:true, force:true});
+  await mkdir(dist, {recursive:true});
+  const {closedHtml} = await import('../lib/site-closure.mjs');
+  for (const name of ['index.html','404.html']) await writeFile(resolve(dist,name),closedHtml);
+  await writeFile(resolve(dist,'robots.txt'),'User-agent: *\nDisallow: /\n');
+  await writeFile(resolve(dist,'_headers'),'/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n  Cache-Control: no-store\n');
+  await writeFile(resolve(dist,'_routes.json'),JSON.stringify({version:1,include:['/*'],exclude:[]})+'\n');
+  await mkdir('runtime',{recursive:true});
+  await writeFile('runtime/publication-meta.generated.mjs','export default '+JSON.stringify({closed:true,articles:[],archivedArticleCount:posts.length,queuedDraftCount:queue.length,nextRelease:null})+';\n');
+  await writeFile('runtime/publication-pages.generated.mjs','export default {routes:{},notFound:""};\n');
+  console.log('Site closed: no article HTML, assets, feed or sitemap published. Sources retained: '+posts.length+' articles / '+queue.length+' drafts.');
+  process.exit(0);
+}
 const plan = publicationPlan(config, posts, queue, reviews);
 const stage = resolve('.publication-stage');
 if (dirname(stage) !== root) throw Error('잘못된 준비 폴더');

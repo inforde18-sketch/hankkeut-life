@@ -1,9 +1,6 @@
 name: Free publication record sync
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 23 * * *'
-    - cron: '43 4 * * *'
 permissions:
   contents: write
 concurrency:
@@ -13,7 +10,7 @@ jobs:
   publish:
     # 무료 표준 Linux 실행 환경만 사용. 공개 저장소에서 무료.
     # 공개 저장소에서만 실행해 비공개 저장소 실행 시간 과금을 방지합니다.
-    if: github.event.repository.private == false
+    if: false # Site closed by owner; retained only as an inactive archive.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -1,3 +1,5 @@
+import {readFileSync as readClosureConfig} from 'node:fs';
+if (JSON.parse(readClosureConfig('site.config.json','utf8')).siteClosed) { await import('./test-closed-site.mjs'); process.exit(0); }
 import assert from 'node:assert/strict';
 import {readFile, stat, mkdtemp, mkdir, cp, writeFile, rm} from 'node:fs/promises';
 import {resolve, dirname, sep} from 'node:path';
