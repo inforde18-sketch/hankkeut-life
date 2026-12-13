@@ -1,3 +1,4 @@
+import {newPreferenceTests} from './new-preferences.mjs';
 import {moreGames} from './more-content.mjs';
 import {extraGames,preferenceTests} from './extra-content.mjs';
 export const stories={
@@ -33,4 +34,4 @@ export const games=[
  {id:'daily-lock',name:'오늘의 세 자리 자물쇠',category:'오늘의 도전',tag:'논리 퍼즐',icon:'▣',color:'night',time:'약 3~5분',desc:'맞는 자리와 다른 자리. 단서를 모두 만족하는 세 숫자를 찾아보세요.',how:['세 자리 코드는 0~9의 서로 다른 숫자로 이루어집니다. 첫 자리도 0일 수 있습니다.','각 단서의 “제자리”는 숫자와 위치 모두 일치, “다른 자리”는 숫자만 일치한다는 뜻입니다.','세 숫자를 입력하고 확인하세요. 모르겠다면 힌트나 날짜별 풀이를 열 수 있습니다.'],explain:['가능한 코드는 10×9×8=720개입니다. 같은 날짜의 모든 단서를 만족하는 코드는 정확히 하나입니다.','한 단서에서 제자리 1개·다른 자리 1개라면 나머지 숫자 1개는 정답에 없습니다. 두 수는 중복으로 세지 않습니다.','한국 시간 날짜로 문제를 만듭니다. 단서가 많은 날도 있고 적은 날도 있어 풀이 시간이 서로 같지는 않습니다. 정답은 아래에서 직접 확인할 수 있습니다.'],example:['정답이 012이고 단서가 021이면 제자리 1개(0)·다른 자리 2개(2와 1)입니다.','정답이 012이고 단서가 345이면 제자리 0개·다른 자리 0개입니다.'],tips:'제자리·다른 자리 수가 모두 0인 단서부터 제외해 보면 경우의 수를 줄이기 쉽습니다.'}
 ];
 
-games.push(...extraGames,...moreGames,...preferenceTests);
+games.push(...extraGames,...moreGames,...newPreferenceTests,...preferenceTests);

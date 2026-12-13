@@ -1,3 +1,4 @@
+import {newPreferenceTests} from './new-preferences.mjs';
 import {pairDeck,slideBoard,slideMove,slideSolved,lightPuzzle,toggleLights,sudokuPuzzle,validSudoku,mathQuestions,sequenceQuestions,mazePuzzle,mazeMove,mazeRoute,wordQuestions,colorQuestions,preferenceResult,NEW_GAME_IDS} from './extra-core.mjs';
 import {extraGames,preferenceTests} from './extra-content.mjs';
 export function mountExtra(id,api){
@@ -5,7 +6,7 @@ export function mountExtra(id,api){
  const h=text=>el('h2',{},text),note=text=>msg(text,'small-note'),grid=(size,cls='')=>el('div',{class:'play-grid '+cls,style:`--size:${size}`}),seed=()=>day+':'+id+':'+Date.now();
  const again=()=>mountExtra(id,api);api.onReset(again);
  const intro=(title,text,fn)=>replace(h(title),msg(text),btn('시작하기',fn));
- const test=preferenceTests.find(t=>t.id===id);
+ const test=[...newPreferenceTests,...preferenceTests].find(t=>t.id===id);
  if(test){let index=0,answers=[];function show(){if(index===test.questions.length)return finish();const q=test.questions[index],progress=el('progress',{max:test.questions.length,value:index,'aria-label':'테스트 진행'});replace(note(`${index+1} / ${test.questions.length} · 지금 끌리는 것을 고르세요`),progress,h(q.prompt),el('div',{class:'story-choices'},...q.options.map((text,choice)=>btn(text,()=>{answers[index]=choice;answers=answers.slice(0,index+1);index++;show();},'story-choice'))),...(index?[btn('이전 질문',()=>{index--;show();},'button secondary')]:[]),note('자체 제작 취향 놀이 · 과학적 심리검사나 진단이 아닙니다.'));}
  function finish(){
   const scored=preferenceResult(test,answers),names=scored.profiles.map(p=>p.name).join(' · ');

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "three-in-row",
+    "file": "play/covers/three-in-row.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A distinctive editorial illustration for a simple tic-tac-toe browser game: a small 3 by 3 hand ruled board, a few red X and blue O tokens on warm recycled paper, rough wax crayon and pencil marks, imperfect playful tabletop doodle, top down, restrained colors, strong readable silhouettes. Landscape 3:2 composition, content centered for thumbnail crop. No words, no logos, no watermark, no interface mockup. Single finished illustration.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "610c785cb3320d3260452d695a25f22292e74bbb4ff7af758ac86119c6b4f3d9",
+    "bytes": 97427
+  },
+  {
+    "id": "four-in-row",
+    "file": "play/covers/four-in-row.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A charming analog toy photograph style illustration of a freestanding wooden seven-column vertical drop-disc board with blue and mustard round discs, four mustard discs connected in one clear diagonal, afternoon workshop light, tactile wood grain, cheerful but understated, composition suitable for a small browser game cover. Landscape 3:2, central composition. No people, no lettering, no branding, no watermark. Single finished image.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "69c1d98ff4b4bcf7ee9e02cb125ea7665cd6d067dd94d34ac55f0b9b082a71b6",
+    "bytes": 86574
+  },
+  {
+    "id": "flip-discs",
+    "file": "play/covers/flip-discs.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "Graphic screenprint illustration for a disc flipping strategy game: six by six forest green square board on a dark terracotta table, black and ivory round discs form an interrupted diagonal, one ivory disc mid flip. Flat ink layers, slight registration imperfections, mature boardgame magazine style, crisp high contrast. Landscape 3:2 centered thumbnail composition. No text, numbers, logos, watermark or UI. One finished illustration.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "9533458b4ce5942bdbe44ab5eb82b9d735cdffaa17bdd08713d5297f04b63bcf",
+    "bytes": 76570
+  },
+  {
+    "id": "dots-boxes",
+    "file": "play/covers/dots-boxes.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "Original playful ink and gouache drawing of a paper dots-and-boxes game, a grid of small navy dots connected by several orange and turquoise strokes, three completed squares softly filled in, a blunt colored pencil off to one side, white paper and visible hand drawn wobble. This represents joining dots to capture squares. Landscape 3:2, central uncluttered composition. No text, branding or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "69f62746229b88941b4cf9b84f9fbc72b04e04c93128adee309ab7f7ccb762cd",
+    "bytes": 45511
+  },
+  {
+    "id": "pawn-race",
+    "file": "play/covers/pawn-race.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A tiny three by three chess board with three white wooden pawns facing three charcoal pawns, one white pawn advancing, intimate hand carved miniature toy in a plain cardboard diorama, warm side light and subtle paper texture, funny quiet board-game cover, not fantasy combat. Landscape 3:2 center focused. No words, letters, logos or watermark. Single finished illustration.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "46a4070549a2a0ab688eac97aa80f3bac3eff66bda762922a9595b3985ddccba",
+    "bytes": 66777
+  },
+  {
+    "id": "peg-jump",
+    "file": "play/covers/peg-jump.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A top down vintage botanical print inspired illustration of a cross-shaped peg solitaire board with round wooden marbles, one empty hole and a small jumping marble arc, indigo engraving lines on cream paper with a few copper orange accents. Clear simple geometry, textured imperfect print, instantly readable small thumbnail. Landscape 3:2 centered. No written text, logos, watermark or interface.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "6bd9b72b3bb54b002116da10f4fee1c8f477013d25b47dd8554031af85899fab",
+    "bytes": 148440
+  },
+  {
+    "id": "tower-hanoi",
+    "file": "play/covers/tower-hanoi.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "Three slender wooden pegs and four different sized richly colored flat ring disks, the largest ring below the smallest, one disk floating between towers, Bauhaus inspired cut paper collage on off-white paper, cobalt blue rust orange and mustard, crisp geometric composition with tactile torn paper edges. Game cover for Tower of Hanoi, landscape 3:2 centered. No lettering, logos, watermark or user interface.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "83407fa185da9205a05cdea6f38410857a9a38a0e5b1e0324fa19aec4275cef2",
+    "bytes": 58788
+  },
+  {
+    "id": "river-cargo",
+    "file": "play/covers/river-cargo.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "Whimsical picture-book pen and watercolor illustration of a small wooden boat crossing a narrow river, a gentle goat sitting in the boat, a wolf waiting on the left grassy bank and a cabbage on the right bank. Represents a river crossing logic puzzle, calm humorous mood, hand drawn natural textures and sparse detail. Landscape 3:2 central readable composition. No words, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "7e863f4c272c2a10c4cfa7ba5e6478ea75f935fcec6222d6c8dcdebc484f7f35",
+    "bytes": 104468
+  },
+  {
+    "id": "water-jugs",
+    "file": "play/covers/water-jugs.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A still life oil pastel illustration of two transparent glass water jugs of different sizes on a pale blue tiled kitchen table, visible uneven water levels and a small stream being poured from the larger to the smaller, lively hand-made strokes and honest everyday objects, cobalt and coral accents. Puzzle game cover. Landscape 3:2 centered. No labels, digits, words, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "fceee8a1641d4f6c7c101088489766a08fd7edb8769b187963a9af1692fdafaa",
+    "bytes": 145609
+  },
+  {
+    "id": "river-team",
+    "file": "play/covers/river-team.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "An original playful papercraft scene of six simple wooden game tokens, three ochre and three teal, divided between two riverbanks with a little two-seat paper boat in the center. Clear shapes and visible cardboard fibers, top-down tabletop scene, calm puzzle game aesthetic, avoid faces and generic smiling blobs. Landscape 3:2. No text, logos, watermark or UI.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "7ad96184897b5e8110a345b1ab6744ca90d04760f7c9faf77e554eb69751ddb1",
+    "bytes": 85538
+  },
+  {
+    "id": "last-stone",
+    "file": "play/covers/last-stone.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A restrained Japanese woodblock style illustration of a pile of twenty one smooth dark river stones arranged in short rows on sand, a small group of three stones separated from the rest as a taking-turns strategy puzzle. Navy ink, sand cream, rust red accent, irregular handmade print texture, elegant and playful. Landscape 3:2 centered thumbnail. No text, calligraphy, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "576a48117db211a066144df7abde7b34638d3437848f2d878fb90e8866602dbc",
+    "bytes": 133760
+  },
+  {
+    "id": "pour-colors",
+    "file": "play/covers/pour-colors.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A bright tactile felt-craft illustration of five narrow open glass-like bottles, three filled with stacked bands of red blue and yellow colored liquid and two empty bottles, one band pouring in an arc into an empty bottle. Color-sorting puzzle cover, simple large silhouettes, stitched wool textures and pale warm backdrop. Landscape 3:2. No text, numerals, logos, watermark or UI.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "091e0166fd676abf586550dad249153a42cbb52cbc92774c131725cbba1f7b5e",
+    "bytes": 82578
+  },
+  {
+    "id": "double-tiles",
+    "file": "play/covers/double-tiles.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A bold risograph game illustration of chunky square number tiles sliding together: two tiles marked 2, a tile marked 4 and one marked 8, a few clean arrows indicating merging, terracotta cream and ochre on a dark charcoal tabletop, uneven ink textures, clever graphic design, actual numerals must be exactly 2 2 4 8 with no other writing. Landscape 3:2 centered composition. No logos, watermark or UI screenshot.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "50fbf407e2fa29cba09bf6119e2b999cfc878cecfc00d76f9073f7d5e8d91d11",
+    "bytes": 81118
+  },
+  {
+    "id": "snake-trail",
+    "file": "play/covers/snake-trail.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "An original pixel-art illustration for a simple snake game: a blocky emerald green winding snake forming an L-shaped trail on a square dark navy grid, one red-orange food pixel ahead, retro early handheld game aesthetic with limited palette, crisp deliberately square pixels, no glossy 3D, readable as a tiny thumbnail. Landscape 3:2. No numbers, text, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "b86109e8d4ec525edcc93353f26723f2add55c6c3db93dd19bafba820e7a30f5",
+    "bytes": 31897
+  },
+  {
+    "id": "brick-bounce",
+    "file": "play/covers/brick-bounce.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A lively retro arcade poster illustration of a small white ball bouncing from a simple dark paddle toward three rows of colorful rectangular bricks, one brick breaking into angular fragments, energetic diagonal action, grainy halftone ink print, coral teal pale yellow on deep midnight blue. Landscape 3:2 centered game cover. No text, lettering, numbers, logos or watermark. Single illustration.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "d3e0d2a36632859503fca7ba2e8d5e071fe4ebf61c543ed63672094fa4ea83cf",
+    "bytes": 131416
+  },
+  {
+    "id": "paddle-rally",
+    "file": "play/covers/paddle-rally.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A minimalist sports graphic inspired by vintage ping pong club posters: two simple vertical dark paddles at left and right, a bright orange ball moving across a cream rectangular court with dotted center line, dynamic imperfect brush strokes and off-register blue shadow, not a realistic table tennis equipment photo. Landscape 3:2 centered. No text, digits, logos, watermark or UI.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "cb3ca1f2453837a83d7909e09cbe55a28c606a763525e4bcc70010c4fa22049d",
+    "bytes": 74309
+  },
+  {
+    "id": "tap-target",
+    "file": "play/covers/tap-target.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A playful clay stop-motion style cover for a whack-a-target game: nine round holes in a three by three cardboard tray, a single bright coral ball peeking up from one hole, a few subtle motion marks, handmade matte clay and cardboard, light neutral background, no characters or faces, clear readable large shapes. Landscape 3:2. No text, logos, watermark or UI.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "e329e28f57954a98baf89443544261b2036f4fbef2b6c50a88c6d8c0ed365b36",
+    "bytes": 57474
+  },
+  {
+    "id": "moving-target",
+    "file": "play/covers/moving-target.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A kinetic ink and colored pencil illustration of three concentric round targets in different sizes on a warm white paper field, one small orange target surrounded by a few clean movement trails and a tiny pointer arrow, represents aiming at shrinking moving targets, lively precise graphic not weaponry. Landscape 3:2 uncluttered centered. No text, digits, weapons, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "9ee06c52687d8f29bc1a295288ca88bb676147cf822b258e05f8eb1f9e144ab4",
+    "bytes": 50678
+  },
+  {
+    "id": "typing-line",
+    "file": "play/covers/typing-line.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A warm editorial linocut illustration of a compact cream typewriter with dark round keys and a sheet of blank paper, a few abstract short strokes as typing rhythm, muted navy burnt orange and sage, thick carved lines and paper texture, informal literary desk mood. Browser typing game cover, landscape 3:2 center focused. Absolutely no readable words or letters, no logos, no watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "65ac8b29398b00a72b42d0654a86cb872e52b68768ce2651ab7df6a269348e97",
+    "bytes": 127826
+  },
+  {
+    "id": "initial-quiz",
+    "file": "play/covers/initial-quiz.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A distinctive Korean word puzzle illustration made from paper letter pieces: three large abstract Hangul-inspired consonant shapes cut from colored card stock, arranged beside a small red apple and a pencil on cream graph paper. Educational word-game feel, playful offset printing, bold navy orange green shapes, no complete words or claimed exact text. Landscape 3:2 central thumbnail composition. No logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "69c7dce11fd9f2319f84965c7d57c1d536f7cf4e3d9056b57bd9ec0d81131cc4",
+    "bytes": 86377
+  },
+  {
+    "id": "word-ladder",
+    "file": "play/covers/word-ladder.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A clever hand drawn editorial illustration of a small ladder assembled from wooden alphabet blocks, with blocks C O L D on a lower step and W A R M on an upper step, several intermediate blank blocks, soft colored-pencil shading, cool blue below and warm orange above, represents changing one letter at a time. Text only COLD and WARM spelled correctly, no other words. Landscape 3:2. No logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "46fd4d62f02383b75c46c96fe0cec7929f37293a3ce0e0a6b16b1d50d4c3cb7a",
+    "bytes": 89200
+  },
+  {
+    "id": "binary-balance",
+    "file": "play/covers/binary-balance.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A clean optical-art style illustration of a four by four checkerboard puzzle of ivory and charcoal tiles marked only 0 and 1, balanced simple arrangement, a single orange tile offset at the corner, crisp screenprint with subtle ink grain on warm paper. Represents binary balance logic, sophisticated geometric playful design. Landscape 3:2 centered. No other text, no logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "f34c9660ee6efbb74a523d92ff0d5e17149b8606b814e22780c8c15bec2544fb",
+    "bytes": 52875
+  },
+  {
+    "id": "picture-logic",
+    "file": "play/covers/picture-logic.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "An original paper collage cover for a nonogram picture puzzle: a five by five square grid with some dark green tiles filled to form a tiny simple tree, a few small unobtrusive clue marks in the margins as abstract lines, green orange cream risograph layers, tactile handmade paper. Show a grid logic game, not a fake interface. Landscape 3:2 central. No readable lettering, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "f9cad77c2f47b7e4e8bcd9d6b4227c5ddf1d6cc7ae1dd02cb09922e86ca05e60",
+    "bytes": 100745
+  },
+  {
+    "id": "mine-field",
+    "file": "play/covers/mine-field.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A playful low-resolution pixel-art minesweeper inspired cover with a small six by six tile board, some opened pale squares showing a few simple 1 and 2 digits, one coral triangular flag on a closed tile, dark navy and pale sage limited palette, crisp pixels and no explosions or war imagery. Landscape 3:2 centered. No title, logo, watermark or UI framing.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "ef7b1a3e5e5279e4d3e3bf7453467ef72dc999361295a7d88b4e7de24945affc",
+    "bytes": 46414
+  },
+  {
+    "id": "word-search",
+    "file": "play/covers/word-search.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A cozy watercolor and ink word-search puzzle cover: a notebook page with a neat seven by seven grid of small abstract Korean-like glyphs, one diagonal row highlighted in translucent golden yellow, a sharpened green pencil resting outside the grid, natural irregular pen lines and paper fibers. Landscape 3:2 centered with large clear shapes. No complete readable words, no logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "e64fe01362286be11ef692cf5d236ce7686e05051afd7a03722b3fef200dba52",
+    "bytes": 95736
+  },
+  {
+    "id": "make-twentyfour",
+    "file": "play/covers/make-twentyfour.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A distinctive cut-paper arithmetic game illustration showing four separate chunky paper number tiles 1 2 3 4 and a large orange 24 at the center, small plus multiplication and parentheses shapes scattered sparingly, cream cobalt and vermilion palette, handmade school desk collage with tactile shadows. Exact numerals only 1 2 3 4 24, no other writing. Landscape 3:2 centered. No logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "c51006fc3208207d2b615d2e172a969473c124f62c28b7981bb754ebf51e5fe5",
+    "bytes": 93446
+  },
+  {
+    "id": "pipe-route",
+    "file": "play/covers/pipe-route.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A charming hand-built mechanical puzzle illustration of a four by four arrangement of curved copper pipe segments on a pale teal square board, several segments rotated incorrectly, one small blue drop at the inlet, vintage technical notebook style ink hatching with watercolor washes, clear pipes not industrial complexity. Landscape 3:2 centered. No text, digits, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "cd40ed3ea727b5b05b855757ac874b2e21694d30cf3c876e057438ca655226de",
+    "bytes": 96372
+  },
+  {
+    "id": "color-code",
+    "file": "play/covers/color-code.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A sophisticated colored-pencil illustration of a secret color-code guessing game: four large round colored pegs in a short row, red blue yellow green, and a separate tiny group of black and white feedback pegs beside a blank paper score sheet, warm tactile wooden tabletop, hand drawn imperfections and muted surrounding detail. Landscape 3:2 center focused. No writing, logo, watermark or fake interface.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "aa8664cb79f6652d7f72cd6df02120d5d4dd53bf8a9e44628151a927bad5259f",
+    "bytes": 96259
+  },
+  {
+    "id": "box-pusher",
+    "file": "play/covers/box-pusher.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "An original isometric paper model illustration of a tiny warehouse puzzle, two kraft cardboard crates on a simple tiled floor bounded by low gray cardboard walls, two orange outlined target squares and a small plain dark wooden player token, clear spatial puzzle composition, tactile cut edges, restrained editorial photography style. Landscape 3:2 centered. No people, text, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "ba474570e342bd47a461f7b18231786bc6a9a66e283c87a73e3524ff9321c034",
+    "bytes": 58828
+  },
+  {
+    "id": "knight-path",
+    "file": "play/covers/knight-path.jpg",
+    "tool": "OpenAI built-in image_gen",
+    "prompt": "A striking black ink and pale blue watercolor illustration of one hand-carved chess knight on a five by five board, an orange dashed L-shaped path visits several squares, quiet whimsical strategy puzzle mood, rough brush textures and generous clean space, readable small thumbnail. Landscape 3:2 center focused. No text, digits, logos or watermark.",
+    "reviewed": true,
+    "reviewNote": "Representative decorative illustration, not a rule diagram or screenshot. Subject, visual clarity and originality reviewed in full and in 30-image contact sheet.",
+    "sha256": "c72939542b05eecbe6b0c04ba6edca4d5c27912e351c4c1e8a522fe588856c95",
+    "bytes": 70074
+  }
+]
