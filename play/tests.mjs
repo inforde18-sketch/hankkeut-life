@@ -42,12 +42,18 @@ const actualNow=Date.now;
 try { for(const [instant,expected]of [['2026-12-12T14:59:59Z','2026-12-12'],['2026-12-12T15:00:00Z','2026-12-13']]) {Date.now=()=>Date.parse(instant);assert((await (await response('/games/number-rush/')).text()).includes('data-kst-day="'+expected+'"'));} } finally {Date.now=actualNow;}
 assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,68);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,68);
 for(const[path,route]of Object.entries(pages.routes)){
- assert.equal((await response(path)).status,200,path);const head=await response(path,'HEAD');assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal((await response(path,'POST')).status,405);
+ assert.equal((await response(path)).status,200,path);const head=await response(path,'HEAD');assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal((await response(path,'POST')).status,path==='/sns/'?410:405);
  if(!route.type.startsWith('text/html'))continue;assert(route.body.includes('lang="ko"'));assert.equal((route.body.match(/<h1[ >]/g)||[]).length,1);assert(!/undefined|googlesyndication|api\.openai\.com|onclick=/.test(route.body));
  for(const m of route.body.matchAll(/(?:href|src)="(\/[^"#?]*)(?:[?#][^"]*)?"/g)){const link=m[1];if(link.startsWith('/play-assets/'))await stat('dist'+link);else assert(pages.routes[link],'Broken internal link: '+link);}
 }
 for(const p of JSON.parse(await readFile('content/articles.json','utf8'))){assert.equal((await response('/articles/'+p.slug+'/')).status,410);await assert.rejects(stat('dist/articles/'+p.slug+'/index.html'));}
-for(const path of ['/api/comments?article=any','/api/comments?report=1','/assets/share.png','/sns/','/feed.xml','/ads.txt'])for(const method of ['GET','POST'])assert.equal((await response(path,method)).status,410);
+for(const path of ['/api/comments?article=any','/api/comments?report=1','/assets/share.png','/feed.xml','/ads.txt'])for(const method of ['GET','POST'])assert.equal((await response(path,method)).status,410);
+for(const path of ['/sns','/sns/','/sns/?utm_source=ig','/sns/index.html']){
+ const landing=await response(path);assert.equal(landing.status,200);
+ const html=await landing.text();assert(html.includes('href="/games/color-spot/"'));assert(html.includes('social-color.jpg'));
+ assert.equal((await response(path,'POST')).status,410);
+}
+assert.equal((await response('/sns/old/')).status,410);
 assert.equal((await response('/not-a-game/')).status,404);assert.equal((await response('/games/color-spot')).status,200);
 const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,48);assert.equal(status.testCount,20);assert.equal(status.contentCount,68);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
 assert(!Object.keys(pages.routes).some(p=>p.startsWith('/articles/')));assert.deepEqual(meta.articles,[]);

@@ -1,3 +1,4 @@
+import './social-entry.mjs';
 import {fresh,drawOne} from './replay.mjs';
 import {randomDestination,shuffledCatalog} from './random-navigation.mjs';
 import * as R from './random-puzzles.mjs';
