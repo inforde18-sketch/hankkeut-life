@@ -1,3 +1,5 @@
+import {MORE_GAME_IDS} from './more-content.mjs';
+import './more-tests.mjs';
 import {NEW_GAME_IDS} from './extra-core.mjs';
 import {preferenceTests} from './extra-content.mjs';
 import './extra-tests.mjs';
@@ -13,7 +15,7 @@ import {onRequest} from '../functions/_middleware.js';
 const config=JSON.parse(await readFile('site.config.json','utf8'));
 assert.equal(config.siteExperience,'play');assert(config.siteClosed&&config.publicationPaused&&!config.ads.enabled&&!config.social.enabled);
 for(const[path,expected]of [['content/articles.json','fc8148d53ed9691f9f8e2bf65746b1eb618a4a90'],['content/queue.json','543b9b98ed4b52a6830fc3e461ac12d1d8f7c63e']]){const b=await readFile(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),expected,'Original content changed');}
-assert.deepEqual(games.map(g=>g.id),[...GAME_IDS,...NEW_GAME_IDS,...preferenceTests.map(t=>t.id)]);assert.equal(games.length,28);
+assert.deepEqual(games.map(g=>g.id),[...GAME_IDS,...NEW_GAME_IDS,...MORE_GAME_IDS,...preferenceTests.map(t=>t.id)]);assert.equal(games.length,58);
 assert.equal(kstDate(new Date('2026-12-12T14:59:59Z')),'2026-12-12');assert.equal(kstDate(new Date('2026-12-12T15:00:00Z')),'2026-12-13');
 let puzzleChecks=0;
 for(let n=0;n<120;n++){
@@ -29,7 +31,7 @@ assert(profileSvg({nickname:'<script>&"'}).includes('&lt;script&gt;&amp;&quot;')
 const response=(path,method='GET')=>onRequest({request:new Request('https://hankkeut-life.pages.dev'+path,{method}),next:async()=>new Response('static asset')});
 const actualNow=Date.now;
 try { for(const [instant,expected]of [['2026-12-12T14:59:59Z','2026-12-12'],['2026-12-12T15:00:00Z','2026-12-13']]) {Date.now=()=>Date.parse(instant);assert((await (await response('/games/number-rush/')).text()).includes('data-kst-day="'+expected+'"'));} } finally {Date.now=actualNow;}
-assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,28);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,28);
+assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,58);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,58);
 for(const[path,route]of Object.entries(pages.routes)){
  assert.equal((await response(path)).status,200,path);const head=await response(path,'HEAD');assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal((await response(path,'POST')).status,405);
  if(!route.type.startsWith('text/html'))continue;assert(route.body.includes('lang="ko"'));assert.equal((route.body.match(/<h1[ >]/g)||[]).length,1);assert(!/undefined|googlesyndication|api\.openai\.com|onclick=/.test(route.body));
@@ -38,8 +40,8 @@ for(const[path,route]of Object.entries(pages.routes)){
 for(const p of JSON.parse(await readFile('content/articles.json','utf8'))){assert.equal((await response('/articles/'+p.slug+'/')).status,410);await assert.rejects(stat('dist/articles/'+p.slug+'/index.html'));}
 for(const path of ['/api/comments?article=any','/api/comments?report=1','/assets/share.png','/sns/','/feed.xml','/ads.txt'])for(const method of ['GET','POST'])assert.equal((await response(path,method)).status,410);
 assert.equal((await response('/not-a-game/')).status,404);assert.equal((await response('/games/color-spot')).status,200);
-const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,18);assert.equal(status.testCount,10);assert.equal(status.contentCount,28);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
+const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,48);assert.equal(status.testCount,10);assert.equal(status.contentCount,58);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
 assert(!Object.keys(pages.routes).some(p=>p.startsWith('/articles/')));assert.deepEqual(meta.articles,[]);
 const app=await readFile('play/app.mjs','utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(app));
 assert(!(await readFile('.github/workflows/free-publish.yml','utf8')).includes('schedule:'));
-console.log(`Playground checks passed: 18 games + 10 tests / 28 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
+console.log(`Playground checks passed: 48 games + 10 tests / 58 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
