@@ -23,6 +23,8 @@ for(const story of Object.values(stories)){const seen=new Set(),endings=new Set(
 const rooms=new Set();for(let palette=0;palette<3;palette++)for(let object=0;object<3;object++)for(let poster=0;poster<3;poster++)rooms.add(roomSvg({palette,object,poster}));assert.equal(rooms.size,27);
 assert(profileSvg({nickname:'<script>&"'}).includes('&lt;script&gt;&amp;&quot;'));assert(!profileSvg({nickname:'<script>'}).includes('<script>'));assert(profileSvg({nickname:''}).includes('오늘의 나'));
 const response=(path,method='GET')=>onRequest({request:new Request('https://hankkeut-life.pages.dev'+path,{method}),next:async()=>new Response('static asset')});
+const actualNow=Date.now;
+try { for(const [instant,expected]of [['2026-12-12T14:59:59Z','2026-12-12'],['2026-12-12T15:00:00Z','2026-12-13']]) {Date.now=()=>Date.parse(instant);assert((await (await response('/games/number-rush/')).text()).includes('data-kst-day="'+expected+'"'));} } finally {Date.now=actualNow;}
 assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,8);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,8);
 for(const[path,route]of Object.entries(pages.routes)){
  assert.equal((await response(path)).status,200,path);const head=await response(path,'HEAD');assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal((await response(path,'POST')).status,405);

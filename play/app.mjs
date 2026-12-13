@@ -4,7 +4,7 @@ const root=document.querySelector('[data-game]');
 const el=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v);}for(const c of children.flat())if(c!==null&&c!==undefined)n.append(typeof c==='string'?document.createTextNode(c):c);return n;};
 const btn=(text,fn,cls='button')=>el('button',{type:'button',class:cls,onclick:fn},text);
 const msg=(text,cls='game-message')=>el('p',{class:cls},text);
-const day=kstDate();
+const day=/^\d{4}-\d{2}-\d{2}$/.test(document.body.dataset.kstDay||'')?document.body.dataset.kstDay:kstDate();
 let cleanup=()=>{},currentReset=null,shareText='';
 const replace=(...nodes)=>{cleanup();cleanup=()=>{};root.replaceChildren(...nodes);};
 const status=text=>el('p',{role:'status','aria-live':'polite',class:'game-status'},text);
