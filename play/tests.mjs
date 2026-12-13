@@ -1,6 +1,7 @@
 import {NEW_GAME_IDS} from './extra-core.mjs';
 import {preferenceTests} from './extra-content.mjs';
 import './extra-tests.mjs';
+import './leaderboard-tests.mjs';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
