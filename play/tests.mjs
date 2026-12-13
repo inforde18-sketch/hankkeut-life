@@ -1,3 +1,4 @@
+import './preference-details-tests.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
 import './new-preferences-tests.mjs';
 import {MORE_GAME_IDS} from './more-content.mjs';

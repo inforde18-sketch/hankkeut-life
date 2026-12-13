@@ -1,3 +1,4 @@
+import {preferenceReport} from './preference-details.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
 import {pairDeck,slideBoard,slideMove,slideSolved,lightPuzzle,toggleLights,sudokuPuzzle,validSudoku,mathQuestions,sequenceQuestions,mazePuzzle,mazeMove,mazeRoute,wordQuestions,colorQuestions,preferenceResult,NEW_GAME_IDS} from './extra-core.mjs';
 import {extraGames,preferenceTests} from './extra-content.mjs';
@@ -8,14 +9,18 @@ export function mountExtra(id,api){
  const intro=(title,text,fn)=>replace(h(title),msg(text),btn('시작하기',fn));
  const test=[...newPreferenceTests,...preferenceTests].find(t=>t.id===id);
  if(test){let index=0,answers=[];function show(){if(index===test.questions.length)return finish();const q=test.questions[index],progress=el('progress',{max:test.questions.length,value:index,'aria-label':'테스트 진행'});replace(note(`${index+1} / ${test.questions.length} · 지금 끌리는 것을 고르세요`),progress,h(q.prompt),el('div',{class:'story-choices'},...q.options.map((text,choice)=>btn(text,()=>{answers[index]=choice;answers=answers.slice(0,index+1);index++;show();},'story-choice'))),...(index?[btn('이전 질문',()=>{index--;show();},'button secondary')]:[]),note('자체 제작 취향 놀이 · 과학적 심리검사나 진단이 아닙니다.'));}
+
  function finish(){
-  const scored=preferenceResult(test,answers),names=scored.profiles.map(p=>p.name).join(' · ');
-  const counts=el('ul',{class:'score-list'},...test.profiles.map((p,i)=>el('li',{},el('span',{},p.name),el('strong',{},`${scored.counts[i]} / 6회`))));
-  const answerRows=test.questions.map((q,i)=>el('li',{},el('strong',{},q.prompt),el('p',{},q.options[answers[i]])));
-  const choices=el('details',{},el('summary',{},'내가 고른 답과 결과 기준'),el('ol',{},...answerRows));
-  const label=scored.winners.length>1?'공동으로 나온 취향':'오늘 선택에 가까운 취향';
-  replace(note(label),h(names),...scored.profiles.map(p=>el('section',{class:'preference-result'},el('h3',{},p.name),msg(p.about),el('p',{},p.action))),counts,choices,note('각 보기 방향에 1점씩 더한 선택 횟수입니다. 동점 방향은 모두 표시하며, 고정된 성격·건강·능력을 뜻하지 않습니다.'),el('div',{class:'actions'},btn('처음부터 다시',()=>{index=0;answers=[];show();}),btn('취향 결과 공유',()=>share(`${test.name}\n${names}\n여섯 답변으로 즐기는 취향 놀이\n${location.origin+location.pathname}`),'button secondary')));
+  const report=preferenceReport(test,answers),names=report.names.join(' · '),resultTitle=h(names);resultTitle.tabIndex=-1;
+  const evidenceList=items=>el('ul',{class:'result-evidence'},...items.map(e=>el('li',{},el('p',{},e.question),el('blockquote',{},e.answer))));
+  const directionBlocks=report.primary.map(p=>el('article',{class:'result-direction'},el('div',{class:'result-direction-title'},el('h3',{},p.name),el('span',{},p.count+' / 6회')),msg(p.meaning),el('p',{class:'result-scene'},p.scene),el('h4',{},'이 결과로 이어진 내 선택'),evidenceList(p.evidence.slice(0,3)),el('h4',{},'오늘 해볼 두 가지'),el('ol',{class:'result-ideas'},...p.ideas.map(text=>el('li',{},text)))));
+  const secondary=el('section',{class:'result-secondary'},el('h3',{},'함께 나타난 다른 취향'),...(report.secondary.length?report.secondary.map(p=>el('article',{},el('h4',{},p.name+' · '+p.count+' / 6회'),el('p',{},'‘'+p.evidence[0].question+'’에 고른 답은 ‘'+p.evidence[0].answer+'’입니다.'),el('p',{class:'result-secondary-idea'},'함께 해보기: '+p.idea))):[msg('위에 설명한 취향 이외의 방향으로 고른 답은 없습니다. 다른 취향을 싫어한다는 뜻은 아니며, 오늘 고른 여섯 답 안에서만 읽어 주세요.') ]));
+  const counts=el('ul',{class:'result-distribution'},...report.distribution.map(p=>el('li',{},el('div',{},el('span',{},p.name),el('strong',{},p.count+' / 6회')),el('div',{class:'result-track','aria-hidden':'true'},el('span',{style:'width:'+(p.count/6*100)+'%'})))));
+  const choices=el('details',{class:'result-all-answers'},el('summary',{},'내가 고른 여섯 답과 채점 방식'),evidenceList(report.evidence),msg('각 보기 방향에 1점씩 더했습니다. 동점인 방향은 모두 표시하며 0회인 방향을 싫어한다고 해석하지 않습니다.','small-note'));
+  const block=el('div',{class:'preference-report'},el('header',{class:'result-overview'},note(test.name+' · 내 선택 리포트'),resultTitle,msg(report.pattern)),...directionBlocks,secondary,el('section',{class:'result-score-section'},el('h3',{},'이번 여섯 답의 분포'),counts,note('다른 사람과 비교한 비율이 아닙니다. 각 방향을 고른 횟수만 보여 줍니다.')),choices,note('실제 고른 답에 맞춘 해석과 활동 아이디어입니다. 오락용 취향 놀이이며 고정된 성격·건강·능력·적합 직업을 판단하지 않습니다.'),el('div',{class:'actions'},btn('처음부터 다시',()=>{index=0;answers=[];show();}),btn('취향 결과 공유',()=>share(test.name+'\n'+names+'\n'+report.primary.map(p=>p.name+': '+p.ideas[0]).join('\n')+'\n여섯 답변으로 즐기는 취향 놀이\n'+location.origin+location.pathname),'button secondary')));
+  replace(block);resultTitle.focus({preventScroll:true});block.scrollIntoView({block:'start',behavior:'instant'});
  }
+
  intro(test.name,'여섯 상황에서 지금 끌리는 선택을 골라요. 답은 저장하거나 전송하지 않습니다.',show);return true;}
  if(!NEW_GAME_IDS.includes(id))return false;
  if(id==='reaction-signal'){

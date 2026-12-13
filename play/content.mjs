@@ -38,3 +38,5 @@ export const games=[
 games.push(...extraGames,...moreGames,...newPreferenceTests,...preferenceTests);
 
 for(const game of games){if(levelContent[game.id])Object.assign(game,levelContent[game.id]);}
+
+for(const game of games){if(game.kind==='test')game.explain.push('상세 결과' +'는 실제 선택한 질문·보기의 근거, 주제별 해석과 구체적인 활동 두 가지를 보여 줍니다. 1등과 동점인 방향을 모두 해석하고, 다른 방향의 응답이 있으면 함께 나타난 취향도 따로 보여 줍니다. 이 해석은 표준화된 검사 결과가 아닌 자체 편집한 활동 아이디어입니다.');}
