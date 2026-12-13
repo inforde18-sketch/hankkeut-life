@@ -47,6 +47,9 @@ const status=await (await response('/api/publication-status')).json();assert.equ
 assert(!Object.keys(pages.routes).some(p=>p.startsWith('/articles/')));assert.deepEqual(meta.articles,[]);
 for(const [id,key]of [['color-spot','color-spot-level'],['memory-grid','memory-grid-level'],['box-pusher','box-pusher-level'],['number-rush','number-rush']]){const html=pages.routes['/games/'+id+'/'].body;assert(html.includes('data-rank-nickname'));assert(!html.includes('data-rank-optin'));assert(html.includes('data-leaderboard-game="'+key+'"'));assert(html.includes('완료 후 닉네임·기록·등록 시각이 자동 공개됩니다.'));}
 assert(pages.routes['/privacy/'].body.includes('별도의 동의 체크나 등록 버튼은 없습니다.'));
+// Every runtime import must share one release URL, including transitive dependencies.
+const entryVersion=pages.routes['/games/color-spot/'].body.match(/app\.mjs\?v=([a-f0-9]{12})/)[1];
+for(const file of pages.assets.filter(p=>p.endsWith('.mjs'))){const source=await readFile('dist'+file,'utf8');for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/[^'"]+\.mjs([^'"]*)['"]/g))assert.equal(match[1],'?v='+entryVersion,'Mixed or unversioned runtime import: '+file);}
 const app=await readFile('play/app.mjs','utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(app));
 assert(!(await readFile('.github/workflows/free-publish.yml','utf8')).includes('schedule:'));
 console.log(`Playground checks passed: 48 games + 20 tests / 68 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
