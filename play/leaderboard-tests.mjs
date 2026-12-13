@@ -49,4 +49,14 @@ a=await call('?game=color-spot-level&period=day',null,startTime+460080);assert.e
 a=await call('/start',{game:'number-rush',nickname:'빠른다음판',consent:true},startTime+461000);assert.equal(a.r.status,201);const shortRun=a.value;
 await call('/finish',{runId:shortRun.runId,proof:{clicks:[1,2,3,4,5,6,7,8,9]}},startTime+463000);
 assert.equal((await call('/publish',{runId:shortRun.runId,nickname:'빠른다음판',consent:true},startTime+463010)).r.status,201);
-sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, opt-in, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');
+const {rankKeyFor}=await import('./level-rules.mjs');
+for(const [index,difficulty]of ['easy','normal','hard'].entries()){
+ const time=startTime+600000+index*62000,key=rankKeyFor('color-spot',difficulty);
+ a=await call('/start',{game:key,nickname:'난이도검사',consent:true},time);assert.equal(a.r.status,201);const session=a.value;
+ const steps=Array.from({length:index+1},(_,i)=>({value:colorLevel(session.seed,i+1,difficulty).target,at:(i+1)*1000}));
+ a=await call('/finish',{runId:session.runId,proof:{version:1,steps,difficulty:'forged',score:9999}},time+60050);assert.equal(a.r.status,200);assert.equal(a.value.score,index+1);
+ assert.equal((await call('/publish',{runId:session.runId,nickname:'난이도검사',consent:true},time+60060)).r.status,201);
+ a=await call('?game='+key+'&period=day',null,time+60070);assert.equal(a.value.game,key);assert(a.value.entries.some(e=>e.nickname==='난이도검사'&&e.score===index+1));
+}
+assert.equal((await call('/start',{game:'color-spot-level-impossible',consent:true},startTime+900000)).r.status,400);
+sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');

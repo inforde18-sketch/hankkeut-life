@@ -1,3 +1,4 @@
+import './difficulty-tests.mjs';
 import './preference-details-tests.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
 import './new-preferences-tests.mjs';
