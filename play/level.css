@@ -1,0 +1,7 @@
+.level-hud{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:sticky;top:64px;z-index:2;background:#fff;border-top:2px solid #24272b;border-bottom:1px solid #d9dbd5;padding:15px 12px;margin:0 auto 23px;max-width:620px}
+.level-hud p{margin:0 0 6px}.level-hud strong{font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums;color:#252b22}
+.rank-auto{border-bottom:1px solid #dcded8;padding:18px 24px;background:#f8f8f4;text-align:left}.rank-auto label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}.rank-auto input{display:block;max-width:320px;width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid #b9bdb1;background:#fff;border-radius:4px;padding:9px 12px}.rank-auto p{font-size:12px;line-height:1.8;margin:8px 0 0;color:#64695d}.rank-auto [data-rank-status]{color:#385d30;font-weight:650}
+.game-stage .color-board[data-size="5"],.game-stage .color-board[data-size="6"]{gap:7px}.game-stage .color-board[data-size="5"] .tile,.game-stage .color-board[data-size="6"] .tile{min-height:0;border-radius:8px;padding:0}
+.play-panel.level-panel{overflow:visible}
+.warehouse.more-grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}.warehouse .more-cell{padding:0;min-height:0}
+@media(max-width:560px){.level-hud{top:60px;gap:12px;padding:12px 8px}.level-hud strong{font-size:28px}.level-hud .small-note{font-size:12px}.rank-auto{padding:15px 18px}.game-stage .color-board[data-size="6"]{gap:5px}}

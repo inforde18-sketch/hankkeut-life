@@ -38,4 +38,15 @@ cookie='';for(let i=0;i<13;i++){const r=await call('/start',{game:'number-rush',
 cookie=ownCookie;assert.equal((await call('/finish',{runId:run.runId,proof},startTime+31*60000)).r.status,410);
 const longGuesses=[];for(let i=0;i<20;i++){const p=colorRound('continuous-test',i);if(i===0)longGuesses.push((p.target+1)%(p.size*p.size));longGuesses.push(p.target);}assert.deepEqual(verifyProof({game:'color-spot',seed:'continuous-test',started:startTime},{guesses:longGuesses},startTime+60000),{score:20,elapsed:60000,errors:1});assert.equal(verifyProof({game:'color-spot',seed:'continuous-test',started:startTime},{guesses:longGuesses},startTime+59000),null);assert.equal(verifyProof({game:'color-spot',seed:'continuous-test',started:startTime},{guesses:longGuesses},startTime+90001),null);
 const unavailable=await handleLeaderboard({request:new Request(base+'/api/leaderboard'),env:{}},{now:startTime});assert.equal(unavailable.status,503);assert.equal((await unavailable.json()).code,'storage_unavailable');
+// New automatic ranks admit consecutive completed runs without the old manual-publish minute delay.
+cookie='';a=await call('/start',{game:'color-spot-level',nickname:'관리자',consent:true},startTime+400000);assert.equal(a.r.status,400);
+a=await call('/start',{game:'color-spot-level',nickname:'레벨참가자',consent:true},startTime+400000);assert.equal(a.r.status,201);cookie=a.r.headers.get('set-cookie').split(';')[0];const levelRun=a.value;
+const {colorLevel}=await import('./level-rules.mjs');const levelProof={version:1,steps:[{value:colorLevel(levelRun.seed,1).target,at:3000}]};
+a=await call('/finish',{runId:levelRun.runId,proof:levelProof,score:99999},startTime+460050);assert.equal(a.value.score,1);
+a=await call('/publish',{runId:levelRun.runId,nickname:'레벨참가자',consent:true},startTime+460060);assert.equal(a.r.status,201);
+assert.equal((await call('/publish',{runId:levelRun.runId,nickname:'레벨참가자',consent:true},startTime+460070)).r.status,200);
+a=await call('?game=color-spot-level&period=day',null,startTime+460080);assert.equal(a.value.entries.length,1);assert.equal(a.value.entries[0].score,1);assert.equal(a.value.entries[0].elapsed,60000);
+a=await call('/start',{game:'number-rush',nickname:'빠른다음판',consent:true},startTime+461000);assert.equal(a.r.status,201);const shortRun=a.value;
+await call('/finish',{runId:shortRun.runId,proof:{clicks:[1,2,3,4,5,6,7,8,9]}},startTime+463000);
+assert.equal((await call('/publish',{runId:shortRun.runId,nickname:'빠른다음판',consent:true},startTime+463010)).r.status,201);
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, opt-in, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');
