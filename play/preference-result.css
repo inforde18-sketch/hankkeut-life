@@ -124,4 +124,6 @@
 #game-panel .taste-print{margin:18px auto 0;max-width:330px;text-align:center}
 #game-panel .taste-print img{width:100%;height:auto;display:block;-webkit-touch-callout:default;user-select:auto}
 #game-panel .taste-print p{font-size:13px;line-height:1.55;margin:10px 0;color:#4c4668;word-break:keep-all}
-#game-panel .taste-print a{width:100%}
+#game-panel .taste-print .button{width:100%;box-sizing:border-box}
+#game-panel .taste-print .button+.button{margin-top:11px}
+#game-panel .taste-print img{touch-action:auto;pointer-events:auto;-webkit-user-select:auto}
