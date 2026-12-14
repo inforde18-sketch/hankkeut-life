@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {mountMore} from './more-app.mjs';
 import * as C from './more-core.mjs';
 import {moreGames} from './more-content.mjs';
 assert.equal(moreGames.length,30);assert.equal(new Set(moreGames.map(g=>g.id)).size,30);
@@ -32,4 +33,37 @@ assert.deepEqual(C.codeFeedback([0,0,1,2],[0,0,0,0]),{exact:2,misplaced:0});asse
 const warehousePaths=[];for(const level of C.warehouseLevels){const path=shortest(C.warehouseParse(level),s=>[0,1,2,3].map(d=>[d,C.warehouseMove(s,d)]),C.warehouseSolved,s=>s.player+':'+[...s.boxes].sort((a,b)=>a-b).join(','));assert(path,'Warehouse level must be solvable');warehousePaths.push(path);}
 let tour=null;function knight(path){if(path.length===25){tour=path;return true;}const options=C.knightMoves(path.at(-1),path).sort((a,b)=>C.knightMoves(a,[...path,a]).length-C.knightMoves(b,[...path,b]).length);for(const n of options)if(knight([...path,n]))return true;return false;}assert(knight([0]));assert.equal(new Set(tour).size,25);assert.deepEqual(C.knightMoves(0).sort((a,b)=>a-b),[7,11]);
 for(const name of['more-app.mjs','more-core.mjs']){const text=await readFile(new URL(name,import.meta.url),'utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(text),'New games must remain local and avoid arbitrary code execution');}
+assert(C.evaluate24('8÷(3−8÷3)',[3,3,8,8]).ok);
+assert(C.evaluate24('1×2×3×4',[1,2,3,4]).ok);
+assert(!C.evaluate24('1.*2*3*4',[1,2,3,4]).ok);
+// From near the top, the hard CPU can cover a central hit, but a tip shot can score.
+function opponentMisses(offset,fps){
+ const {vx,vy}=C.rallyReturn(-180,offset,65);
+ let y=68,bot=23;
+ for(let x=30;x<451;x+=vx/fps){
+  y+=vy/fps;
+  bot+=Math.max(-195/fps,Math.min(195/fps,y-45-bot));
+ }
+ return y>bot+95;
+}
+for(const fps of [40,60,120]){
+ assert(!opponentMisses(0,fps));
+ assert(opponentMisses(32.5,fps));
+}
+assert.equal(C.rallyReturn(-180,-32.5,65).vy,-250);
+assert.equal(C.rallyReturn(-330,0,65).vx,330);
+// Exercise initialization through the first board render without a DOM or animation loop.
+for(const id of ['snake-trail','brick-bounce','paddle-rally']){
+ const el=tag=>Object.assign(new EventTarget(),{tag,children:[],getContext:()=>({}),append(...xs){this.children.push(...xs)},setAttribute(){}});
+ const rendered=Symbol('board rendered');
+ for(const difficulty of ['easy','normal','hard']){
+  const api={difficulty,skipIntro:true,el,btn:()=>el('button'),msg:()=>el('p'),status:()=>el('p'),onReset(){},
+   replace(...nodes){
+    assert(nodes.some(n=>n.tag==='canvas'));
+    assert(nodes.some(n=>n.children.length===(id==='snake-trail'?4:2)));
+    throw rendered;
+   }};
+  assert.throws(()=>mountMore(id,api),e=>e===rendered,id+' '+difficulty);
+ }
+}
 console.log('30-game checks passed: unbeatable tic-tac-toe, reversible board moves, solvable river/jug/team/bottles/warehouse, Hanoi minima, merge-once semantics, safe mines, clue validation, code duplicates, safe 24 parser and knight tour.');

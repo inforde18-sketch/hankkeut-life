@@ -19,12 +19,12 @@ export function mountMore(id,api){
  const dpad=move=>el('div',{class:'more-dpad'},...[[0,'↑ 위'],[3,'← 왼쪽'],[2,'↓ 아래'],[1,'→ 오른쪽']].map(([d,t])=>btn(t,()=>move(d),'button secondary')));
  const keyboard=(target,move)=>{target.tabIndex=0;target.setAttribute('aria-label',(target.getAttribute('aria-label')||'게임판')+' · 선택 후 화살표로 조작');const fn=e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d===undefined||document.activeElement!==target)return;e.preventDefault();move(d);root.querySelector('[data-keyboard-board]')?.focus({preventScroll:true});};target.dataset.keyboardBoard='';document.addEventListener('keydown',fn);setCleanup(()=>document.removeEventListener('keydown',fn));};
  if(id==='three-in-row'){
-  let b=Array(9).fill(0),turn=1,mode='bot',ended=false;function start(){b=Array(9).fill(0);turn=1;const i=mode==='bot'?opening([...b.keys()]):null;if(i!==null)b[i]=2;draw();}function draw(){const win=C.lineWinner(b,3,3,3);ended=!!win||b.every(Boolean);const board=grid(3,b.map(v=>['·','○','×'][v]),i=>{if(ended||b[i])return;b[i]=turn;if(mode==='bot'){if(!C.lineWinner(b,3,3,3)&&b.includes(0))b[D.ticMove(b,difficulty)]=2;}else turn=3-turn;draw();},'세 칸 판');[...board.children].forEach((bt,i)=>bt.disabled=ended||!!b[i]);replace(h('세 칸 나란히'),doneStatus(ended,win?(win===1?'○':'×')+' 승리':ended?'무승부':(turn===1?'○':'×')+' 차례'+(mode==='bot'?' · 컴퓨터는 ×':'')),board,actions(btn('새 판',()=>{api.resetClock?.();start();},'button secondary'),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';start();},'button secondary')));}intro(start);return true;
+  let b=Array(9).fill(0),turn=1,mode='bot',ended=false,history=[];function start(){history=[];b=Array(9).fill(0);turn=1;const i=mode==='bot'?opening([...b.keys()]):null;if(i!==null)b[i]=2;draw();}function draw(){const win=C.lineWinner(b,3,3,3);ended=!!win||b.every(Boolean);const board=grid(3,b.map(v=>['·','○','×'][v]),i=>{if(ended||b[i])return;history.push({b:[...b],turn});b[i]=turn;if(mode==='bot'){if(!C.lineWinner(b,3,3,3)&&b.includes(0))b[D.ticMove(b,difficulty)]=2;}else turn=3-turn;draw();},'세 칸 판');[...board.children].forEach((bt,i)=>bt.disabled=ended||!!b[i]);replace(h('세 칸 나란히'),doneStatus(ended,win?(win===1?'○':'×')+' 승리':ended?'무승부':(turn===1?'○':'×')+' 차례'+(mode==='bot'?' · 컴퓨터는 ×':'')),board,actions(undo(history,v=>{b=v.b;turn=v.turn;draw();}),btn('새 판',()=>{api.resetClock?.();start();},'button secondary'),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';start();},'button secondary')));}intro(start);return true;
  }
  if(id==='four-in-row'){
 
  let b=Array(42).fill(0),turn=1,history=[],mode='bot',timer;
- function commit(col){const n=C.dropDisc(b,col,turn);if(!n)return;history.push({b:[...b],turn});b=n;turn=3-turn;draw();}
+ function commit(col){const n=C.dropDisc(b,col,turn);if(!n)return;if(mode==='two'||turn===1)history.push({b:[...b],turn});b=n;turn=3-turn;draw();}
  function reset(){api.resetClock?.();b=Array(42).fill(0);turn=1;history=[];const col=mode==='bot'?opening([0,1,2,3,4,5,6]):null;if(col!==null)b=C.dropDisc(b,col,2);draw();}
  function draw(){const win=C.lineWinner(b,7,6,4),done=!!win||b.every(Boolean),row=actions(...Array.from({length:7},(_,c)=>{const bt=btn((c+1)+'열',()=>{if(!done&&(mode==='two'||turn===1))commit(c);},'more-drop');bt.disabled=done||!!b[c]||mode==='bot'&&turn===2;return bt;})),board=grid(7,b.map(v=>['·','●','○'][v]),()=>{},'쌓인 돌','more-connect');board.querySelectorAll('button').forEach(x=>x.disabled=true);
  replace(h('네 개 이어 놓기'),doneStatus(done,win?(win===1?'●':'○')+' 승리':done?'무승부':(turn===1?'●':'○')+' 차례 · '+(mode==='bot'?'컴퓨터 대전':'같은 기기 2인')),row,board,undo(history,v=>{b=v.b;turn=v.turn;draw();}),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';reset();},'button secondary'));
@@ -37,9 +37,9 @@ export function mountMore(id,api){
  function start(){b=C.reverseStart();turn=1;message='';history=[];
   const i=mode==='bot'?opening(C.reverseMoves(b,2)):null;
   if(i!==null){for(const k of C.reverseFlips(b,i,2))b[k]=2;b[i]=2;}draw();}
- function commit(i){if(!C.reverseMoves(b,turn).includes(i))return;history.push({b:[...b],turn});for(const k of C.reverseFlips(b,i,turn))b[k]=turn;b[i]=turn;turn=3-turn;message='';draw();}
+ function commit(i){if(!C.reverseMoves(b,turn).includes(i))return;if(mode==='two'||turn===1)history.push({b:[...b],turn});for(const k of C.reverseFlips(b,i,turn))b[k]=turn;b[i]=turn;turn=3-turn;message='';draw();}
  function draw(){let legal=C.reverseMoves(b,turn),other=C.reverseMoves(b,3-turn);if(!legal.length&&other.length){turn=3-turn;legal=other;message='둘 곳이 없어 차례를 넘겼습니다.';}const done=!legal.length,count=[b.filter(v=>v===1).length,b.filter(v=>v===2).length],board=grid(6,b.map((v,i)=>v===1?'●':v===2?'○':legal.includes(i)?'+':''),i=>{if(mode==='two'||turn===1)commit(i);},'돌 뒤집기','more-reverse');[...board.children].forEach((bt,i)=>bt.disabled=!legal.includes(i)||mode==='bot'&&turn===2);
- replace(h('뒤집는 돌판 · 6×6'),doneStatus(done,done?(count[0]===count[1]?'무승부':count[0]>count[1]?'● 승리':'○ 승리'):(turn===1?'●':'○')+' 차례 · '+(mode==='bot'?'컴퓨터 대전':'같은 기기 2인')),note('● '+count[0]+'개 / ○ '+count[1]+'개 '+message),board,undo(history,v=>{b=v.b;turn=v.turn;draw();}),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';start();},'button secondary'));
+ replace(h('뒤집는 돌판 · 6×6'),doneStatus(done,done?(count[0]===count[1]?'무승부':count[0]>count[1]?'● 승리':'○ 승리'):(turn===1?'●':'○')+' 차례 · '+(mode==='bot'?'컴퓨터 대전':'같은 기기 2인')),note('● '+count[0]+'개 / ○ '+count[1]+'개 '+message),board,undo(history,v=>{b=v.b;turn=v.turn;message='';draw();}),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';start();},'button secondary'));
  if(!done&&mode==='bot'&&turn===2){timer=setTimeout(()=>commit(D.reverseMove(b,difficulty)),220);setCleanup(()=>clearTimeout(timer));}}
  intro(start);return true;
  }
@@ -49,7 +49,7 @@ export function mountMore(id,api){
  function start(){state=C.boxesStart();history=[];
   const i=mode==='bot'?opening([...state.edges.keys()]):null;
   if(i!==null)state=C.boxMove({...state,turn:2},i);draw();}
- function commit(i){const n=C.boxMove(state,i);if(n){history.push(C.clone(state));state=n;draw();}}
+ function commit(i){const n=C.boxMove(state,i);if(n){if(mode==='two'||state.turn===1)history.push(C.clone(state));state=n;draw();}}
  function draw(){const done=state.edges.every(Boolean),board=el('div',{class:'dots-board','aria-label':'4×4 점과 선'});for(let y=0;y<7;y++)for(let x=0;x<7;x++){if(!(x%2)&&!(y%2))board.append(el('span',{class:'dot'},'•'));else if(x%2&&y%2){const owner=state.owners[Math.floor(y/2)*3+Math.floor(x/2)];board.append(el('span',{class:'box-owner p'+owner},owner?'P'+owner:''));}else{const i=y%2?12+Math.floor(y/2)*4+x/2:y/2*3+Math.floor(x/2),bt=btn(state.edges[i]?'━':'+',()=>commit(i),'dot-edge '+(x%2?'horizontal':'vertical')+' p'+state.edges[i]);bt.setAttribute('aria-label',(i+1)+'번 선');bt.disabled=!!state.edges[i]||done||mode==='bot'&&state.turn===2;board.append(bt);}}
  const a=state.owners.filter(v=>v===1).length,b=state.owners.filter(v=>v===2).length;replace(h('점 잇고 땅 따기'),doneStatus(done,done?(a===b?'무승부':a>b?'P1 승리':'P2 승리'):'P'+state.turn+' 차례 · '+(mode==='bot'?'컴퓨터 대전':'같은 기기 2인')),note('P1 '+a+'칸 / P2 '+b+'칸 · 사각형을 만들면 한 번 더'),board,undo(history,v=>{state=v;draw();}),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';start();},'button secondary'));
  if(!done&&mode==='bot'&&state.turn===2){timer=setTimeout(()=>commit(D.dotsMove(state,difficulty)),220);setCleanup(()=>clearTimeout(timer));}}
@@ -61,7 +61,7 @@ export function mountMore(id,api){
  function start(){b=C.pawnStart();turn=1;selected=-1;history=[];
   const move=mode==='bot'?opening(C.pawnMoves(b,2)):null;
   if(move){b[move[0]]=0;b[move[1]]=2;}draw();}
- function commit(from,to){history.push({b:[...b],turn});b[to]=turn;b[from]=0;turn=3-turn;selected=-1;draw();}
+ function commit(from,to){if(mode==='two'||turn===1)history.push({b:[...b],turn});b[to]=turn;b[from]=0;turn=3-turn;selected=-1;draw();}
  function draw(){const win=C.pawnWinner(b,turn),targets=C.pawnMoves(b,turn).filter(m=>m[0]===selected).map(m=>m[1]),board=grid(3,b.map((v,i)=>v===1?'♙':v===2?'♟':targets.includes(i)?'+':''),i=>{if(win||mode==='bot'&&turn===2)return;if(b[i]===turn){selected=i;draw();}else if(targets.includes(i))commit(selected,i);},'폰 체스');[...board.children].forEach((bt,i)=>{if(i===selected)bt.classList.add('selected');bt.disabled=!!win||mode==='bot'&&turn===2;});
  replace(h('작은 폰 체스'),doneStatus(!!win,win?(win===1?'백':'흑')+' 승리':(turn===1?'백 ↑':'흑 ↓')+' 차례 · '+(mode==='bot'?'컴퓨터 대전':'같은 기기 2인')),board,undo(history,v=>{b=v.b;turn=v.turn;selected=-1;draw();}),btn(mode==='bot'?'같은 기기 2인으로':'컴퓨터 대전으로',()=>{api.resetClock?.();mode=mode==='bot'?'two':'bot';start();},'button secondary'));
  if(!win&&mode==='bot'&&turn===2){timer=setTimeout(()=>{const m=D.pawnMove(b,difficulty);if(m)commit(...m);},220);setCleanup(()=>clearTimeout(timer));}}
@@ -125,7 +125,38 @@ export function mountMore(id,api){
   const puzzle=nextPuzzle();let first=-1,found=new Set(),text='';function draw(){const lit=new Set([...found].flatMap(n=>puzzle.words[n].path)),board=grid(puzzle.size,puzzle.board,i=>{if(first<0){first=i;text='마지막 글자를 고르세요.';draw();return;}const path=C.straightPath(first,i,puzzle.size),word=path.map(n=>puzzle.board[n]).join(''),j=puzzle.words.findIndex(o=>o.word===word||o.word===[...word].reverse().join(''));if(j>=0){found.add(j);text=puzzle.words[j].word+' 발견';}else text='목록에 있는 단어가 아닙니다.';first=-1;if(found.size===puzzle.words.length)return finish(puzzle.words.length+'개 단어를 찾았습니다',puzzle.words.map(w=>w.word).join(' · '));draw();},'낱말 글자판');[...board.children].forEach((bt,i)=>{if(lit.has(i))bt.classList.add('found');if(i===first)bt.classList.add('selected');});replace(h('숨어 있는 단어 찾기'),msg(puzzle.words.map((w,i)=>(found.has(i)?'✓ ':'')+w.word).join(' · ')),board,status(text||'단어의 첫 칸과 마지막 칸을 누르세요.'));}intro(draw);return true;
  }
  if(id==='make-twentyfour'){
-  function draw(){const q=nextPuzzle(),input=el('input',{type:'text',class:'expression-input',maxlength:'120',autocomplete:'off','aria-label':'24가 되는 식'}),state=status('네 수를 각각 한 번씩 사용하세요.'),form=el('form',{},input,el('button',{type:'submit',class:'button'},'식 확인'));form.addEventListener('submit',e=>{e.preventDefault();const r=C.evaluate24(input.value,q.nums);state.textContent=r.message;if(r.ok)finish('24를 만들었습니다',input.value+' = 24');});replace(h(q.nums.join(' · ')+' → 24'),form,state,el('details',{},el('summary',{},'한 가지 풀이 보기'),msg(q.answer+' = 24')),btn('다른 문제',draw,'button secondary'));}intro(draw);return true;
+  function draw(){
+   const q=nextPuzzle(),input=el('input',{type:'text',class:'expression-input',maxlength:'120',autocomplete:'off','aria-label':'24가 되는 식',placeholder:'직접 입력하거나 아래 버튼을 누르세요'});
+   const prompt='네 수를 각각 한 번씩 사용하세요.',state=status(prompt);
+   const pad=el('div',{class:'math-keys',role:'group','aria-label':'수식 버튼'});
+   function used(){
+    const left=(input.value.match(/\d+/g)||[]).map(Number);
+    for(const [i,n] of q.nums.entries()){
+     const pos=left.indexOf(n);pad.children[i].disabled=pos>=0;
+     if(pos>=0)left.splice(pos,1);
+    }
+    state.textContent=prompt;
+   }
+   function insert(value){
+    if(input.value.length+value.length>120)return;
+    const a=input.selectionStart??input.value.length,b=input.selectionEnd??a;
+    if(/^\d/.test(value)&&(/\d\s*$/.test(input.value.slice(0,a))||/^\s*\d/.test(input.value.slice(b)))){
+     state.textContent='숫자 사이에 연산자를 넣어 주세요.';return;
+    }
+    input.setRangeText(value,a,b,'end');used();
+   }
+   q.nums.forEach(n=>pad.append(btn(String(n),()=>insert(String(n)),'math-num')));
+   for(const op of ['+','−','×','÷','(',')'])pad.append(btn(op,()=>insert(op),'math-op'));
+   pad.append(btn('지우기',()=>{
+    let a=input.selectionStart,b=input.selectionEnd;
+    if(a===b)a-=input.value.slice(0,a).match(/\d+$|.$/)?.[0].length||0;
+    input.setRangeText('',a,b,'end');used();
+   },'math-op'),btn('초기화',()=>{input.value='';used()},'math-op'));
+   input.addEventListener('input',used);
+   const form=el('form',{class:'math-form'},input,pad,el('button',{type:'submit',class:'button'},'식 확인'));
+   form.addEventListener('submit',e=>{e.preventDefault();const r=C.evaluate24(input.value,q.nums);state.textContent=r.message;if(r.ok)finish('24를 만들었습니다',input.value+' = 24');});
+   replace(h(q.nums.join(' · ')+' → 24'),form,state,el('details',{},el('summary',{},'한 가지 풀이 보기'),msg(q.answer+' = 24')),btn('다른 문제',()=>{api.resetClock?.();draw()},'button secondary'));
+  }intro(draw);return true;
  }
  if(id==='pipe-route'){
   const size=D.choose(difficulty,2,4,6),puzzle=nextPuzzle();let b=[...puzzle.board],moves=0;const chars={3:'└',6:'┌',12:'┐',9:'┘',5:'│',10:'─'};function draw(){const board=grid(size,b.map(m=>chars[m]||'?'),i=>{b[i]=C.rotateMask(b[i]);moves++;draw();},'파이프','pipe-board'),state=status(C.pipeValid(b)?'물길 완성! '+moves+'회 회전':moves+'회 회전 · 왼쪽 위 입구 → 왼쪽 아래 출구');replace(h('돌려서 물길 잇기'),note('입구와 출구는 모두 판의 왼쪽입니다. '+(size*size)+'칸을 전부 이어 주세요.'),board,state,btn('연결 확인',()=>{if(C.pipeValid(b))finish('물길을 연결했습니다',moves+'회 회전');else state.textContent='파이프가 서로 마주 보는지, 판 밖으로 새는 곳이 없는지 확인하세요.';}),el('details',{},el('summary',{},'완성 모양 보기'),el('pre',{class:'pipe-answer'},Array.from({length:size},(_,r)=>puzzle.solution.slice(r*size,r*size+size).map(m=>chars[m]).join(' ')).join('\n'))));}intro(draw);return true;
@@ -150,30 +181,82 @@ function mountArcade(id,api,meta){
  const finish=(title,detail)=>result(title,detail,again);
  const intro=fn=>api.skipIntro?fn():replace(el('h2',{},meta.name),msg(meta.desc),btn('게임 시작',fn));
  if(id==='tap-target'){const dwell=D.choose(difficulty,1300,900,500);
-  function begin(){let hits=0,miss=0,target=drawOne(key,[0,1,2,3,4,5,6,7,8]),active=true,next=performance.now()+dwell,end=performance.now()+30000;const s=status('30초 남음 · 정답 0 / 실수 0'),board=el('div',{class:'more-grid tap-board',style:'--cols:3'});const cells=Array.from({length:9},(_,i)=>btn('',()=>{if(!active)return;if(i===target){hits++;target=(target+1+Math.floor(Math.random()*8))%9;next=performance.now()+dwell;}else miss++;paint();},'more-cell'));board.append(...cells);function paint(){cells.forEach((b,i)=>{b.textContent=i===target?'●':'';b.setAttribute('aria-label',(i+1)+'번 칸'+(i===target?' 목표':''));});s.textContent=Math.max(0,Math.ceil((end-performance.now())/1000))+'초 · 정답 '+hits+' / 실수 '+miss;}replace(el('h2',{},meta.name),s,board);const timer=setInterval(()=>{if(performance.now()>=end){active=false;finish('30초 종료',hits+'개 정답 · 실수 '+miss+'회');return;}if(performance.now()>=next){target=(target+1+Math.floor(Math.random()*8))%9;next=performance.now()+dwell;}paint();},100);const hide=()=>{if(document.hidden){active=false;replace(el('h2',{},'게임을 중단했습니다'),msg('다른 화면으로 이동해 시간을 중단했습니다.'),btn('다시 시작',begin));}};document.addEventListener('visibilitychange',hide);setCleanup(()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',hide);});paint();}intro(begin);return;
+  function begin(){let hits=0,miss=0,target=drawOne(key,[0,1,2,3,4,5,6,7,8]),active=true,next=performance.now()+dwell,end=performance.now()+30000;const s=status('30초 남음 · 정답 0 / 실수 0'),board=el('div',{class:'more-grid tap-board',style:'--cols:3'});const cells=Array.from({length:9},(_,i)=>btn('',()=>{if(!active||performance.now()>=end)return;if(i===target){hits++;target=(target+1+Math.floor(Math.random()*8))%9;next=performance.now()+dwell;}else miss++;paint();},'more-cell'));board.append(...cells);function paint(){cells.forEach((b,i)=>{b.textContent=i===target?'●':'';b.setAttribute('aria-label',(i+1)+'번 칸'+(i===target?' 목표':''));});s.textContent=Math.max(0,Math.ceil((end-performance.now())/1000))+'초 · 정답 '+hits+' / 실수 '+miss;}replace(el('h2',{},meta.name),s,board);const timer=setInterval(()=>{if(performance.now()>=end){active=false;finish('30초 종료',hits+'개 정답 · 실수 '+miss+'회');return;}if(performance.now()>=next){target=(target+1+Math.floor(Math.random()*8))%9;next=performance.now()+dwell;}paint();},100);const hide=()=>{if(document.hidden){active=false;replace(el('h2',{},'게임을 중단했습니다'),msg('다른 화면으로 이동해 시간을 중단했습니다.'),btn('다시 시작',begin));}};document.addEventListener('visibilitychange',hide);setCleanup(()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',hide);});paint();}intro(begin);return;
  }
  if(id==='moving-target'){const goal=D.choose(difficulty,8,10,14);
-  function begin(){let hits=0,miss=0,start=performance.now(),active=true;const s=status('0 / '+goal+' · 실수 0'),arena=el('div',{class:'aim-arena'}),target=btn('◎',e=>{e.stopPropagation();if(!active)return;hits++;if(hits===goal){active=false;finish('표적 '+goal+'개 완료',((performance.now()-start)/1000).toFixed(2)+'초 · 빗나감 '+miss+'회');return;}place();},'aim-target');arena.append(target);function place(){const size=Math.max(D.choose(difficulty,72,44,44),D.choose(difficulty,120,80,64)-hits*4);target.style.width=size+'px';target.style.height=size+'px';const [x,y]=fresh(key+(hits?':move':':start'),()=>[Math.random(),Math.random()],p=>[p.map(v=>Math.floor(v*10))]);target.style.left=(4+x*Math.max(0,arena.clientWidth-size-8))+'px';target.style.top=(4+y*Math.max(0,arena.clientHeight-size-8))+'px';target.setAttribute('aria-label',(hits+1)+'번째 표적');s.textContent=hits+' / '+goal+' · 실수 '+miss;}arena.addEventListener('click',()=>{if(active){miss++;s.textContent=hits+' / '+goal+' · 실수 '+miss;}});replace(el('h2',{},meta.name),s,arena,msg('표적을 클릭하거나 터치하세요.'));const hide=()=>{if(document.hidden){active=false;replace(el('h2',{},'게임을 중단했습니다'),btn('다시 시작',begin));}};document.addEventListener('visibilitychange',hide);setCleanup(()=>{active=false;document.removeEventListener('visibilitychange',hide);});place();}intro(begin);return;
+  function begin(){let hits=0,miss=0,start=performance.now(),active=true;const s=status('0 / '+goal+' · 실수 0'),arena=el('div',{class:'aim-arena'}),target=btn('◎',e=>{e.stopPropagation();if(!active)return;hits++;if(hits===goal){active=false;finish('표적 '+goal+'개 완료',((performance.now()-start)/1000).toFixed(2)+'초 · 빗나감 '+miss+'회');return;}place();},'aim-target');arena.append(target);function place(){const size=Math.max(D.choose(difficulty,72,44,44),D.choose(difficulty,120,80,64)-hits*4);target.style.width=size+'px';target.style.height=size+'px';const [x,y]=fresh(key+(hits?':move':':start'),()=>[Math.random(),Math.random()],p=>[p.map(v=>Math.floor(v*10))]);target.style.left=(4+x*Math.max(0,arena.clientWidth-size-8))+'px';target.style.top=(4+y*Math.max(0,arena.clientHeight-size-8))+'px';target.setAttribute('aria-label',(hits+1)+'번째 표적');s.textContent=hits+' / '+goal+' · 실수 '+miss;}arena.addEventListener('click',()=>{if(active){miss++;s.textContent=hits+' / '+goal+' · 실수 '+miss;}});replace(el('h2',{},meta.name),s,arena,msg('표적을 클릭하거나 터치하세요.'));const resize=new ResizeObserver(()=>{if(!active)return;for(const [axis,max] of [['left',arena.clientWidth-target.offsetWidth],['top',arena.clientHeight-target.offsetHeight]])target.style[axis]=Math.max(0,Math.min(parseFloat(target.style[axis])||0,max-4))+'px';});resize.observe(arena);const hide=()=>{if(document.hidden){active=false;replace(el('h2',{},'게임을 중단했습니다'),btn('다시 시작',begin));}};document.addEventListener('visibilitychange',hide);setCleanup(()=>{active=false;resize.disconnect();document.removeEventListener('visibilitychange',hide);});place();}intro(begin);return;
  }
  function begin(){
   const paddleSize=id==='paddle-rally'?D.choose(difficulty,120,90,65):D.choose(difficulty,130,100,72),speed=D.choose(difficulty,.8,1,1.35),initialLives=D.choose(difficulty,5,3,2),botSpeed=D.choose(difficulty,85,125,195);
-  const canvas=el('canvas',{width:'480',height:'480',class:'arcade-canvas',tabindex:'0','aria-label':meta.name+' 경기장. 아래 방향 버튼 또는 선택 후 화살표 키로 조작하세요.'}),ctx=canvas.getContext('2d'),s=status('준비'),controls=el('div',{class:'more-dpad'}),held=new Set();let running=true,paused=false,raf=0,last=performance.now(),acc=0,score=0,lives=initialLives,paddle=200,bot=200,ball=id==='snake-trail'?null:drawOne(key,[-1,1].flatMap(sign=>[240,270,300,330].map(y=>({x:240,y,vx:sign*130*speed,vy:-160*speed})))),body=[65,64,63],dir=1,pending=1,food=id==='snake-trail'?fresh(key,s=>C.nextFood(body,random(s))):0,mine=0,theirs=0,bricks=Array.from({length:24},(_,i)=>({x:12+(i%6)*77,y:30+Math.floor(i/6)*28,w:70,h:20,on:true}));
-  const axis=id==='paddle-rally'?['↑','↓']:['←','→'];for(const text of(id==='snake-trail'?['↑','←','↓','→']:axis)){const step=()=>{if(paused||!running)return;if(id==='snake-trail')setDir({'↑':0,'→':1,'↓':2,'←':3}[text]);else paddle=Math.max(0,Math.min(480-paddleSize,paddle+(text==='←'||text==='↑'?-35:35)));},b=btn(text,e=>{if(e.detail===0)step();},'button secondary');b.setAttribute('aria-label',{'↑':'위로 이동','↓':'아래로 이동','←':'왼쪽으로 이동','→':'오른쪽으로 이동'}[text]);const key={'↑':'ArrowUp','↓':'ArrowDown','←':'ArrowLeft','→':'ArrowRight'}[text];b.addEventListener('pointerdown',e=>{if(paused||!running)return;e.preventDefault();step();held.add(key);b.setPointerCapture?.(e.pointerId);});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held.delete(key));controls.append(b);}
-  const pause=btn('일시정지',()=>{paused=!paused;held.clear();pause.textContent=paused?'계속하기':'일시정지';pause.setAttribute('aria-pressed',String(paused));last=performance.now();},'button secondary');pause.setAttribute('aria-pressed','false');replace(el('h2',{},meta.name),s,canvas,controls,pause,msg('게임판을 선택하면 화살표 키로 조작합니다. 다른 화면으로 이동하면 멈춥니다.','small-note'));
-  const setDir=d=>{if(d!==((dir+2)%4))pending=d;};const key=e=>{if(paused||!running||document.activeElement!==canvas||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();held.add(e.key);if(id==='snake-trail')setDir({ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key]);},up=e=>held.delete(e.key),blur=()=>held.clear(),hide=()=>{if(document.hidden){paused=true;held.clear();pause.textContent='계속하기';pause.setAttribute('aria-pressed','true');}};document.addEventListener('keydown',key);document.addEventListener('keyup',up);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',hide);setCleanup(()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key);document.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hide);});
-  function setStatus(text){if(s.textContent!==text)s.textContent=text;}
-  function end(title,detail){if(!running)return;running=false;finish(title,detail);}
-  function frame(now){if(!running)return;const dt=Math.min(.025,(now-last)/1000);last=now;ctx.fillStyle='#f7f7f4';ctx.fillRect(0,0,480,480);
+  const canvas=el('canvas',{width:'480',height:'480',class:'arcade-canvas',tabindex:'0','aria-label':meta.name+' 경기장. 아래 방향 버튼 또는 선택 후 화살표 키로 조작하세요.'}),ctx=canvas.getContext('2d'),s=status('준비'),controls=el('div',{class:'more-dpad'}),held=new Set();let running=true,ready=true,paused=false,raf=0,last=performance.now(),acc=0,score=0,lives=initialLives,paddle=200,bot=200,ball=id==='snake-trail'?null:drawOne(key,[-1,1].flatMap(sign=>[240,270,300,330].map(y=>({x:240,y,vx:sign*130*speed,vy:-160*speed})))),body=[65,64,63],dir=1,pending=1,food=id==='snake-trail'?fresh(key,s=>C.nextFood(body,random(s))):0,mine=0,theirs=0,bricks=Array.from({length:24},(_,i)=>({x:12+(i%6)*77,y:30+Math.floor(i/6)*28,w:70,h:20,on:true}));
+  const axis=id==='paddle-rally'?['↑','↓']:['←','→'];for(const text of(id==='snake-trail'?['↑','←','↓','→']:axis)){const step=()=>{if(paused||!running)return;startMotion();if(id==='snake-trail')setDir({'↑':0,'→':1,'↓':2,'←':3}[text]);else paddle=Math.max(0,Math.min(480-paddleSize,paddle+(text==='←'||text==='↑'?-35:35)));},b=btn(text,e=>{if(e.detail===0)step();},'button secondary');b.setAttribute('aria-label',{'↑':'위로 이동','↓':'아래로 이동','←':'왼쪽으로 이동','→':'오른쪽으로 이동'}[text]);const key={'↑':'ArrowUp','↓':'ArrowDown','←':'ArrowLeft','→':'ArrowRight'}[text];b.addEventListener('pointerdown',e=>{if(paused||!running)return;e.preventDefault();step();held.add(key);b.setPointerCapture?.(e.pointerId);});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held.delete(key));controls.append(b);}
+  const tip=id==='snake-trail'?'방향 버튼이나 화살표 키, 화면 쓸기로 출발하세요.':'경기장에서 막대를 끌거나 방향 버튼, 화살표 키로 시작하세요.';
+  s.textContent=tip;
+  const pause=btn('일시정지',()=>{setPaused(!paused);if(!paused)canvas.focus({preventScroll:true});},'button secondary');
+  pause.disabled=true;pause.setAttribute('aria-pressed','false');
+  const note=msg('다른 화면으로 이동하면 자동으로 멈춥니다.','small-note');
+  replace(el('h2',{},meta.name),s,canvas,controls,pause,note);
+  canvas.focus({preventScroll:true});
+  function startMotion(){
+   if(!ready)return;
+   ready=false;last=performance.now();pause.disabled=false;
+  }
+  function setPaused(value){
+   if(ready||!running)return;
+   paused=value;held.clear();drag=null;
+   pause.textContent=paused?'계속하기':'일시정지';pause.setAttribute('aria-pressed',String(paused));last=performance.now();
+  }
+  const setDir=d=>{if(d!==((dir+2)%4))pending=d;};
+  const arrows=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'];
+  const onArrow=e=>{
+   if(paused||!running||!arrows.includes(e.key)||!(document.activeElement===canvas||controls.contains(document.activeElement)))return;
+   e.preventDefault();
+   const d=arrows.indexOf(e.key);
+   if(id!=='snake-trail'&&d%2!==(id==='paddle-rally'?0:1))return;
+   startMotion();
+   if(id==='snake-trail'){setDir(d);return;}
+   if(!e.repeat)paddle=Math.max(0,Math.min(480-paddleSize,paddle+(d===0||d===3?-18:18)));
+   held.add(e.key);
+  };
+  let drag=null;
+  function steer(e){
+   if(!drag||e.pointerId!==drag.id||paused||!running)return;
    if(id==='snake-trail'){
-    if(!paused){acc+=dt;if(acc>=D.choose(difficulty,.26,.18,.11)){acc=0;dir=pending;const step=C.snakeStep(body,dir,food);if(step.dead)return end('꼬리 피하기 종료',score+'개 먹이를 먹었습니다.');body=step.body;if(step.eat){score++;food=C.nextFood(body);if(food<0)return end('판을 모두 채웠습니다!',score+'개 먹이를 먹었습니다.');}}}ctx.strokeStyle='#e4e4df';for(let i=0;i<=12;i++){ctx.beginPath();ctx.moveTo(i*40,0);ctx.lineTo(i*40,480);ctx.moveTo(0,i*40);ctx.lineTo(480,i*40);ctx.stroke();}body.forEach((v,i)=>{ctx.fillStyle=i?'#81a66b':'#263c2a';ctx.fillRect(v%12*40+3,Math.floor(v/12)*40+3,34,34);});ctx.fillStyle='#e5683f';ctx.beginPath();ctx.arc(food%12*40+20,Math.floor(food/12)*40+20,12,0,Math.PI*2);ctx.fill();setStatus((paused?'일시정지 · ':'')+'먹이 '+score+'개');
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;
+    setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));
+    drag.x=e.clientX;drag.y=e.clientY;
    }else{
-    if(!paused){const negative=id==='paddle-rally'?'ArrowUp':'ArrowLeft',positive=id==='paddle-rally'?'ArrowDown':'ArrowRight';paddle+=((held.has(positive)?1:0)-(held.has(negative)?1:0))*320*dt;paddle=Math.max(0,Math.min(480-paddleSize,paddle));ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+    const r=canvas.getBoundingClientRect();
+    const p=id==='paddle-rally'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+    paddle=Math.max(0,Math.min(480-paddleSize,480*p-paddleSize/2));
+   }
+   startMotion();
+  }
+  canvas.addEventListener('pointerdown',e=>{
+   if(paused||!running||!e.isPrimary)return;
+   canvas.focus({preventScroll:true});canvas.setPointerCapture?.(e.pointerId);
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};steer(e);
+  });
+  canvas.addEventListener('pointermove',steer);
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===drag?.id)drag=null});
+  const up=e=>held.delete(e.key),blur=()=>{held.clear();drag=null;},hide=()=>{if(document.hidden)setPaused(true);};
+  document.addEventListener('keydown',onArrow);document.addEventListener('keyup',up);
+  window.addEventListener('blur',blur);document.addEventListener('visibilitychange',hide);
+  setCleanup(()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',onArrow);document.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hide);});
+  function setStatus(text){if(ready)text=tip;if(s.textContent!==text)s.textContent=text;}
+  function end(title,detail){if(!running)return;running=false;finish(title,detail);}
+  function frame(now){if(!running)return;const dt=Math.max(0,Math.min(id==='snake-trail'?.1:.025,(now-last)/1000));last=now;ctx.fillStyle='#f7f7f4';ctx.fillRect(0,0,480,480);
+   if(id==='snake-trail'){
+    if(!paused&&!ready){acc+=dt;if(acc>=D.choose(difficulty,.26,.18,.11)){acc-=D.choose(difficulty,.26,.18,.11);dir=pending;const step=C.snakeStep(body,dir,food);if(step.dead)return end('꼬리 피하기 종료',score+'개 먹이를 먹었습니다.');body=step.body;if(step.eat){score++;food=C.nextFood(body);if(food<0)return end('판을 모두 채웠습니다!',score+'개 먹이를 먹었습니다.');}}}ctx.strokeStyle='#e4e4df';for(let i=0;i<=12;i++){ctx.beginPath();ctx.moveTo(i*40,0);ctx.lineTo(i*40,480);ctx.moveTo(0,i*40);ctx.lineTo(480,i*40);ctx.stroke();}body.forEach((v,i)=>{ctx.fillStyle=i?'#81a66b':'#263c2a';ctx.fillRect(v%12*40+3,Math.floor(v/12)*40+3,34,34);});ctx.fillStyle='#e5683f';ctx.beginPath();ctx.arc(food%12*40+20,Math.floor(food/12)*40+20,12,0,Math.PI*2);ctx.fill();setStatus((paused?'일시정지 · ':'')+'먹이 '+score+'개');
+   }else{
+    if(!paused&&!ready){const negative=id==='paddle-rally'?'ArrowUp':'ArrowLeft',positive=id==='paddle-rally'?'ArrowDown':'ArrowRight';paddle+=((held.has(positive)?1:0)-(held.has(negative)?1:0))*320*dt;paddle=Math.max(0,Math.min(480-paddleSize,paddle));ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
      if(id==='brick-bounce'){
-      if(ball.x<7){ball.x=7;ball.vx=Math.abs(ball.vx);}if(ball.x>473){ball.x=473;ball.vx=-Math.abs(ball.vx);}if(ball.y<7){ball.y=7;ball.vy=Math.abs(ball.vy);}if(ball.vy>0&&ball.y>=442&&ball.y<=457&&ball.x>=paddle-5&&ball.x<=paddle+paddleSize+5){ball.y=441;ball.vy=-Math.abs(ball.vy);ball.vx=(ball.x-(paddle+paddleSize/2))*3;}
+      if(ball.x<7){ball.x=7;ball.vx=Math.abs(ball.vx);}if(ball.x>473){ball.x=473;ball.vx=-Math.abs(ball.vx);}if(ball.y<7){ball.y=7;ball.vy=Math.abs(ball.vy);}if(ball.vy>0&&ball.y>=442&&ball.y<=457&&ball.x>=paddle-5&&ball.x<=paddle+paddleSize+5){ball.y=441;ball.vy=-Math.abs(ball.vy);const offset=(ball.x-(paddle+paddleSize/2))*3;ball.vx=Math.abs(offset)<35?(Math.sign(ball.vx)||1)*35:offset;}
       for(const b of bricks)if(b.on&&ball.x>=b.x-6&&ball.x<=b.x+b.w+6&&ball.y>=b.y-6&&ball.y<=b.y+b.h+6){b.on=false;score++;ball.vy=-ball.vy;break;}
       if(score===24)return end('벽돌을 모두 깼습니다!', '공을 놓친 횟수 '+(initialLives-lives)+'회');if(ball.y>490){lives--;if(!lives)return end('벽돌 깨기 종료',score+' / 24개 제거');ball={x:paddle+paddleSize/2,y:400,vx:120*speed,vy:-160*speed};}
      }else{
-      const target=ball.y-45;bot+=Math.sign(target-bot)*Math.min(Math.abs(target-bot),botSpeed*dt);bot=Math.max(0,Math.min(390,bot));if(ball.y<7){ball.y=7;ball.vy=Math.abs(ball.vy);}if(ball.y>473){ball.y=473;ball.vy=-Math.abs(ball.vy);}if(ball.vx<0&&ball.x<=29&&ball.x>=15&&ball.y>=paddle-5&&ball.y<=paddle+paddleSize+5){ball.x=30;ball.vx=Math.abs(ball.vx)*1.025;ball.vy=(ball.y-paddle-paddleSize/2)*4;}if(ball.vx>0&&ball.x>=451&&ball.x<=465&&ball.y>=bot-5&&ball.y<=bot+95){ball.x=450;ball.vx=-Math.abs(ball.vx)*1.025;ball.vy=(ball.y-bot-45)*4;}ball.vx=Math.max(-330,Math.min(330,ball.vx));if(ball.x<0||ball.x>480){if(ball.x<0)theirs++;else mine++;if(mine===5||theirs===5)return end(mine===5?'막대 탁구 승리':'컴퓨터 승리',mine+' : '+theirs);ball={x:240,y:240,vx:(ball.x<0?150:-150)*speed,vy:100*speed};}
+      const target=ball.y-45;bot+=Math.sign(target-bot)*Math.min(Math.abs(target-bot),botSpeed*dt);bot=Math.max(0,Math.min(390,bot));if(ball.y<7){ball.y=7;ball.vy=Math.abs(ball.vy);}if(ball.y>473){ball.y=473;ball.vy=-Math.abs(ball.vy);}if(ball.vx<0&&ball.x<=29&&ball.x>=15&&ball.y>=paddle-5&&ball.y<=paddle+paddleSize+5){ball.x=30;Object.assign(ball,C.rallyReturn(ball.vx,ball.y-paddle-paddleSize/2,paddleSize));}if(ball.vx>0&&ball.x>=451&&ball.x<=465&&ball.y>=bot-5&&ball.y<=bot+95){ball.x=450;ball.vx=-Math.abs(ball.vx)*1.025;ball.vy=(ball.y-bot-45)*4;}ball.vx=Math.max(-330,Math.min(330,ball.vx));if(ball.x<0||ball.x>480){if(ball.x<0)theirs++;else mine++;if(mine===5||theirs===5)return end(mine===5?'막대 탁구 승리':'컴퓨터 승리',mine+' : '+theirs);ball={x:240,y:240,vx:(ball.x<0?150:-150)*speed,vy:100*speed};}
      }
     }
     ctx.fillStyle='#252830';if(id==='brick-bounce'){for(const b of bricks)if(b.on){ctx.fillStyle=['#ee7751','#d7b947','#74a78a','#919ad0'][Math.floor((b.y-30)/28)];ctx.fillRect(b.x,b.y,b.w,b.h);}ctx.fillStyle='#252830';ctx.fillRect(paddle,449,paddleSize,12);setStatus((paused?'일시정지 · ':'')+'벽돌 '+score+' / 24 · 남은 공 '+lives);}else{ctx.fillRect(16,paddle,12,paddleSize);ctx.fillRect(452,bot,12,90);ctx.strokeStyle='#ddd';ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(240,0);ctx.lineTo(240,480);ctx.stroke();ctx.setLineDash([]);setStatus((paused?'일시정지 · ':'')+'나 '+mine+' : '+theirs+' 컴퓨터');}ctx.fillStyle='#e5683f';ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();
