@@ -5,26 +5,133 @@ import {preferenceReport} from './preference-details.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
 import {pairDeck,slideBoard,slideMove,slideSolved,lightPuzzle,toggleLights,sudokuPuzzle,validSudoku,mathQuestions,sequenceQuestions,mazePuzzle,mazeMove,mazeRoute,wordQuestions,colorQuestions,preferenceResult,NEW_GAME_IDS} from './extra-core.mjs';
 import {extraGames,preferenceTests} from './extra-content.mjs';
+// Draw the public-facing result only. The six individual answers stay off the image.
+async function saveTasteCard(test,report,art,feedback,button,preview){
+ button.disabled=true;
+ try{
+  await art.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=1080;canvas.height=1350;
+  const ctx=canvas.getContext('2d'),ink='#191a32';
+  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+  const write=(str,x,y,size,width,c=ink)=>{
+   ctx.fillStyle=c;ctx.textAlign='center';ctx.font='900 '+size+'px system-ui, sans-serif';
+   ctx.fillText(str,x,y,width);
+  };
+  rect(0,0,1080,1350,ink);rect(20,20,1040,1310,'#fff9e9');
+  write(test.name,540,110,46,940);
+  rect(70,155,940,593,ink);ctx.drawImage(art,76,161,928,581);
+  write('나의 취향',540,829,36,650,'#5346bf');
+  const n=report.names.length;
+  report.names.forEach((name,i)=>write(name,540,998+(i-(n-1)/2)*90,n===1?83:n===2?75:64,930));
+  for(let x=70;x<993;x+=31)rect(x,1154,16,4,ink);
+  write('피코노리   /   취향 테스트',540,1255,40,850);
+  const link=document.createElement('a');
+  link.href=canvas.toDataURL('image/png');link.download='피코노리-'+test.id+'.png';link.textContent='PNG 다운로드';link.className='button';
+  const image=new Image();
+  image.src=link.href;image.alt=test.name+' 결과 카드 · '+report.names.join(', ');
+  await image.decode();
+  if(!button.isConnected)return;
+  const tip=document.createElement('p');
+  tip.textContent='휴대폰에서는 그림을 길게 눌러 저장할 수도 있어요.';
+  preview.replaceChildren(image,tip,link);
+  preview.hidden=false;button.textContent='카드 닫기';button.setAttribute('aria-expanded','true');
+  feedback.textContent='';
+  preview.scrollIntoView({block:'nearest',behavior:'instant'});
+ }catch{feedback.textContent='그림을 저장하지 못했어요. 결과 공유로 취향 이름을 복사해 보세요.';}
+ finally{button.disabled=false;}
+}
 export function mountExtra(id,api){
  const {el,btn,msg,status,replace,result,share,day,setCleanup}=api,difficulty=api.difficulty||'normal',root=api.root;
  const h=text=>el('h2',{},text),note=text=>msg(text,'small-note'),grid=(size,cls='')=>el('div',{class:'play-grid '+cls,'data-size':size,style:`--size:${size}`}),key=id+':'+difficulty;
  const again=()=>api.restart?api.restart():mountExtra(id,api);api.onReset(again);
  const intro=(title,text,fn)=>api.skipIntro?fn():replace(h(title),msg(text),btn('시작하기',fn));
  const test=[...newPreferenceTests,...preferenceTests].find(t=>t.id===id);
- if(test){let index=0,answers=[];function show(){if(index===test.questions.length)return finish();const q=test.questions[index],progress=el('progress',{max:test.questions.length,value:index,'aria-label':'테스트 진행'});replace(note(`${index+1} / ${test.questions.length} · 지금 끌리는 것을 고르세요`),progress,h(q.prompt),el('div',{class:'story-choices'},...q.options.map((text,choice)=>btn(text,()=>{answers[index]=choice;answers=answers.slice(0,index+1);index++;show();},'story-choice'))),...(index?[btn('이전 질문',()=>{index--;show();},'button secondary')]:[]),note('자체 제작 취향 놀이 · 과학적 심리검사나 진단이 아닙니다.'));}
-
- function finish(){
-  const report=preferenceReport(test,answers),names=report.names.join(' · '),resultTitle=h(names);resultTitle.tabIndex=-1;
-  const evidenceList=items=>el('ul',{class:'result-evidence'},...items.map(e=>el('li',{},el('p',{},e.question),el('blockquote',{},e.answer))));
-  const directionBlocks=report.primary.map(p=>el('article',{class:'result-direction'},el('div',{class:'result-direction-title'},el('h3',{},p.name),el('span',{},p.count+' / 6회')),msg(p.meaning),el('p',{class:'result-scene'},p.scene),el('h4',{},'이 결과로 이어진 내 선택'),evidenceList(p.evidence.slice(0,3)),el('h4',{},'오늘 해볼 두 가지'),el('ol',{class:'result-ideas'},...p.ideas.map(text=>el('li',{},text)))));
-  const secondary=el('section',{class:'result-secondary'},el('h3',{},'함께 나타난 다른 취향'),...(report.secondary.length?report.secondary.map(p=>el('article',{},el('h4',{},p.name+' · '+p.count+' / 6회'),el('p',{},'‘'+p.evidence[0].question+'’에 고른 답은 ‘'+p.evidence[0].answer+'’입니다.'),el('p',{class:'result-secondary-idea'},'함께 해보기: '+p.idea))):[msg('위에 설명한 취향 이외의 방향으로 고른 답은 없습니다. 다른 취향을 싫어한다는 뜻은 아니며, 오늘 고른 여섯 답 안에서만 읽어 주세요.') ]));
-  const counts=el('ul',{class:'result-distribution'},...report.distribution.map(p=>el('li',{},el('div',{},el('span',{},p.name),el('strong',{},p.count+' / 6회')),el('div',{class:'result-track','aria-hidden':'true'},el('span',{style:'width:'+(p.count/6*100)+'%'})))));
-  const choices=el('details',{class:'result-all-answers'},el('summary',{},'내가 고른 여섯 답과 채점 방식'),evidenceList(report.evidence),msg('각 보기 방향에 1점씩 더했습니다. 동점인 방향은 모두 표시하며 0회인 방향을 싫어한다고 해석하지 않습니다.','small-note'));
-  const block=el('div',{class:'preference-report'},el('header',{class:'result-overview'},note(test.name+' · 내 선택 리포트'),resultTitle,msg(report.pattern)),...directionBlocks,secondary,el('section',{class:'result-score-section'},el('h3',{},'이번 여섯 답의 분포'),counts,note('다른 사람과 비교한 비율이 아닙니다. 각 방향을 고른 횟수만 보여 줍니다.')),choices,note('실제 고른 답에 맞춘 해석과 활동 아이디어입니다. 오락용 취향 놀이이며 고정된 성격·건강·능력·적합 직업을 판단하지 않습니다.'),el('div',{class:'actions'},btn('처음부터 다시',()=>{index=0;answers=[];show();}),btn('취향 결과 공유',()=>share(test.name+'\n'+names+'\n'+report.primary.map(p=>p.name+': '+p.ideas[0]).join('\n')+'\n여섯 답변으로 즐기는 취향 놀이\n'+location.origin+location.pathname),'button secondary')));
-  replace(block);resultTitle.focus({preventScroll:true});block.scrollIntoView({block:'start',behavior:'instant'});
+ if(test){
+  let index=0,answers=[];
+  const total=test.questions.length;
+  const artSrc=root.closest('#game-panel').querySelector('.cart-sleeve img').getAttribute('src');
+  const picture=(cls='taste-art')=>el('img',{class:cls,src:artSrc,width:320,height:200,alt:''});
+  const action=(label,fn,cls='button')=>btn(label,fn,cls);
+  const scrollStage=target=>{
+   target.tabIndex=-1;target.focus({preventScroll:true});
+   root.scrollIntoView({block:'start',behavior:'instant'});
+  };
+  function clearShare(){
+   const box=document.querySelector('[data-share-output]');
+   if(box){box.hidden=true;box.value='';}
+   const status=document.querySelector('[data-share-status]');
+   if(status)status.textContent='';
+  }
+  function start(){
+   index=0;answers=[];clearShare();
+   const cover=el('div',{class:'taste-cover'},picture(),el('div',{class:'taste-copy'},
+    el('div',{class:'taste-kicker'},total+'문항 · '+test.time),h(test.name),msg(test.desc),
+    action('테스트 시작',()=>show(),'button taste-start'),
+    note('답변은 이 화면에서만 사용하고 저장하지 않아요.')));
+   replace(cover);
+  }
+  function show(){
+   if(index===total)return finish();
+   const q=test.questions[index],prompt=h(q.prompt);
+   const meter=el('div',{class:'taste-meter',role:'progressbar','aria-label':'현재 질문','aria-valuemin':'1','aria-valuemax':total,'aria-valuenow':index+1},
+    ...test.questions.map((_,i)=>el('span',{class:i<index?'filled':i===index?'current':'','aria-hidden':'true'})));
+   const counter=el('span',{class:'taste-index'},el('b',{},String(index+1).padStart(2,'0')),' / '+String(total).padStart(2,'0'));
+   const opts=el('div',{class:'taste-choices'},...q.options.map((text,i)=>{
+    const key=el('span',{'aria-hidden':'true',class:'taste-letter'},String.fromCharCode(65+i));
+    const b=action('',()=>{answers[index]=i;index++;show();},'taste-answer');
+    b.append(key,el('span',{},text));b.setAttribute('aria-pressed',String(i===answers[index]));
+    return b;
+   }));
+   const back=action('이전 질문',()=>{index--;show();},'taste-prev');back.disabled=!index;back.setAttribute('aria-label','이전 질문');
+   const body=el('section',{class:'taste-question'},
+    el('div',{class:'taste-caption'},picture('taste-mini'),el('strong',{},test.name),counter),
+    meter,prompt,opts,el('div',{class:'taste-foot'},back,note(index===total-1?'선택하면 결과가 나와요.':'하나를 고르면 다음으로 넘어가요.')));
+   replace(body);scrollStage(prompt);
+  }
+  function finish(){
+   const report=preferenceReport(test,answers),names=report.names.join(' · ');
+   const title=h(names),art=picture();
+   const evidenceList=items=>el('ul',{class:'result-evidence'},...items.map(e=>el('li',{},el('p',{},e.question),el('blockquote',{},e.answer))));
+   const directions=report.primary.map(p=>el('article',{class:'result-direction'},
+    el('div',{class:'result-direction-title'},el('h3',{},p.name),el('span',{},p.count+' / '+total+'회')),
+    msg(p.meaning),el('p',{class:'result-scene'},p.scene),
+    el('h4',{},'오늘 해볼 두 가지'),el('ol',{class:'result-ideas'},...p.ideas.map(text=>el('li',{},text))),
+    el('details',{class:'taste-fold'},el('summary',{},'이 취향으로 이어진 답 '+p.evidence.length+'개'),evidenceList(p.evidence))));
+   const secondary=report.secondary.length?el('section',{class:'result-secondary'},
+    el('h3',{},'함께 나타난 다른 취향'),...report.secondary.map(p=>el('article',{},
+     el('h4',{},p.name+' · '+p.count+' / '+total+'회'),
+     el('p',{},'‘'+p.evidence[0].question+'’에 고른 답은 ‘'+p.evidence[0].answer+'’입니다.'),
+     el('p',{class:'result-secondary-idea'},p.idea)))):null;
+   const counts=el('ul',{class:'taste-counts'},...report.distribution.map((p,i)=>
+    el('li',{class:report.winners.includes(i)?'primary':''},el('span',{},p.name),
+     el('div',{'aria-hidden':'true'},...test.questions.map((_,j)=>el('i',{class:j<p.count?'hit':''}))),
+     el('strong',{},p.count+'회'))));
+   const choices=el('details',{class:'taste-fold result-all-answers'},el('summary',{},'여섯 답과 채점 방식 보기'),evidenceList(report.evidence),
+    note('한 번 고를 때마다 해당 취향에 1점을 더해요. 동점은 모두 표시해요. 0회는 이번에 고르지 않았다는 뜻이에요.'));
+   const shareResult=async()=>{await share(test.name+'\n'+names+'\n'+report.primary.map(p=>p.ideas[0]).join('\n')+'\n'+location.origin+location.pathname);
+    const status=document.querySelector('[data-share-status]')?.textContent||'';
+    feedback.textContent=status;
+    if(status.includes('직접 복사'))document.querySelector('[data-share-output]')?.scrollIntoView({block:'center'});
+   };
+   const preview=el('div',{class:'taste-print',hidden:'',id:'taste-print'});
+   const feedback=el('p',{class:'taste-feedback',role:'status'}),save=action('카드 저장',()=>{
+    if(preview.hidden)return saveTasteCard(test,report,art,feedback,save,preview);
+    preview.hidden=true;save.textContent='카드 저장';save.setAttribute('aria-expanded','false');
+   },'button secondary');
+   save.setAttribute('aria-controls','taste-print');save.setAttribute('aria-expanded','false');
+   const overview=el('header',{class:'taste-outcome'},art,el('div',{class:'taste-summary'},note(test.name+' · 나의 취향'),title,
+    msg(report.names.length>1?'각각 '+report.primary[0].count+'번씩 똑같이 골랐어요.':'여섯 번 중 '+report.primary[0].count+'번 고른 취향이에요.'),
+    el('div',{class:'actions'},action('결과 공유',shareResult),save),feedback,preview));
+   const block=el('div',{class:'preference-report'},overview,
+    el('div',{class:'taste-reading'},el('section',{class:'taste-score'},el('h3',{},'내가 고른 여섯 답'),counts),
+     ...directions,secondary,choices,note('이번에 고른 답으로 즐기는 취향 놀이예요. 성격이나 능력을 진단하지 않아요.'),
+     el('div',{class:'actions'},action('다시 해보기',()=>{index=0;answers=[];clearShare();show();},'button secondary'),
+      el('a',{class:'button',href:'/?type=test#games'},'다른 테스트 보기'))));
+   replace(block);scrollStage(title);
+  }
+  api.onReset(()=>{start();scrollStage(root.querySelector('h2'));});start();return true;
  }
-
- intro(test.name,'여섯 상황에서 지금 끌리는 선택을 골라요. 답은 저장하거나 전송하지 않습니다.',show);return true;}
  if(!NEW_GAME_IDS.includes(id))return false;
  if(id==='reaction-signal'){
  const rounds=D.choose(difficulty,3,3,5),windowMs=D.choose(difficulty,2500,1500,700);let records=[];const begin=()=>{records=[];wait();};function wait(){let timer,expiry,ready=0,phase='waiting';const state=status('준비 중… 초록 신호와 “지금!”을 기다리세요.'),target=btn('기다리세요',()=>{if(phase==='waiting'){phase='early';clearTimeout(timer);target.disabled=true;state.textContent='신호보다 먼저 눌렀어요. 이번 기록은 세지 않습니다.';retry.hidden=false;}else if(phase==='ready'){const ms=Math.round(performance.now()-ready);if(windowMs&&ms>windowMs){phase='early';clearTimeout(expiry);target.disabled=true;state.textContent='이번 반응 창이 끝났어요. 다시 도전하세요.';retry.hidden=false;return;}clearTimeout(expiry);records.push(ms);phase='done';target.disabled=true;state.textContent=`이번 기록 ${ms}ms`;next.hidden=false;}},'reaction-target waiting');const retry=btn('다시 기다리기',wait),next=btn(records.length===rounds-1?'전체 기록 보기':'다음 신호',()=>{if(records.length===rounds){const average=Math.round(records.reduce((a,b)=>a+b,0)/rounds);result(`평균 ${average}ms`, `기록: ${records.join(' · ')}ms. 화면·입력 환경이 포함된 오락 기록입니다.`,begin);}else wait();});retry.hidden=true;next.hidden=true;replace(h(`초록 신호 · ${records.length+1}/${rounds}`),state,target,retry,next);timer=setTimeout(()=>{if(phase!=='waiting')return;phase='ready';target.textContent='지금!';target.className='reaction-target ready';ready=performance.now();state.textContent='초록 신호입니다. 지금 버튼을 누르세요.';if(windowMs)expiry=setTimeout(()=>{if(phase==='ready'){phase='early';target.disabled=true;state.textContent='반응 시간이 지났어요. 다시 기다려 보세요.';retry.hidden=false;}},windowMs);},fresh(key,()=>1200+Math.floor(Math.random()*1800)));const hidden=()=>{if(document.hidden){replace(h('신호 도전을 멈췄어요'),msg('다른 화면으로 이동했습니다. 처음부터 다시 시작할 수 있습니다.'),btn('처음부터 다시',again));}};document.addEventListener('visibilitychange',hidden);setCleanup(()=>{clearTimeout(timer);clearTimeout(expiry);document.removeEventListener('visibilitychange',hidden);});}intro('초록 신호를 기다려요','신호 뒤 큰 버튼을 눌러 세 번의 반응 시간을 확인합니다.',begin);return true;
