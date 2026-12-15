@@ -37,7 +37,7 @@ assert.deepEqual(feedback([0,1,2],[0,2,1]),{exact:1,misplaced:2});assert.deepEqu
 for(const story of Object.values(stories)){const seen=new Set(),endings=new Set();function visit(key,depth){assert(depth<12);if(seen.has(key))return;seen.add(key);const n=story.nodes[key];assert(n);if(n.ending)endings.add(n.ending);else{assert(n.choices.length>=2);for(const[,next]of n.choices)visit(next,depth+1);}}visit(story.start,0);assert.equal(seen.size,Object.keys(story.nodes).length);assert.equal(endings.size,3);}
 const rooms=new Set();for(let palette=0;palette<3;palette++)for(let object=0;object<3;object++)for(let poster=0;poster<3;poster++)rooms.add(roomSvg({palette,object,poster}));assert.equal(rooms.size,27);
 assert(profileSvg({nickname:'<script>&"'}).includes('&lt;script&gt;&amp;&quot;'));assert(!profileSvg({nickname:'<script>'}).includes('<script>'));assert(profileSvg({nickname:''}).includes('오늘의 나'));
-const response=(path,method='GET')=>onRequest({request:new Request('https://hankkeut-life.pages.dev'+path,{method}),next:async()=>new Response('static asset')});
+const response=(path,method='GET')=>onRequest({request:new Request('https://piconori.pages.dev'+path,{method}),next:async()=>new Response('static asset')});
 const actualNow=Date.now;
 try { for(const [instant,expected]of [['2026-12-12T14:59:59Z','2026-12-12'],['2026-12-12T15:00:00Z','2026-12-13']]) {Date.now=()=>Date.parse(instant);assert((await (await response('/games/number-rush/')).text()).includes('data-kst-day="'+expected+'"'));} } finally {Date.now=actualNow;}
 assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,68);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,68);
