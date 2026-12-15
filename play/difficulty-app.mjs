@@ -1,3 +1,4 @@
+import {isMission} from './missions.mjs';
 import {gameSettings} from './difficulty-catalog.mjs';
 import {difficulties} from './level-rules.mjs';
 import {rankCancel,rankSelect} from './leaderboard-client.mjs';
@@ -20,12 +21,12 @@ export function mountGameDifficulty(id,api,run){
  else{const actions=root.querySelector('.actions');actions?.append(btn('난이도 바꾸기',intro,'button secondary'));if(duel)actions?.append(btn('친구 대결 시작',()=>launch(true),'button secondary'));}}
  function intro(){stop();rankCancel();settings=gameSettings(id,difficulty);
  const invite=duel?.invitation(difficulty,launch);
- if(duel?.incoming){replace(invite,id==='number-rush'?null:msg(settings.description+(settings.seconds?' · 제한 '+settings.seconds+'초':''),'small-note'));api.onReset(intro);return;}
+ if(duel?.incoming){replace(invite,(isMission(id)||id==='snake-trail'||id==='number-rush')?null:msg(settings.description+(settings.seconds?' · 제한 '+settings.seconds+'초':''),'small-note'));api.onReset(intro);return;}
  const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));for(const[key,d]of Object.entries(difficulties)){const b=btn(d.label,()=>{difficulty=key;const url=new URL(location.href);if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro();},'difficulty-option');b.dataset.difficulty=key;b.setAttribute('aria-pressed',String(key===difficulty));group.append(b);}replace(el('h2',{},'어떤 난이도로 해볼까요?'),group,msg(settings.description,'difficulty-description'),btn(difficulties[difficulty].label+' · 게임 시작',launch),settings.seconds?msg('제한 시간 '+settings.seconds+'초 · 다른 화면에서도 시간이 흐릅니다.','small-note'):null,invite);if(id==='number-rush')rankSelect(numberRankKey(difficulty));api.onReset(intro);}
  function launch(friend=false){stop();timedOut=false;
   const paired=friend===true&&!!duel;
   if(paired){rankCancel();duel.begin(difficulty);}else duel?.clear();
-  const restart=()=>launch(paired);settings=gameSettings(id,difficulty);session=gameSession(settings.seconds);session.start();
+  const restart=()=>launch(paired);settings=gameSettings(id,difficulty);if(paired&&isMission(id))settings.seconds=0;session=gameSession(settings.seconds);session.start();
   let opening=true;
   const wrapped={...api,difficulty,settings,roundSeed:paired?duel.seed:crypto.randomUUID(),skipIntro:true,restart,complete,resetClock,onReset:()=>{},setCleanup:fn=>{if(timedOut)fn();else api.setCleanup(fn);},
    btn:(text,fn,cls)=>{const b=btn(text,fn,cls);

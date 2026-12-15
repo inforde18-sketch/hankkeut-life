@@ -24,7 +24,16 @@ export function duelMemory(seed,level,retry,d){
  const size=Math.max(first,Math.ceil(Math.sqrt(count*2)));
  return {size,showMs:Math.max(min,base-(level-1)*60),targets:shuffle([...Array(size*size).keys()],random(seed+':memory:'+d+':'+level+':'+retry)).slice(0,count)};
 }
+export function snakeMs(d,score,version=2){
+ if(version===1)return {easy:320,normal:220,hard:140}[d];
+ if(d==='easy')return 350;
+ return d==='normal'?Math.max(170,230-10*Math.floor(score/5)):Math.max(105,155-10*Math.floor(score/3));
+}
+const bookRules=['추천 경로 · 결말 1개','결말 2개','결말 3개'].map(x=>x+' · 다른 결말마다 +2초');
+const artRules=[1,2,3].map(n=>'조건에 맞는 그림 찾기 · '+n*2+'장 중 1장 × '+n+'판 · 실수마다 +2초');
 export const duelHelp={
+ 'night-library':bookRules,'last-train':bookRules,'room-maker':artRules,'profile-card':artRules,
+ 'snake-trail':['한 칸 0.35초 고정','0.23초부터 5개마다 가속 · 최단 0.17초','0.155초부터 3개마다 가속 · 최단 0.105초'],
  'number-rush':['3×3 · 1~9','4×4 · 1~16','5×5 · 1~25'],
  'color-spot':['2×2부터 5×5까지','3×3부터 6×6까지','4×4부터 7×7까지'],
  'memory-grid':['처음 2칸 · 2.6초','처음 3칸 · 2초','처음 4칸 · 1.6초'],
@@ -51,7 +60,7 @@ rule('matching-pairs','적은 짝 확인 횟수','회');
 rule('tower-hanoi river-cargo river-team water-jugs pour-colors slide-eight maze-path word-ladder','적은 이동 횟수','회');
 rule('pipe-route','적은 회전 횟수','회');
 rule('lights-out','적게 누른 사람','회');
-rule('mini-sudoku typing-line word-search picture-logic make-twentyfour knight-path','짧은 완료 시간','초',false,false,8640000);
+rule('night-library last-train room-maker profile-card mini-sudoku typing-line word-search picture-logic make-twentyfour knight-path','짧은 완료 시간','초',false,false,8640000);
 export const duelIds=Object.keys(metrics);
 const decimal=v=>(v/100).toFixed(2);
 export function formatRun(id,[n,e]){
@@ -74,32 +83,33 @@ export function compare(id,me,them){
 }
 // Detect incomplete or edited links. This checksum is not proof of a public score.
 function check(s){let x=17;for(const c of s)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x.toString(36);}
-export function encode(id,d,seed,run,prior){
- const body=['1',d,seed,...run,...(prior||[])].join('.');
+export function encode(id,d,seed,run,prior,version=1){
+ const body=[version,d,seed,...run,...(prior||[])].join('.');
  return '#duel='+body+'.'+check(id+'.'+body);
 }
 export function decode(id,hash){
  if(!Object.hasOwn(metrics,id)||hash.length>130||!hash.startsWith('#duel='))return null;
  const parts=hash.slice(6).split('.'),sum=parts.pop(),[v,d,seed,...raw]=parts;
- if(sum!==check(id+'.'+parts.join('.'))||v!=='1'||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
+ if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
   ![2,4].includes(raw.length)||!raw.every(n=>/^(0|[1-9]\d{0,7})$/.test(n)))return null;
  const nums=raw.map(Number),m=metrics[id];
  if(nums.some((v,i)=>v>(i%2?(m.ties?99999:0):m.cap)))return null;
- return {d,seed,run:nums.slice(0,2),prior:nums.length===4?nums.slice(2):null};
+ return {...(v==='2'?{version:2}:{}),d,seed,run:nums.slice(0,2),prior:nums.length===4?nums.slice(2):null};
 }
 export function createDuel(game,api){
  const id=game.id,m=metrics[id];
  if(!m)return null;
  const {el,btn,msg,root}=api;
  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#duel='))location.reload();});
- let incoming=decode(id,location.hash),active=false,seed,d,started,measured;
+ let incoming=decode(id,location.hash),active=false,seed,d,started,measured,extra=0;
+ const version=incoming?(incoming.version||1):id==='snake-trail'?2:1;
  const wrong=location.hash.startsWith('#duel=')&&!incoming;
  const rank=document.querySelector('.rank-auto');
  const ordinary=document.querySelector('[data-share-link]');
  const box=(...children)=>el('div',{class:'duel-box'},...children);
  const note=text=>msg(text,'duel-note');
  const pair=(label,run)=>el('div',{class:'duel-line'},el('span',{},label),el('b',{},formatRun(id,run)));
- const rules=key=>[duelHelp[id]?.[['easy','normal','hard'].indexOf(key)],m.label+(m.ties?' · 동점이면 실수가 적은 쪽':'')].filter(Boolean).join(' · ');
+ const rules=key=>[id==='snake-trail'&&version===1?'기존 대결 · 한 칸 '+snakeMs(key,0,1)/1000+'초 고정':duelHelp[id]?.[['easy','normal','hard'].indexOf(key)],m.label+(m.ties?' · 동점이면 실수가 적은 쪽':'')].filter(Boolean).join(' · ');
  const clear=()=>{
   active=false;resetStream(null);
   if(rank)rank.hidden=!!incoming;
@@ -129,7 +139,7 @@ export function createDuel(game,api){
  }
  function begin(key){
   d=key;seed=incoming?.seed||crypto.randomUUID().replaceAll('-','').slice(0,16);
-  measured=null;active=true;resetStream(id+':'+key+':'+seed);
+  extra=0;measured=null;active=true;resetStream(id+':'+key+':'+seed);
   if(rank)rank.hidden=true;if(ordinary)ordinary.hidden=true;
   started=performance.now();
  }
@@ -137,12 +147,12 @@ export function createDuel(game,api){
  function finish(replay,menu,timeout=false){
   const target=root.querySelector('.result');if(!target)return;
   const actions=target.querySelector('.actions');
-  const run=measured||(m.unit==='초'?[Math.round((performance.now()-started)/10),0]:null);
+  const run=measured||(m.unit==='초'?[Math.round((performance.now()-started)/10)+extra,0]:null);
   const previous=incoming?.run;
   if(timeout||!run){
    actions.replaceChildren(btn('다시 도전',replay),btn('대결 나가기',incoming?leave:menu,'button secondary'));return;
   }
-  const url=location.origin+location.pathname+'?difficulty='+d+encode(id,d,seed,run,previous);
+  const url=location.origin+location.pathname+'?difficulty='+d+encode(id,d,seed,run,previous,version);
   const link=el('textarea',{class:'duel-url',readonly:'',hidden:'','aria-label':'친구 대결 주소',rows:3});
   link.value=url;
   const status=el('small',{class:'duel-note',role:'status'});
@@ -163,5 +173,5 @@ export function createDuel(game,api){
    note(previous?'답장 링크를 보내면 두 기록을 바로 볼 수 있어요.':'친구가 완료한 뒤 비교 결과를 보내면 내 화면에서도 확인할 수 있어요.')));
   actions.replaceChildren(btn(previous?'같은 조건 재도전':'새 대결',replay),btn('대결 나가기',incoming?leave:menu,'button secondary'));
  }
- return {get incoming(){return incoming},get active(){return active},get seed(){return seed},invitation,begin,measure,finish,clear};
+ return {version,penalty(seconds){extra=seconds*100},get incoming(){return incoming},get active(){return active},get seed(){return seed},invitation,begin,measure,finish,clear};
 }

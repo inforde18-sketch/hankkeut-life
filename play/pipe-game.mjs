@@ -53,6 +53,7 @@ export function pipeGame(api,puzzle){
  const board=pipes(cells),tiles=Array.from(board.querySelectorAll('.pipe-cell'));
  const count=el('strong'),turn=el('strong'),gauge=el('div',{class:'flow-meter','aria-hidden':'true'},el('i'));
  const stats=el('div',{class:'flow-stats'},el('span',{},'연결 ',count),gauge,el('span',{},'회전 ',turn));
+ const coach=api.difficulty==='easy'&&!api.duel?.active;
  const hint=el('p',{class:'flow-hint',role:'status','aria-live':'polite'});
  const verify=btn('연결 확인',()=>{
   if(won)return;
@@ -71,12 +72,21 @@ export function pipeGame(api,puzzle){
  function refresh(){
   const {wet}=traceWater(cells),ok=pipeValid(cells);
   tiles.forEach((t,i)=>{
-   t.classList.toggle('wet',wet.has(i));t.classList.remove('blocked');
+   t.classList.toggle('wet',wet.has(i));
+   t.classList.toggle('next-turn',coach&&!ok&&i===cells.findIndex((mask,k)=>mask!==puzzle.solution[k]));t.classList.remove('blocked');
    t.setAttribute('aria-label',(Math.floor(i/n)+1)+'행 '+(i%n+1)+'열 · '+names.filter((_,d)=>cells[i]&(1<<d )).join('·')+' 연결'+(wet.has(i)?' · 물이 흐름':'')+' · 누르면 시계 방향 회전');
   });
   count.textContent=wet.size+' / '+cells.length;turn.textContent=moves+'회';
   gauge.firstChild.style.width=100*wet.size/cells.length+'%';
   hint.textContent=ok?'모든 칸에 물이 흘러요! 연결을 확인하세요.':'파이프를 돌려 모든 칸을 거쳐 출구까지 이으세요.';
+  if(coach&&!ok){
+   const next=cells.findIndex((mask,k)=>mask!==puzzle.solution[k]);
+   if(next>=0){
+    let mask=cells[next],steps=0;
+    while(mask!==puzzle.solution[next]&&steps<4){mask=rotateMask(mask);steps++;}
+    hint.textContent=(Math.floor(next/n)+1)+'행 '+(next%n+1)+'열을 '+steps+'번 돌려 보세요.';
+   }
+  }
   verify.classList.toggle('ready',ok);board.classList.toggle('complete',ok);
  }
  refresh();

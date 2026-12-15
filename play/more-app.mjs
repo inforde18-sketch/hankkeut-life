@@ -1,5 +1,5 @@
 import {pipeGame} from './pipe-game.mjs';
-import {roll as duelRoll} from './duel.mjs';
+import {snakeMs,roll as duelRoll} from './duel.mjs';
 import {fresh,drawOne,quizBank} from './replay.mjs';
 import {newPuzzle} from './rounds.mjs';
 import * as D from './difficulty-generators.mjs';
@@ -274,14 +274,14 @@ function mountArcade(id,api,meta){
   }
   function frame(now){if(!running)return;const dt=Math.max(0,Math.min(id==='snake-trail'?.1:.025,(now-last)/1000));last=now;scenery();
    if(id==='snake-trail'){
-    if(!paused&&!ready){acc+=dt;if(acc>=D.choose(difficulty,.32,.22,.14)){acc-=D.choose(difficulty,.32,.22,.14);dir=pending;const step=C.snakeStep(body,dir,food);if(step.dead)return end('꼬리 피하기 종료',score+'개 먹이를 먹었습니다.');body=step.body;if(step.eat){score++;food=C.nextFood(body,duelRoll);if(food<0)return end('판을 모두 채웠습니다!',score+'개 먹이를 먹었습니다.');}}}ctx.strokeStyle='#1e4549';for(let i=0;i<=12;i++){ctx.beginPath();ctx.moveTo(i*40,0);ctx.lineTo(i*40,480);ctx.moveTo(0,i*40);ctx.lineTo(480,i*40);ctx.stroke();}body.forEach((v,i)=>{
+    if(!paused&&!ready){acc+=dt;const period=snakeMs(difficulty,score,api.duel?.active?api.duel.version:2)/1000;if(acc>=period){acc-=period;dir=pending;const step=C.snakeStep(body,dir,food);if(step.dead)return end('꼬리 피하기 종료',score+'개 먹이를 먹었습니다.');body=step.body;if(step.eat){score++;food=C.nextFood(body,duelRoll);if(food<0)return end('판을 모두 채웠습니다!',score+'개 먹이를 먹었습니다.');}}}ctx.strokeStyle='#1e4549';for(let i=0;i<=12;i++){ctx.beginPath();ctx.moveTo(i*40,0);ctx.lineTo(i*40,480);ctx.moveTo(0,i*40);ctx.lineTo(480,i*40);ctx.stroke();}body.forEach((v,i)=>{
      const x=v%12*40,y=Math.floor(v/12)*40;
      block(x+2,y+2,36,36,i?(i%2?'#97e35c':'#a6ed74'):'#daf869');
      if(!i){ctx.save();ctx.translate(x+20,y+20);ctx.rotate(dir*Math.PI/2);for(const d of [-11,5])fill(d,-11,6,8,'#121b32');ctx.restore();}
     });
     const fx=food%12*40,fy=Math.floor(food/12)*40;
     fill(fx+10,fy+11,20,23,'#ff6555');fill(fx+6,fy+15,28,15,'#ff6555');fill(fx+11,fy+15,5,5,'#fffcdc');fill(fx+20,fy+4,8,6,'#91ed60');
-    setStatus((paused?'일시정지 · ':'')+'먹이 '+score+'개');
+    setStatus((paused?'일시정지 · ':'')+'먹이 '+score+'개 · 한 칸 '+snakeMs(difficulty,score,api.duel?.active?api.duel.version:2)/1000+'초');
    }else{
     if(!paused&&!ready){const negative=id==='paddle-rally'?'ArrowUp':'ArrowLeft',positive=id==='paddle-rally'?'ArrowDown':'ArrowRight';paddle+=((held.has(positive)?1:0)-(held.has(negative)?1:0))*320*dt;paddle=Math.max(0,Math.min(480-paddleSize,paddle));ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
      if(id==='brick-bounce'){

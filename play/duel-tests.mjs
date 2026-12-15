@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import {games} from './content.mjs';
+import {games,stories} from './content.mjs';
+import {card,plan,route,isMission} from './missions.mjs';
+import {snakeMs} from './duel.mjs';
 import {duelIds,resetStream,duelColor,duelMemory,duelNumbers,encode,decode,compare,formatRun} from './duel.mjs';
 import {newPuzzle} from './rounds.mjs';
 import {fresh,quizBank} from './replay.mjs';
 import * as D from './difficulty-generators.mjs';
-const ids=games.filter(g=>g.kind!=='test'&&!['room-maker','profile-card','night-library','last-train'].includes(g.id)).map(g=>g.id);
-assert.equal(ids.length,44);assert.deepEqual(ids.sort(),[...duelIds].sort());
+const ids=games.filter(g=>g.kind!=='test').map(g=>g.id);
+assert.equal(ids.length,48);assert.deepEqual(ids.sort(),[...duelIds].sort());
 const seed='00123456abcdefff';
 const samples=d=>{
  resetStream(seed+d);
@@ -48,4 +50,29 @@ assert.match(compare('color-spot',[4,2],[4,0]),/친구 승리/);
 assert.equal(compare('color-code',[0,0],[0,0]),'둘 다 미해결');
 assert.equal(decode('number-rush','#duel=1.bad'),null);
 resetStream(null);
-console.log('PASS 44 games × 3 difficulty levels, replay, comparison, 4500 shortest paths');
+for(const [i,d] of ['easy','normal','hard'].entries()){
+ const old=encode('snake-trail',d,seed,[7,0]),current=encode('snake-trail',d,seed,[9,0],[7,0],2);
+ assert.equal(snakeMs(d,100,decode('snake-trail',old).version||1),[320,220,140][i]);
+ assert.equal(decode('snake-trail',current).version,2);
+ assert.equal(snakeMs(d,0),[350,230,155][i]);
+ assert.equal(snakeMs(d,100),[350,170,105][i]);
+ for(const id of ids.filter(isMission)){
+  for(let n=0;n<100;n++){
+   const rounds=plan(id,seed+n,i);
+   assert.deepEqual(rounds,plan(id,seed+n,i));
+   assert.equal(rounds.length,i+1);
+   assert.equal(new Set(rounds.map(r=>r.target??r)).size,rounds.length);
+   for(const r of rounds){
+    if(stories[id])assert(Number.isFinite(route(stories[id],stories[id].start,r)));
+    else{
+     assert(r.options.includes(r.target));
+     assert.equal(new Set(r.options.map(v=>card(id,v).svg)).size,2*i+2);
+     assert.equal(new Set(r.options.map(v=>card(id,v).name)).size,2*i+2);
+    }
+   }
+  }
+ }
+}
+assert.equal(snakeMs('normal',4),230);assert.equal(snakeMs('normal',5),220);
+assert.equal(snakeMs('hard',2),155);assert.equal(snakeMs('hard',3),145);
+console.log('PASS 48 games × 3 difficulty levels, replay, comparison, 4500 shortest paths');
