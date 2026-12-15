@@ -50,3 +50,65 @@ for(const host of document.querySelectorAll('[data-leaderboard]')){
  async function load(){if(isRanking){const url=new URL(location.href);url.searchParams.set('game',game);url.searchParams.set('period',period);history.replaceState(null,'',url.pathname+url.search+url.hash);}context.textContent=labels[game];const thisVersion=++version;tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rankPeriod===period)));refresh.disabled=true;display.replaceChildren(node('p',{class:'rank-empty'},'기록을 불러오고 있습니다…'));try{const data=await api('?game='+encodeURIComponent(game)+'&period='+period);if(thisVersion!==version)return;const table=node('table',{class:'rank-table'},node('caption',{class:'sr-only'},labels[game]+' '+choices.find(x=>x[0]===period)[1]+' 기록'),node('thead',{},node('tr',{},node('th',{scope:'col'},period==='live'?'등록 시각':'순위'),node('th',{scope:'col'},'닉네임'),node('th',{scope:'col'},!!levelRank(game)?'완료 레벨':!!numberRank(game)?'기록':'점수'))));const body=node('tbody');for(const entry of data.entries){const date=kst(entry.createdAt),left=period==='live'?node('span',{class:'rank-time'},date.slice(5,10),node('br'),date.slice(11,19)):node('strong',{class:'rank-place'},String(entry.rank));const nick=node('td',{},node('strong',{class:'rank-nickname'},entry.nickname),node('div',{class:'rank-badges'},node('span',{},'로그인 없음'),...(entry.isMine?[node('span',{class:'rank-mine'},'내 기록')]:[])),...(period!=='live'?[node('small',{class:'rank-row-date'},date.slice(5,10)+' '+date.slice(11,16))]:[]));if(entry.isMine)nick.append(button('내 기록 제외',async()=>{try{await api('/remove',{entryId:entry.id});load();}catch(e){stamp.textContent=e.message;}},'rank-remove'));body.append(node('tr',{},node('td',{},left),nick,node('td',{class:'rank-score'},formatScore(game,entry.score),node('small',{},!!levelRank(game)?'60초 · 실수 '+entry.errors+'회':!!numberRank(game)?'실수 '+entry.errors+'회':(entry.elapsed/1000).toFixed(2)+'초'))));}table.append(body);display.replaceChildren(data.entries.length?table:node('div',{class:'rank-empty'},node('strong',{},'아직 등록된 기록이 없어요.'),node('p',{},'게임을 시작해 첫 자동 순위 기록을 남겨 보세요.'),node('a',{href:'/games/'+(routes[game]||game)+'/'+(variant(game)?'?difficulty='+variant(game).difficulty:'')},labels[game]+' 도전하기 →')));stamp.textContent='마지막 확인 '+kst(data.generatedAt).slice(5,19).replace('T',' ')+' · 한국 시간';}catch(e){if(thisVersion===version){display.replaceChildren(node('p',{class:'rank-empty'},e.message));stamp.textContent='기록을 0점으로 대체하지 않습니다. 새로고침으로 다시 확인해 주세요.';}}finally{if(thisVersion===version)refresh.disabled=false;}}
  reloaders.push(load);load();
 }
+
+const previous=document.querySelector('[data-previous-ranks]');
+if(previous){
+ const status=previous.querySelector('[role=status]');
+ const list=node('ul',{'aria-label':'등록한 기록'});
+ const more=button('더 보기',()=>loadMine(cursor),'rank-history-more');
+ const reload=button('다시 불러오기',()=>loadMine(null),'rank-history-more');
+ let cursor=null,busy=false;
+ previous.append(list,more,reload);
+ function lock(value){
+  busy=value;
+  previous.setAttribute('aria-busy',String(value));
+  for(const b of previous.querySelectorAll('button'))b.disabled=value;
+ }
+ function line(entry){
+  const time=kst(entry.created).slice(0,19).replace('T',' ');
+  const title=labels[entry.game]||'이전 게임';
+  const score=formatScore(entry.game,entry.score);
+  const actions=node('div',{class:'rank-history-actions'});
+  const row=node('li',{},node('div',{},node('strong',{},title),node('span',{},entry.nickname+' · '+score),node('small',{},time+' 한국 시간')),actions);
+  const hide=button('숨기기',()=>{
+   const cancel=button('취소',()=>{actions.replaceChildren(hide);hide.focus()},'rank-cancel');
+   const confirm=button('순위에서 숨기기',async()=>{
+    if(busy)return;
+    lock(true);
+    status.textContent='기록을 확인하고 있습니다…';
+    try{
+     await api('/remove',{entryId:entry.id});
+     const next=row.nextElementSibling||row.previousElementSibling;
+     row.remove();
+     status.textContent=title+' '+score+' 기록을 공개 순위에서 숨겼습니다.'+(!list.childElementCount&&!cursor?' 더 이상 표시할 기록이 없습니다.':'');
+     lock(false);
+     (next?.querySelector('button')||(!more.hidden?more:status)).focus();
+    }catch(e){
+     status.textContent=e.message+' 목록을 다시 불러와 확인해 주세요.';
+     reload.hidden=false;lock(false);status.focus();
+    }
+   },'rank-confirm');
+   actions.replaceChildren(node('span',{},'숨기면 되돌릴 수 없어요.'),cancel,confirm);
+   cancel.focus();
+  },'rank-hide');
+  actions.append(hide);
+  return row;
+ }
+ async function loadMine(after){
+  if(busy)return;
+  lock(true);more.hidden=reload.hidden=true;
+  if(!after)list.replaceChildren();
+  status.textContent='이전 기록을 불러오고 있습니다…';
+  try{
+   const data=await api('/mine'+(after?'?after='+encodeURIComponent(after):''));
+   cursor=data.next;
+   list.append(...data.entries.map(line));
+   more.hidden=!cursor;
+   status.textContent=!data.recognized?'이 브라우저에 이전 주소의 기록 확인용 쿠키가 없습니다. 기록을 등록했던 브라우저에서 열어 주세요.':list.childElementCount?'최근 1년 · 내 공개 기록 '+list.childElementCount+'건'+(cursor?' 표시 중':''):'최근 1년간 이 브라우저로 등록한 공개 기록이 없습니다.';
+  }catch(e){status.textContent=e.message;reload.hidden=false}
+  finally{lock(false)}
+ }
+ status.tabIndex=-1;
+ window.addEventListener('pageshow',event=>{if(event.persisted)loadMine(null)});
+ loadMine(null);
+}

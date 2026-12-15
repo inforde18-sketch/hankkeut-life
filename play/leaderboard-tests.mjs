@@ -69,4 +69,29 @@ for(const [index,difficulty]of ['easy','normal','hard'].entries()){
  assert.equal((await call('/publish',{runId:session.runId,nickname:'숫자난이도'+index,consent:true},time+2010)).r.status,201);
  const list=await call('?game='+key+'&period=day',null,time+2020);assert.equal(list.value.game,key);assert(list.value.entries.some(e=>e.nickname==='숫자난이도'+index));assert(!list.value.entries.some(e=>/숫자난이도/.test(e.nickname)&&e.nickname!=='숫자난이도'+index));
 }
+// The management view is scoped to the original browser, even outside the public top 50.
+const beforeOwner=cookie,owner=crypto.randomUUID(),other=crypto.randomUUID(),stamp=startTime+888000;
+const ids=Array.from({length:55},()=>crypto.randomUUID()).sort().reverse();
+for(const [i,id] of ids.entries())sql.prepare('INSERT INTO play_rank_entries(id,player,game,nickname,score,elapsed,errors,created) VALUES(?,?,?,?,?,?,?,?)').run(id,i===0?other:owner,i%2?'memory-grid':'number-rush','같은별명',6,1000,0,stamp);
+cookie='';
+assert.deepEqual((await call('/mine',null,stamp)).value,{recognized:false,entries:[],next:null});
+cookie='noldagam_player='+owner;
+assert.equal((await call('/mine?after=bad',null,stamp)).r.status,400);
+assert.equal((await call('/mine',{},stamp)).r.status,405);
+assert.equal((await call('/remove',{entryId:ids[0]},stamp)).r.status,404);
+assert.equal((await call('/remove',{entryId:ids[1]},stamp,{origin:'https://piconori.pages.dev'})).r.status,403);
+assert.equal((await call('/remove',{entryId:ids[1]},stamp)).r.status,200);
+let after=null;const got=[];
+do{
+ const page=await call('/mine'+(after?'?after='+after:''),null,stamp);
+ assert.equal(page.r.status,200);assert.equal(page.r.headers.get('cache-control'),'no-store');
+ assert.equal(page.value.recognized,true);assert(page.value.entries.length<=20);
+ for(const e of page.value.entries){assert(!('player' in e));got.push(e.id)}
+ after=page.value.next;
+ if(after)assert.equal((await call('/remove',{entryId:after},stamp)).r.status,200);
+}while(after);
+assert.deepEqual(got,ids.slice(2));
+assert.deepEqual((await call('/mine?after='+ids[0],null,stamp)).value.entries,[]);
+cookie='noldagam_player='+other;assert.deepEqual((await call('/mine',null,stamp)).value.entries.map(x=>x.id),[ids[0]]);
+cookie=beforeOwner;
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');
