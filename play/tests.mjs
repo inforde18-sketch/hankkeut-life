@@ -1,3 +1,4 @@
+import './balance-tests.mjs';
 import './replay-tests.mjs';
 import './random-tests.mjs';
 import './reliability-tests.mjs';

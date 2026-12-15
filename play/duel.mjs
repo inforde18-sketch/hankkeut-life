@@ -2,8 +2,9 @@ import {random,shuffle} from './core.mjs';
 import {difficulties,colorLevel} from './level-rules.mjs';
 
 // A page hosts one board. A duel never reads or consumes the ordinary replay bag.
-let stream=null;
-export function resetStream(seed){stream=seed?random('friend-1:'+seed):null;}
+let stream=null,edition=3;
+export const legacyDuel=()=>!!stream&&edition<3;
+export function resetStream(seed,version=3){edition=version;stream=seed?random('friend-1:'+seed):null;}
 export function roll(){return stream?stream():Math.random();}
 export function isDuel(){return !!stream;}
 export function drawSeed(){return stream?Math.floor(stream()*4294967296).toString(36):crypto.randomUUID();}
@@ -63,20 +64,36 @@ rule('lights-out','적게 누른 사람','회');
 rule('night-library last-train room-maker profile-card mini-sudoku typing-line word-search picture-logic make-twentyfour knight-path','짧은 완료 시간','초',false,false,8640000);
 export const duelIds=Object.keys(metrics);
 const decimal=v=>(v/100).toFixed(2);
-export function formatRun(id,[n,e]){
+const raceClock=new Set(['color-spot','memory-grid','box-pusher','snake-trail','brick-bounce','tap-target','mine-field','paddle-rally']);
+const sideScore={'flip-discs':'돌','dots-boxes':'땅','three-in-row':'전술 점수','four-in-row':'전술 점수'};
+function clockLabel(id){
+ if(metrics[id].unit==='초'||id==='reaction-signal')return '';
+ return raceClock.has(id)?'마지막 성공':'완료';
+}
+export function record(id,value,errors,elapsed,last,version){
+ const m=metrics[id],aux=m.ties||version>=3&&sideScore[id]?errors:0;
+ if(version<3)return [value,aux];
+ const use=clockLabel(id)&&!(m.unit==='승패'&&!value)&&!(m.more&&!value)&&!(id==='color-code'&&!value);
+ const time=use?(raceClock.has(id)?last:elapsed):0;
+ return [value,aux,Math.min(8640000,Math.max(0,time))];
+}
+export function formatRun(id,[n,e,t]){
  const {unit,ties}=metrics[id];
- if(unit==='승패')return ['패배','무승부','승리'][n];
+ const detail=t?' · '+clockLabel(id)+' '+decimal(t)+'초':'';
+ if(unit==='승패')return ['패배','무승부','승리'][n]+(t!==undefined&&sideScore[id]?' · '+sideScore[id]+' '+e:'')+detail;
  if(id==='color-code'&&n===0)return '미해결';
  const value=id==='paddle-rally'?n-5:unit==='초'?decimal(n):n;
- return value+unit+(ties?' · 실수 '+e+'회':'');
+ return value+unit+(ties?' · 실수 '+e+'회':'')+detail;
 }
 export function compare(id,me,them){
  const {more,ties,unit}=metrics[id];
  const a=me[0],b=them[0];
  if(id==='color-code'&&(!a||!b))return a?'나만 해결':b?'친구만 해결':'둘 다 미해결';
  if(a===b){
-  if(!ties||me[1]===them[1])return '무승부';
-  return (me[1]<them[1]?'내 승리':'친구 승리')+' · 실수 '+Math.abs(me[1]-them[1])+'회 차이';
+  if(ties&&me[1]!==them[1])return (me[1]<them[1]?'내 승리':'친구 승리')+' · 실수 '+Math.abs(me[1]-them[1])+'회 차이';
+  if(sideScore[id]&&me[1]!==them[1])return (me[1]>them[1]?'내 승리':'친구 승리')+' · '+sideScore[id]+' '+Math.abs(me[1]-them[1])+' 차이';
+  if(me[2]&&them[2]&&me[2]!==them[2])return (me[2]<them[2]?'내 승리':'친구 승리')+' · '+clockLabel(id)+' 시간 '+decimal(Math.abs(me[2]-them[2]))+'초 차이';
+  return '무승부';
  }
  const delta=Math.abs(a-b),who=(a>b)===more?'내 승리':'친구 승리';
  return unit==='승패'?who:who+' · '+(unit==='초'?decimal(delta):delta)+unit+' 차이';
@@ -90,26 +107,28 @@ export function encode(id,d,seed,run,prior,version=1){
 export function decode(id,hash){
  if(!Object.hasOwn(metrics,id)||hash.length>130||!hash.startsWith('#duel='))return null;
  const parts=hash.slice(6).split('.'),sum=parts.pop(),[v,d,seed,...raw]=parts;
- if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
-  ![2,4].includes(raw.length)||!raw.every(n=>/^(0|[1-9]\d{0,7})$/.test(n)))return null;
+ const width=v==='3'?3:2;
+ if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&v!=='3'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
+  ![width,width*2].includes(raw.length)||!raw.every(n=>/^(0|[1-9]\d{0,7})$/.test(n)))return null;
  const nums=raw.map(Number),m=metrics[id];
- if(nums.some((v,i)=>v>(i%2?(m.ties?99999:0):m.cap)))return null;
- return {...(v==='2'?{version:2}:{}),d,seed,run:nums.slice(0,2),prior:nums.length===4?nums.slice(2):null};
+ const cap=[m.cap,m.ties?99999:width===3&&sideScore[id]?1000:0,8640000];
+ if(nums.some((n,i)=>n>cap[i%width]))return null;
+ return {...(v==='1'?{}:{version:Number(v)}),d,seed,run:nums.slice(0,width),prior:nums.length===width*2?nums.slice(width):null};
 }
 export function createDuel(game,api){
  const id=game.id,m=metrics[id];
  if(!m)return null;
  const {el,btn,msg,root}=api;
  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#duel='))location.reload();});
- let incoming=decode(id,location.hash),active=false,seed,d,started,measured,extra=0;
- const version=incoming?(incoming.version||1):id==='snake-trail'?2:1;
+ let incoming=decode(id,location.hash),active=false,seed,d,started,measured,extra=0,last=0;
+ const version=incoming?(incoming.version||1):3;
  const wrong=location.hash.startsWith('#duel=')&&!incoming;
  const rank=document.querySelector('.rank-auto');
  const ordinary=document.querySelector('[data-share-link]');
  const box=(...children)=>el('div',{class:'duel-box'},...children);
  const note=text=>msg(text,'duel-note');
  const pair=(label,run)=>el('div',{class:'duel-line'},el('span',{},label),el('b',{},formatRun(id,run)));
- const rules=key=>[id==='snake-trail'&&version===1?'기존 대결 · 한 칸 '+snakeMs(key,0,1)/1000+'초 고정':duelHelp[id]?.[['easy','normal','hard'].indexOf(key)],m.label+(m.ties?' · 동점이면 실수가 적은 쪽':'')].filter(Boolean).join(' · ');
+ const rules=key=>[id==='snake-trail'&&version===1?'기존 대결 · 한 칸 '+snakeMs(key,0,1)/1000+'초 고정':duelHelp[id]?.[['easy','normal','hard'].indexOf(key)],m.label,m.ties?'동점이면 실수 적은 순':'',version>=3&&sideScore[id]?sideScore[id]+(sideScore[id]==='전술 점수'?' 높은 순':' 많은 순'):'',version>=3&&clockLabel(id)?'동률이면 '+clockLabel(id)+' 시간이 짧은 순':'',version<3?'기존 링크 규칙 적용':''].filter(Boolean).join(' · ');
  const clear=()=>{
   active=false;resetStream(null);
   if(rank)rank.hidden=!!incoming;
@@ -139,15 +158,17 @@ export function createDuel(game,api){
  }
  function begin(key){
   d=key;seed=incoming?.seed||crypto.randomUUID().replaceAll('-','').slice(0,16);
-  extra=0;measured=null;active=true;resetStream(id+':'+key+':'+seed);
+  extra=0;last=0;measured=null;active=true;resetStream(id+':'+key+':'+seed,version);
   if(rank)rank.hidden=true;if(ordinary)ordinary.hidden=true;
   started=performance.now();
  }
- function measure(value,errors=0){if(active)measured=[value,m.ties?errors:0];}
+ const elapsed=()=>Math.max(1,Math.round((performance.now()-started)/10));
+ function mark(){if(active)last=elapsed();}
+ function measure(value,errors=0){if(active)measured=record(id,value,errors,elapsed(),last,version);}
  function finish(replay,menu,timeout=false){
   const target=root.querySelector('.result');if(!target)return;
   const actions=target.querySelector('.actions');
-  const run=measured||(m.unit==='초'?[Math.round((performance.now()-started)/10)+extra,0]:null);
+  const run=measured||(m.unit==='초'?record(id,elapsed()+extra,0,0,0,version):null);
   const previous=incoming?.run;
   if(timeout||!run){
    actions.replaceChildren(btn('다시 도전',replay),btn('대결 나가기',incoming?leave:menu,'button secondary'));return;
@@ -173,5 +194,5 @@ export function createDuel(game,api){
    note(previous?'답장 링크를 보내면 두 기록을 바로 볼 수 있어요.':'친구가 완료한 뒤 비교 결과를 보내면 내 화면에서도 확인할 수 있어요.')));
   actions.replaceChildren(btn(previous?'같은 조건 재도전':'새 대결',replay),btn('대결 나가기',incoming?leave:menu,'button secondary'));
  }
- return {version,penalty(seconds){extra=seconds*100},get incoming(){return incoming},get active(){return active},get seed(){return seed},invitation,begin,measure,finish,clear};
+ return {version,mark,penalty(seconds){extra=seconds*100},get incoming(){return incoming},get active(){return active},get seed(){return seed},invitation,begin,measure,finish,clear};
 }

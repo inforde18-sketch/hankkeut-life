@@ -23,7 +23,7 @@ for(const d of ['easy','normal','hard'])for(let k=0;k<12;k++){
  for(const q of [...D.math(seed,d),...D.sequences(seed,d)])assert(q.choices.includes(q.answer)&&new Set(q.choices).size===4);
  for(const q of D.words(seed,d))assert.equal(q.pieces.map(v=>v.value).sort().join(''),[...q.answer].sort().join(''));
  for(const q of D.colorRules(seed,d))assert.equal(q.answer,q.rule==='ink'?q.ink.name:q.word);
- const peg=D.pegPuzzle(seed,d);let p=peg.board;assert.equal(p.filter(v=>v===1).length,D.choose(d,5,9,13));for(const [from,to]of peg.solution){p=C.pegMove(p,from,to);assert(p);}assert.equal(p.filter(v=>v===1).length,1);
+ const peg=D.pegPuzzle(seed,d);let p=peg.board;assert(D.choose(d,[5],[9],[13,14,15]).includes(p.filter(v=>v===1).length));for(const [from,to]of peg.solution){p=C.pegMove(p,from,to);assert(p);}assert.equal(p.filter(v=>v===1).length,1);
  const pour=D.pourPuzzle(seed,d);let water=pour.board;for(const [a,b]of pour.solution){water=C.pourMove(water,a,b);assert(water,'Bottle solution must use the same multi-unit pour rule as UI');}assert(C.pourSolved(water));
  const jug=D.jugSettings(d),actions=['fill0','fill1','empty0','empty1','pour01','pour10'];assert(D.shortest([0,0],v=>v.includes(jug.goal),v=>actions.map(a=>[a,D.jugStep(v,a,jug.caps)])));
  const team=D.teamSettings(d),moves=[];for(let a=0;a<=team.capacity;a++)for(let b=0;b<=team.capacity;b++)if(a+b&&a+b<=team.capacity)moves.push([a,b]);assert(D.shortest([team.count,team.count,0],v=>v[0]===0&&v[1]===0,v=>moves.map(([a,b])=>[[a,b],D.teamStep(v,a,b,team.count,team.capacity)])));

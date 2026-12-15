@@ -11,6 +11,6 @@ const variation={};for(const difficulty of ['easy','normal','hard']){const pictu
  assert(pictures.size>20);assert(binary.size>20);assert(searches.size>20);assert(ladders.size>4);assert(pipes.size>5);variation[difficulty]={pictures:pictures.size,binary:binary.size,words:searches.size,ladders:ladders.size,pipes:pipes.size};
  for(const q of random24Bank[difficulty])assert(C.evaluate24(q.answer,q.nums).ok,q.answer);const a=R.twentyfour('first',difficulty),b=R.twentyfour('second',difficulty);assert.notDeepEqual(a,b);assert.equal(new Set(a.map(q=>[...q.nums].sort((x,y)=>x-y).join())).size,a.length);
 }
-console.log('Random checks passed: 48-game cycles without repeats, safe URL queues, 120 valid varied puzzle sets and 162 verified 24-game problems. '+JSON.stringify(variation));
+console.log('Random checks passed: 48-game cycles without repeats, safe URL queues, 120 valid varied puzzle sets and 237 verified 24-game problems. '+JSON.stringify(variation));
 
 const choices=[['가','a'],['나','b'],['다','c']],original=JSON.stringify(choices),first=R.storyChoices('story','node',choices,'same'),second=R.storyChoices('story','node',choices,'same');assert.notDeepEqual(first,second);assert.equal(JSON.stringify(choices),original);

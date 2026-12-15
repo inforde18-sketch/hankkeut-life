@@ -6,7 +6,15 @@ import {numberRankKey} from './number-difficulty.mjs';
 import {gameSession,difficultyFromSearch} from './game-session.mjs';
 export function mountGameDifficulty(id,api,run){
  const duel=api.duel;
- let difficulty=duel?.incoming?.d||difficultyFromSearch(location.search),clock=null,timedOut=false,settings=gameSettings(id,difficulty),session=gameSession(settings.seconds);
+ const config=key=>{
+  const current=gameSettings(id,key);
+  if(!duel?.incoming||duel.version>=3)return current;
+  const old={'peg-jump':'기존 구슬 배치','word-ladder':'기존 단어 쌍','double-tiles':'기존 합치기 목표','maze-path':'기존 미로 배치','pour-colors':'기존 색 물병 배치','make-twentyfour':'기존 24 문제','arithmetic-pick':'기존 계산 문제','pattern-next':'기존 수열 문제'};
+  if(old[id])current.description=old[id];
+  if(id==='double-tiles'&&key==='hard')current.seconds=240;
+  return current;
+ };
+ let difficulty=duel?.incoming?.d||difficultyFromSearch(location.search),clock=null,timedOut=false,settings=config(difficulty),session=gameSession(settings.seconds);
  const{root,el,btn,msg,replace}=api,events=['click','submit','keydown'];
  const removeGuard=()=>events.forEach(type=>root.removeEventListener(type,guard,true));
  function stop(){clearInterval(clock);clock=null;session.stop();removeGuard();}
@@ -19,14 +27,14 @@ export function mountGameDifficulty(id,api,run){
  function hud(){const box=el('div',{class:'universal-hud'},el('strong',{},(duel?.active?'대결 · ':'')+difficulties[difficulty].label),msg('','small-note'),btn(duel?.active?'대결 중단':'난이도 바꾸기',intro,'button secondary'));box.setAttribute('data-difficulty-hud','');return box;}
  function result(title,detail){session.complete();clearInterval(clock);clock=null;removeGuard();api.result(title,detail+' · '+difficulties[difficulty].label,launch);root.scrollIntoView({block:'start',behavior:'instant'});if(duel?.active)duel.finish(()=>launch(true),intro,timedOut);
  else{const actions=root.querySelector('.actions');actions?.append(btn('난이도 바꾸기',intro,'button secondary'));if(duel)actions?.append(btn('친구 대결 시작',()=>launch(true),'button secondary'));}}
- function intro(){stop();rankCancel();settings=gameSettings(id,difficulty);
+ function intro(){stop();rankCancel();settings=config(difficulty);
  const invite=duel?.invitation(difficulty,launch);
  if(duel?.incoming){replace(invite,(isMission(id)||id==='snake-trail'||id==='number-rush')?null:msg(settings.description+(settings.seconds?' · 제한 '+settings.seconds+'초':''),'small-note'));api.onReset(intro);return;}
  const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));for(const[key,d]of Object.entries(difficulties)){const b=btn(d.label,()=>{difficulty=key;const url=new URL(location.href);if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro();},'difficulty-option');b.dataset.difficulty=key;b.setAttribute('aria-pressed',String(key===difficulty));group.append(b);}replace(el('h2',{},'어떤 난이도로 해볼까요?'),group,msg(settings.description,'difficulty-description'),btn(difficulties[difficulty].label+' · 게임 시작',launch),settings.seconds?msg('제한 시간 '+settings.seconds+'초 · 다른 화면에서도 시간이 흐릅니다.','small-note'):null,invite);if(id==='number-rush')rankSelect(numberRankKey(difficulty));api.onReset(intro);}
  function launch(friend=false){stop();timedOut=false;
   const paired=friend===true&&!!duel;
   if(paired){rankCancel();duel.begin(difficulty);}else duel?.clear();
-  const restart=()=>launch(paired);settings=gameSettings(id,difficulty);if(paired&&isMission(id))settings.seconds=0;session=gameSession(settings.seconds);session.start();
+  const restart=()=>launch(paired);settings=config(difficulty);if(paired&&isMission(id))settings.seconds=0;session=gameSession(settings.seconds);session.start();
   let opening=true;
   const wrapped={...api,difficulty,settings,roundSeed:paired?duel.seed:crypto.randomUUID(),skipIntro:true,restart,complete,resetClock,onReset:()=>{},setCleanup:fn=>{if(timedOut)fn();else api.setCleanup(fn);},
    btn:(text,fn,cls)=>{const b=btn(text,fn,cls);

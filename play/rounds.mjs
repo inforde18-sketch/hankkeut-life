@@ -1,4 +1,4 @@
-import {roll as duelRoll} from './duel.mjs';
+import {roll as duelRoll,legacyDuel} from './duel.mjs';
 import {drawOne,fresh} from './replay.mjs';
 import {ladderPool} from './random-puzzles.mjs';
 import {random24Bank} from './random-24-bank.mjs';
@@ -26,12 +26,12 @@ export function newPuzzle(id,d){
   case 'binary-balance':return roll(D.binary,p=>[p.answer.map((v,i)=>p.fixed.has(i)?v:-1)]);
   case 'color-code':return roll(D.codePuzzle,p=>[p.answer]);
   case 'word-ladder':{
-   const pool=ladderPool(d,d==='hard'?D.extendedLadder:C.ladderWords).filter(q=>q.start<q.goal);
+   const pool=ladderPool(d,d==='hard'||(d==='normal'&&!legacyDuel())?D.extendedLadder:C.ladderWords).filter(q=>q.start<q.goal);
    const q=drawOne(key,pool);
    return duelRoll()<.5?q:{...q,start:q.goal,goal:q.start};
   }
   case 'make-twentyfour':{
-   const q=drawOne(key,random24Bank[d]);
+   const q=drawOne(key,legacyDuel()&&d==='hard'?random24Bank.hard.slice(0,15):random24Bank[d]);
    return {...q,nums:shuffle(q.nums,duelRoll)};
   }
   case 'tower-hanoi':return drawOne(key,[[0,1],[0,2],[1,0],[1,2],[2,0],[2,1]]);

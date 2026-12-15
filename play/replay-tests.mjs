@@ -76,4 +76,4 @@ function tour(path){
  return C.knightMoves(path.at(-1),path).sort((a,b)=>degree(a)-degree(b)).some(i=>tour([...path,i]));
 }
 for(const first of knightStarts)assert(tour([first]));
-console.log('Replay checks passed: forced collisions, tab reload, 12 rank variants, 1260 puzzle draws, 2 full cycles of 162 expressions, solvable starts and quiz restarts.');
+console.log('Replay checks passed: forced collisions, tab reload, 12 rank variants, 1260 puzzle draws, 2 full cycles of 237 expressions, solvable starts and quiz restarts.');
