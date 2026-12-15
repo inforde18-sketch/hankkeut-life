@@ -10,6 +10,7 @@ import {random24Bank} from './random-24-bank.mjs';
 const seed='abcd0123456789ef';
 for(const d of ['easy','normal','hard'])for(const id of duelIds){
  const a=record(id,2,1,245,220,3),b=record(id,2,1,395,350,3);
+ assert.deepEqual(decode(id,encode(id,d,seed,b,a,4)),{version:4,d,seed,run:b,prior:a});
  const fresh=encode(id,d,seed,b,a,3);
  assert.deepEqual(decode(id,fresh),{version:3,d,seed,run:b,prior:a});
  assert.deepEqual(decode(id,encode(id,d,seed,a,null,3)).run,a);

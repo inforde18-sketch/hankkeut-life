@@ -107,8 +107,8 @@ export function encode(id,d,seed,run,prior,version=1){
 export function decode(id,hash){
  if(!Object.hasOwn(metrics,id)||hash.length>130||!hash.startsWith('#duel='))return null;
  const parts=hash.slice(6).split('.'),sum=parts.pop(),[v,d,seed,...raw]=parts;
- const width=v==='3'?3:2;
- if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&v!=='3'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
+ const width=v==='3'||v==='4'?3:2;
+ if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&v!=='3'&&v!=='4'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
   ![width,width*2].includes(raw.length)||!raw.every(n=>/^(0|[1-9]\d{0,7})$/.test(n)))return null;
  const nums=raw.map(Number),m=metrics[id];
  const cap=[m.cap,m.ties?99999:width===3&&sideScore[id]?1000:0,8640000];
@@ -121,7 +121,7 @@ export function createDuel(game,api){
  const {el,btn,msg,root}=api;
  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#duel='))location.reload();});
  let incoming=decode(id,location.hash),active=false,seed,d,started,measured,extra=0,last=0;
- const version=incoming?(incoming.version||1):3;
+ const version=incoming?(incoming.version||1):4;
  const wrong=location.hash.startsWith('#duel=')&&!incoming;
  const rank=document.querySelector('.rank-auto');
  const ordinary=document.querySelector('[data-share-link]');
@@ -194,5 +194,5 @@ export function createDuel(game,api){
    note(previous?'답장 링크를 보내면 두 기록을 바로 볼 수 있어요.':'친구가 완료한 뒤 비교 결과를 보내면 내 화면에서도 확인할 수 있어요.')));
   actions.replaceChildren(btn(previous?'같은 조건 재도전':'새 대결',replay),btn('대결 나가기',incoming?leave:menu,'button secondary'));
  }
- return {version,mark,penalty(seconds){extra=seconds*100},get incoming(){return incoming},get active(){return active},get seed(){return seed},invitation,begin,measure,finish,clear};
+ return {version,startClock(){if(active){started=performance.now();last=0;}},mark,penalty(seconds){extra=seconds*100},get incoming(){return incoming},get active(){return active},get seed(){return seed},invitation,begin,measure,finish,clear};
 }

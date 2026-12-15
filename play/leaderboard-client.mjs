@@ -20,10 +20,27 @@ let active=null,generation=0;
 const api=createRankTransport();
 function inform(text){if(notice)notice.textContent=text;}
 export function rankCancel(){generation++;api.cancelWrites();active=null;if(nickname)nickname.disabled=false;if(panel){panel.hidden=true;panel.replaceChildren();}inform('일반 게임만 순위에 자동 참여합니다.');}
-export async function rankStart(game){rankCancel();if(!nickname)return localRound(game);const version=generation,buttons=[...document.querySelectorAll('[data-game] button')],name=nickname.value.trim();buttons.forEach(b=>b.disabled=true);inform('자동 순위 도전을 준비하고 있습니다…');try{const data=await api('/start',{game,nickname:name,consent:true,previousOpening:previousOpening(game)});if(version!==generation)return{cancelled:true};saveOpening(game,openingId(game,data.seed));active={...data,game,nickname:name,generation:version};nickname.disabled=true;inform('순위 자동 참여 중 · 완료하면 '+name+' 이름으로 기록이 공개됩니다.');return active;}catch(e){if(version!==generation)return{cancelled:true};if(e.status===400){inform(e.message);nickname.focus();return{blocked:true};}inform(e.message+' 이번 판은 화면 기록만 표시하며 순위에는 저장되지 않습니다.');return localRound(game);}finally{buttons.forEach(b=>{if(b.isConnected)b.disabled=false;});}}
+export async function rankStart(game){rankCancel();if(!nickname)return localRound(game);const version=generation,buttons=[...document.querySelectorAll('[data-game] button')],name=nickname.value.trim();buttons.forEach(b=>b.disabled=true);inform('자동 순위 도전을 준비하고 있습니다…');try{const data=await api('/start',{game,waitForInput:!!levelRank(game),nickname:name,consent:true,previousOpening:previousOpening(game)});if(version!==generation)return{cancelled:true};saveOpening(game,openingId(game,data.seed));active={...data,game,nickname:name,generation:version};nickname.disabled=true;inform('순위 자동 참여 중 · 완료하면 '+name+' 이름으로 기록이 공개됩니다.');return active;}catch(e){if(version!==generation)return{cancelled:true};if(e.status===400){inform(e.message);nickname.focus();return{blocked:true};}inform(e.message+' 이번 판은 화면 기록만 표시하며 순위에는 저장되지 않습니다.');return localRound(game);}finally{buttons.forEach(b=>{if(b.isConnected)b.disabled=false;});}}
+export function rankActivate(){
+ const session=active;
+ if(!session||session.activation||!levelRank(session.game))return;
+ session.activation=api('/activate',{runId:session.runId}).then(()=>performance.now()+60000,err=>{
+  if(active===session){active=null;if(nickname)nickname.disabled=false;inform(err.message+' 이번 판은 기기 기록만 표시합니다.');}
+  return null;
+ });
+}
 const formatScore=(game,score)=>!!levelRank(game)?'Lv. '+score:!!numberRank(game)?(score/1000).toFixed(2)+'초':score+(game==='memory-grid'?'칸':'점');
 export async function rankFinish(proof){const session=active;if(!session||session.finishing)return;session.finishing=true;inform('플레이 기록을 확인해 순위에 자동 등록하고 있습니다…');if(panel){panel.hidden=false;panel.replaceChildren(node('p',{role:'status'},'순위에 자동 등록하고 있습니다…'));}
- try{const result=await api('/finish',{runId:session.runId,proof});if(active!==session)return;const saved=await api('/publish',{runId:session.runId,nickname:session.nickname,consent:true});if(active!==session)return;if(nickname)nickname.disabled=false;inform('순위 자동 등록 완료 · '+session.nickname+' · '+formatScore(session.game,result.score));if(panel)panel.replaceChildren(node('h3',{},'순위 자동 등록 완료'),node('p',{class:'small-note'},labels[session.game]),node('p',{class:'rank-success'},saved.entry.nickname+' · '+formatScore(session.game,saved.entry.score)),node('a',{href:'#leaderboard',class:'text-link'},'내 순위 확인 ↓'),button('내 기록을 순위에서 제외',async()=>{try{await api('/remove',{entryId:saved.entry.id});panel.replaceChildren(node('p',{role:'status'},'내 기록을 순위에서 제외했습니다.'));refreshBoards();}catch(e){inform(e.message);}},'rank-remove'));refreshBoards();
+ try{
+  if(session.activation){
+   // The game responds on the first move. Allow the server its full verification window despite network latency.
+   const ready=await session.activation;
+   if(active!==session||ready===null)return;
+   const wait=ready-performance.now();
+   if(wait>0)await new Promise(resolve=>setTimeout(resolve,Math.ceil(wait)));
+   if(active!==session)return;
+  }
+  const result=await api('/finish',{runId:session.runId,proof});if(active!==session)return;const saved=await api('/publish',{runId:session.runId,nickname:session.nickname,consent:true});if(active!==session)return;if(nickname)nickname.disabled=false;inform('순위 자동 등록 완료 · '+session.nickname+' · '+formatScore(session.game,result.score));if(panel)panel.replaceChildren(node('h3',{},'순위 자동 등록 완료'),node('p',{class:'small-note'},labels[session.game]),node('p',{class:'rank-success'},saved.entry.nickname+' · '+formatScore(session.game,saved.entry.score)),node('a',{href:'#leaderboard',class:'text-link'},'내 순위 확인 ↓'),button('내 기록을 순위에서 제외',async()=>{try{await api('/remove',{entryId:saved.entry.id});panel.replaceChildren(node('p',{role:'status'},'내 기록을 순위에서 제외했습니다.'));refreshBoards();}catch(e){inform(e.message);}},'rank-remove'));refreshBoards();
  }catch(e){if(active===session){session.finishing=false;inform(e.message+' 저장 여부를 확인하지 못했습니다. 목록을 확인하거나 같은 기록으로 다시 시도해 주세요.');if(panel)panel.replaceChildren(node('p',{role:'status'},e.message),button('같은 기록 저장 다시 시도',()=>rankFinish(proof)),button('목록에서 저장 여부 확인',()=>refreshBoards()));}}
 }
 const kst=ms=>new Date(ms+32400000).toISOString();

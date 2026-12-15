@@ -36,9 +36,9 @@ export function verifyLevelProof(run,proof,now){
  const ranked=levelRank(run.game),game=ranked?.id,difficulty=ranked?.difficulty;
  if(!game||proof?.version!==1||now-run.started<LEVEL_LIMIT_MS||now-run.started>90000||!Array.isArray(proof.steps))return null;
  const steps=proof.steps;if(steps.length>LEVEL_STEP_LIMITS[game])return null;
- let level=1,errors=0,previous=0,attempt=0,shownAt=0,state=game==='box-pusher'?warehouseLevel(run.seed,level,difficulty):null;
+ let level=1,errors=0,previous=-20,attempt=0,shownAt=0,state=game==='box-pusher'?warehouseLevel(run.seed,level,difficulty):null;
  for(const step of steps){
-  if(!step||!Number.isInteger(step.at)||step.at<0||step.at>LEVEL_LIMIT_MS||step.at<previous||step.at-previous<20)return null;previous=step.at;
+  if(!step||!Number.isInteger(step.at)||step.at<0||step.at>=LEVEL_LIMIT_MS||step.at<previous||step.at-previous<20)return null;previous=step.at;
   if(game==='color-spot'){
    const p=colorLevel(run.seed,level,difficulty);if(!Number.isInteger(step.value)||step.value<0||step.value>=p.size*p.size)return null;
    if(step.value===p.target)level++;else errors++;

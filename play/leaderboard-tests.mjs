@@ -94,4 +94,18 @@ assert.deepEqual(got,ids.slice(2));
 assert.deepEqual((await call('/mine?after='+ids[0],null,stamp)).value.entries,[]);
 cookie='noldagam_player='+other;assert.deepEqual((await call('/mine',null,stamp)).value.entries.map(x=>x.id),[ids[0]]);
 cookie=beforeOwner;
+// A clock waits for the first board action, even after the old 90 second validity window.
+const prepTime=stamp+3600000;
+cookie='';
+const readyRound=await call('/start',{game:'color-spot-level',waitForInput:true,consent:true},prepTime);
+assert.equal(readyRound.r.status,201);
+cookie=readyRound.r.headers.get('set-cookie').split(';')[0];
+const waitId=readyRound.value.runId,activated=prepTime+150000;
+const waitProof={runId:waitId,proof:{version:1,steps:[{at:0,value:0}]}};
+assert.equal((await call('/finish',waitProof,activated-1)).r.status,409);
+assert.equal((await call('/activate',{runId:waitId},activated)).r.status,200);
+assert.equal((await call('/activate',{runId:waitId},activated+5000)).r.status,409);
+assert.equal((await call('/finish',waitProof,activated+59999)).r.status,400);
+assert.equal((await call('/finish',waitProof,activated+60000)).r.status,200);
+assert.equal((await call('/publish',{runId:waitId,nickname:'첫입력',consent:true},activated+60001)).r.status,201);
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');
