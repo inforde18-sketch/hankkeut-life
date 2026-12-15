@@ -146,3 +146,17 @@
 .arcade-home .kept-flag{display:block;width:max-content;color:#12624f;background:#def7ed;padding:3px 6px;font-size:11px;font-weight:800;margin-top:5px;border-radius:3px}
 .arcade-home .roll:disabled{opacity:.55;cursor:default}
 @media(max-width:540px){.arcade-home .roll{white-space:nowrap;padding-inline:9px}#game-panel .taste-keep-row{gap:9px}#game-panel .taste-keep-row small{font-size:12px}}
+#game-panel .duel-box{box-sizing:border-box;display:flex;align-items:stretch;flex-direction:column;gap:9px;max-width:410px;width:100%;margin:18px auto 4px;padding:16px 18px;background:#f0efff;border:1px solid #c0bcdf;border-radius:12px;text-align:left;color:#201b46;word-break:keep-all;overflow-wrap:anywhere}
+#game-panel .duel-box .duel-title{font-size:20px;line-height:1.36;text-align:center;letter-spacing:-.04em}
+#game-panel .duel-box .duel-note{font-size:13px;line-height:1.5;color:#474368;text-align:center;margin:0}
+#game-panel .duel-note:empty{display:none}
+#game-panel .duel-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-size:14px;gap:4px 8px;border-top:1px solid #cbc8e7;padding-top:7px;font-variant-numeric:tabular-nums}
+#game-panel .duel-line b{font-size:16px}
+#game-panel .duel-box .button{width:100%;min-height:46px;margin:0;font-size:15px;padding:9px 10px}
+#game-panel .duel-box .duel-go{background:#5134c1;color:white;border:2px solid #231950;box-shadow:0 2px 0 #231950}
+#game-panel .duel-box .duel-go:hover{background:#3f299c}
+#game-panel .duel-url{font-size:16px;width:100%;box-sizing:border-box}
+#game-panel [hidden]{display:none!important}
+#game-panel .color-board[data-size="7"]{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+#game-panel .color-board[data-size="7"] .tile{min-width:0;min-height:0;padding:0}
+@media(max-width:420px){#game-panel .duel-box{padding:12px;gap:7px}#game-panel .duel-box .duel-title{font-size:18px}}

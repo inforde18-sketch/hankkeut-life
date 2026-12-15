@@ -1,3 +1,4 @@
+import {duelIds} from './duel.mjs';
 import {readTop} from './play-notes.mjs';
 import {shuffledCatalog} from './random-navigation.mjs';
 
@@ -140,7 +141,7 @@ export function discover(games,day,current){
  history.replaceState({...history.state,picoOrder:seed},'');
  const groups={
   all:()=>true,game:d=>d.kind==='game',test:d=>d.kind==='test',
-  quick:d=>d.quick==='true',rank:d=>d.rank==='true',new:d=>d.new==='true',
+  duel:d=>duelIds.includes(d.gameCard),quick:d=>d.quick==='true',rank:d=>d.rank==='true',new:d=>d.new==='true',
   saved:d=>saved.includes(d.gameCard),recent:d=>recent.includes(d.gameCard)
  };
  function filter(syncUrl=true){
@@ -167,8 +168,8 @@ export function discover(games,day,current){
   clear.hidden=!search.value;reset.hidden=mode==='all'&&cat==='전체'&&!search.value;
   mix.hidden=privateView||count<2;erase.hidden=mode!=='recent'||!recent.length;
   const note=one('[data-private]');
-  note.hidden=!privateView&&mode!=='rank';
-  note.textContent=privateView?(memoryOnly?'브라우저 저장이 제한되어 있어요.':mode==='recent'?'이 브라우저에서 최근에 본 12개까지 표시해요.':'이 브라우저에서 찜한 순서로 보여요.'):'완료하면 닉네임과 기록, 등록 시각이 순위에 공개돼요.';
+  note.hidden=!privateView&&mode!=='rank'&&mode!=='duel';
+  note.textContent=mode==='duel'?'게임을 골라 ‘친구 대결 시작’을 누르세요. 내 기록 링크를 보내면 친구가 같은 조건으로 도전해요.':privateView?(memoryOnly?'브라우저 저장이 제한되어 있어요.':mode==='recent'?'이 브라우저에서 최근에 본 12개까지 표시해요.':'이 브라우저에서 찜한 순서로 보여요.'):'완료하면 닉네임과 기록, 등록 시각이 순위에 공개돼요.';
   empty.hidden=!!count;
   if(!count){
    const none=privateView&&!list.length;

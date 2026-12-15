@@ -1,3 +1,4 @@
+import {roll as duelRoll} from './duel.mjs';
 import {drawOne,fresh} from './replay.mjs';
 import {ladderPool} from './random-puzzles.mjs';
 import {random24Bank} from './random-24-bank.mjs';
@@ -27,11 +28,11 @@ export function newPuzzle(id,d){
   case 'word-ladder':{
    const pool=ladderPool(d,d==='hard'?D.extendedLadder:C.ladderWords).filter(q=>q.start<q.goal);
    const q=drawOne(key,pool);
-   return Math.random()<.5?q:{...q,start:q.goal,goal:q.start};
+   return duelRoll()<.5?q:{...q,start:q.goal,goal:q.start};
   }
   case 'make-twentyfour':{
    const q=drawOne(key,random24Bank[d]);
-   return {...q,nums:shuffle(q.nums,Math.random)};
+   return {...q,nums:shuffle(q.nums,duelRoll)};
   }
   case 'tower-hanoi':return drawOne(key,[[0,1],[0,2],[1,0],[1,2],[2,0],[2,1]]);
   case 'river-cargo':return drawOne(key,[0,1]);

@@ -1,3 +1,4 @@
+import {drawSeed,isDuel,roll} from './duel.mjs';
 import {shuffle} from './core.mjs';
 
 // Only puzzle fingerprints and unused bank indices live in the current tab.
@@ -18,13 +19,14 @@ export function fingerprint(value){
 }
 
 // Each component must change independently, e.g. target words AND grid.
-export function fresh(key,make,parts=value=>[value],seed=crypto.randomUUID()){
- const last=read(key);
+export function fresh(key,make,parts=value=>[value],seed=drawSeed()){
+ if(isDuel())seed=drawSeed();
+ const last=isDuel()?null:read(key);
  for(let i=0;i<64;i++){
   const item=make(i?seed+':retry:'+i:seed);
   if(item==null)continue;
   const ids=parts(item).map(fingerprint);
-  if(ids.every((id,k)=>id!==last?.[k])){write(key,ids);return item;}
+  if(ids.every((id,k)=>id!==last?.[k])){if(!isDuel())write(key,ids);return item;}
  }
  throw Error('새 문제를 만들지 못했어요. 다시 시작해 주세요.');
 }
@@ -32,6 +34,11 @@ export function fresh(key,make,parts=value=>[value],seed=crypto.randomUUID()){
 // Draw only when shown. A restart must not consume unseen questions.
 export function drawOne(key,pool,avoid=[],rng=Math.random){
  if(!pool.length)throw Error('문제가 없습니다.');
+ if(isDuel()){
+  const choices=pool.filter((_,i)=>!avoid.includes(i));
+  const bag=choices.length?choices:pool;
+  return bag[Math.floor(roll()*bag.length)];
+ }
  const state=read(key),size=pool.length;
  let rest=state?.size===size&&Array.isArray(state.rest)?state.rest:[];
  if(!rest.length||new Set(rest).size!==rest.length||!rest.every(i=>Number.isInteger(i)&&i>=0&&i<size))
@@ -47,8 +54,8 @@ export function quizBank(key,pool){
  return i=>{
   if(!seen[i]){
    const firstKey=key+':first';
-   seen[i]=drawOne(key,pool,i?seen.map(item=>pool.indexOf(item)):[read(firstKey)]);
-   if(!i)write(firstKey,pool.indexOf(seen[i]));
+   seen[i]=drawOne(key,pool,i?seen.map(item=>pool.indexOf(item)):isDuel()?[]:[read(firstKey)]);
+   if(!i&&!isDuel())write(firstKey,pool.indexOf(seen[i]));
   }
   return seen[i];
  };

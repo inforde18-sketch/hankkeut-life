@@ -1,3 +1,4 @@
+import {roll as duelRoll} from './duel.mjs';
 import {random,shuffle} from './core.mjs';
 import * as C from './more-core.mjs';
 import {random24Bank} from './random-24-bank.mjs';
@@ -6,7 +7,7 @@ const storyOrders=new Map();
 export function storyChoices(id,node,choices,seed){const key=id+':'+node,rng=random(seed+key),ordered=shuffle(choices,rng),signature=ordered.map(v=>v[1]).join('|');if(ordered.length>1&&storyOrders.get(key)===signature){const j=1+Math.floor(rng()*(ordered.length-1));[ordered[0],ordered[j]]=[ordered[j],ordered[0]];}storyOrders.set(key,ordered.map(v=>v[1]).join('|'));return ordered;}
 export function twentyfour(seed,difficulty){const rng=random(seed+':24');return shuffle(random24Bank[difficulty],rng).map(q=>({...q,nums:shuffle(q.nums,rng)}));}
 export function maker(seed,isRoom){const rng=random(seed+':maker'),create=()=>Object.fromEntries(['palette','object','poster','avatar'].map(k=>[k,Math.floor(rng()*3)])),initial=create(),target=create();if(initial.palette===target.palette&&(isRoom?initial.object===target.object&&initial.poster===target.poster:initial.avatar===target.avatar))target.palette=(target.palette+1)%3;return{initial,target};}
-export function bestTic(board){const turns=Math.floor(Math.random()*4),mirror=Math.random()<.5,map=Array.from({length:9},(_,i)=>{let x=i%3,y=Math.floor(i/3);if(mirror)x=2-x;for(let k=0;k<turns;k++)[x,y]=[2-y,x];return y*3+x;}),transformed=Array(9).fill(0);board.forEach((v,i)=>transformed[map[i]]=v);return map.indexOf(C.ticBest(transformed));}
+export function bestTic(board){const turns=Math.floor(duelRoll()*4),mirror=duelRoll()<.5,map=Array.from({length:9},(_,i)=>{let x=i%3,y=Math.floor(i/3);if(mirror)x=2-x;for(let k=0;k<turns;k++)[x,y]=[2-y,x];return y*3+x;}),transformed=Array(9).fill(0);board.forEach((v,i)=>transformed[map[i]]=v);return map.indexOf(C.ticBest(transformed));}
 let binaryBoards;
 export function binary(seed,difficulty){
  if(!binaryBoards){binaryBoards=[];const rows=Array.from({length:16},(_,n)=>Array.from({length:4},(_,i)=>(n>>i)&1)).filter(r=>r.reduce((a,b)=>a+b)===2);for(const a of rows)for(const b of rows)for(const c of rows)for(const d of rows){const board=[...a,...b,...c,...d];if(C.binaryValid(board))binaryBoards.push(board);}}
