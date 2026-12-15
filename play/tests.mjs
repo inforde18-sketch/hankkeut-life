@@ -78,3 +78,26 @@ for(const file of pages.assets.filter(p=>p.endsWith('.mjs'))){const source=await
 const app=await readFile('play/app.mjs','utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(app));
 assert(!(await readFile('.github/workflows/free-publish.yml','utf8')).includes('schedule:'));
 console.log(`Playground checks passed: 48 games + 20 tests / 68 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
+
+import {traceWater} from './pipe-game.mjs';
+import {pipes as randomPipes} from './random-puzzles.mjs';
+import {pipeValid as waterComplete} from './more-core.mjs';
+for(const d of ['easy','normal','hard']){
+ for(let i=0;i<60;i++){
+  const puzzle=randomPipes('stream-'+i,d);
+  for(const cells of [puzzle.solution,puzzle.board]){
+   const flow=traceWater(cells);
+   assert.equal(flow.out&&flow.wet.size===cells.length,waterComplete(cells));
+  }
+ }
+}
+assert.equal(traceWater([5,12,9,3]).wet.size,0);
+assert.equal(traceWater([10,12,10,9]).wet.size,4);
+assert.equal(traceWater([10,5,10,9]).wet.size,1);
+const themes=await readFile('dist/play-assets/world.css','utf8');
+assert.equal(themes.split('{').length,themes.split('}').length);
+for(const item of games){
+ const page=await readFile('dist/games/'+item.id+'/index.html','utf8');
+ assert.equal(page.includes('data-world="'+item.id+'"'),item.kind!=='test',item.id);
+ if(item.kind!=='test')assert(page.includes('world.css?v=')&&page.includes('--cover:url(/play-assets/cart-'+item.id+'.svg'));
+}

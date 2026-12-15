@@ -1,3 +1,4 @@
+import {pipeGame} from './pipe-game.mjs';
 import {roll as duelRoll} from './duel.mjs';
 import {fresh,drawOne,quizBank} from './replay.mjs';
 import {newPuzzle} from './rounds.mjs';
@@ -11,7 +12,7 @@ export function mountMore(id,api){
  const meta=moreGames.find(g=>g.id===id);if(!meta)return false;
  const{el,btn,msg,status,replace,result,setCleanup}=api,root=api.root,difficulty=api.difficulty||'normal';
  const h=t=>el('h2',{},t),note=t=>msg(t,'small-note'),again=()=>api.restart?api.restart():mountMore(id,api);api.onReset(again);
- const grid=(n,values,action,label,cls='')=>{const g=el('div',{class:'more-grid '+cls,style:'--cols:'+n,'data-size':n,'aria-label':label});values.forEach((v,i)=>{const b=btn(String(v),()=>action(i),'more-cell');const piece={'○':'ring','●':'disc','×':'cross'}[v];if(piece)b.setAttribute('data-piece',piece);b.setAttribute('aria-label',label+' '+(i+1)+'번 칸 '+String(v));g.append(b);});return g;};
+ const grid=(n,values,action,label,cls='')=>{const g=el('div',{class:'more-grid '+cls,style:'--cols:'+n,'data-size':n,'aria-label':label});values.forEach((v,i)=>{const b=btn(String(v),()=>action(i),'more-cell');const piece={'○':'ring','●':'disc','×':'cross'}[v];if(id==='binary-balance'||id==='mine-field'||id==='pawn-race')b.dataset.face=String(v);if(piece)b.setAttribute('data-piece',piece);b.setAttribute('aria-label',label+' '+(i+1)+'번 칸 '+String(v));g.append(b);});return g;};
  const actions=(...buttons)=>el('div',{class:'actions more-actions'},...buttons);
  const doneStatus=(value,done,text)=>{if(done)api.duel?.measure(value);api.complete?.(done);return status(text);};
  const finish=(title,detail)=>result(title,detail,again);
@@ -72,22 +73,22 @@ export function mountMore(id,api){
   const puzzle=nextPuzzle();let b=puzzle.board,from=-1,history=[],notice='';function draw(){const left=b.filter(v=>v===1).length,moves=C.pegMoves(b),board=grid(5,b.map(v=>v===-1?'':v?'●':'○'),i=>{if(b[i]===1){from=i;notice='점프할 빈 구멍을 고르세요.';draw();return;}const n=C.pegMove(b,from,i);if(n){history.push([...b]);b=n;from=-1;notice='';draw();}},'구슬 판');[...board.children].forEach((bt,i)=>{bt.disabled=b[i]===-1||left===1||!moves.length;if(i===from)bt.classList.add('selected');if(b[i]===-1)bt.classList.add('void');});replace(h('구슬 하나 남기기'),doneStatus(left,left===1||!moves.length,left===1?'구슬 하나만 남겼습니다!':moves.length?'남은 구슬 '+left+'개':'더 점프할 곳이 없습니다 · '+left+'개 남음'),board,difficulty==='easy'?note('처음 배치의 풀이 순서: '+puzzle.solution.map(([a,b])=>(a+1)+'→'+(b+1)).join(' · ')):null,note(notice||'구슬을 고른 뒤 상하좌우 두 칸 떨어진 빈 곳을 누르세요.'),undo(history,s=>{b=s;from=-1;notice='되돌렸습니다.';draw();}));}intro(draw);return true;
  }
  if(id==='tower-hanoi'){
-  const [source,goal]=nextPuzzle();let count=D.choose(difficulty,3,4,5),s=[],from=-1,moves=0,history=[];function begin(n=count){count=n;s=[[],[],[]];s[source]=Array.from({length:n},(_,i)=>n-i);from=-1;moves=0;history=[];draw();}function draw(){const towers=el('div',{class:'hanoi-towers'});s.forEach((tower,i)=>{const bt=btn('',()=>{if(s[goal].length===count)return;if(from<0){if(s[i].length){from=i;draw();}return;}const n=C.hanoiMove(s,from,i);if(n){history.push(C.clone(s));s=n;moves++;}from=-1;draw();},'hanoi-tower'+(from===i?' selected':''));bt.disabled=s[goal].length===count;bt.setAttribute('aria-label',(i+1)+'번 기둥 '+tower.join(','));bt.append(el('span',{class:'tower-name'},(i+1)+'번'+(i===goal?' 목표':'')),el('span',{class:'tower-rod'}),el('span',{class:'tower-disks'},...tower.slice().reverse().map(d=>el('span',{class:'disk',style:'width:'+(30+d*12)+'%'},String(d)))));towers.append(bt);});const done=s[goal].length===count;replace(h('하노이 탑 · '+(goal+1)+'번 기둥에 모으기'),doneStatus(moves,done,done?'완료! '+moves+'번 이동':'이동 '+moves+'회 · 최소 '+(2**count-1)+'회'),towers,note(from<0?'출발 기둥을 고르세요.':'도착 기둥을 고르세요.'),actions(btn('새 배치',again,'button secondary'),undo(history,v=>{s=v;moves--;from=-1;draw();})));}intro(()=>begin());return true;
+  const [source,goal]=nextPuzzle();let count=D.choose(difficulty,3,4,5),s=[],from=-1,moves=0,history=[];function begin(n=count){count=n;s=[[],[],[]];s[source]=Array.from({length:n},(_,i)=>n-i);from=-1;moves=0;history=[];draw();}function draw(){const towers=el('div',{class:'hanoi-towers'});s.forEach((tower,i)=>{const bt=btn('',()=>{if(s[goal].length===count)return;if(from<0){if(s[i].length){from=i;draw();}return;}const n=C.hanoiMove(s,from,i);if(n){history.push(C.clone(s));s=n;moves++;}from=-1;draw();},'hanoi-tower'+(from===i?' selected':''));bt.disabled=s[goal].length===count;bt.classList.toggle('destination',i===goal);bt.setAttribute('aria-label',(i+1)+'번 기둥 '+tower.join(','));bt.append(el('span',{class:'tower-name'},(i+1)+'번'+(i===goal?' 목표':'')),el('span',{class:'tower-rod'}),el('span',{class:'tower-disks'},...tower.slice().reverse().map(d=>el('span',{class:'disk','data-disc':d,style:'width:'+(30+d*12)+'%'},String(d)))));towers.append(bt);});const done=s[goal].length===count;replace(h('하노이 탑 · '+(goal+1)+'번 기둥에 모으기'),doneStatus(moves,done,done?'완료! '+moves+'번 이동':'이동 '+moves+'회 · 최소 '+(2**count-1)+'회'),towers,note(from<0?'출발 기둥을 고르세요.':'도착 기둥을 고르세요.'),actions(btn('새 배치',again,'button secondary'),undo(history,v=>{s=v;moves--;from=-1;draw();})));}intro(()=>begin());return true;
  }
  if(id==='river-cargo'){
-  const goal=nextPuzzle();let s=Array(4).fill(1-goal),moves=0,history=[],text='';const names=['농부','늑대','염소','양배추'];function draw(){const done=s.every(v=>v===goal),banks=el('div',{class:'river-banks'},...['왼쪽','오른쪽'].map((name,k)=>el('section',{},el('h3',{},name),...names.map((v,i)=>s[i]===k?el('p',{},v+(i===0?' ⛵':'')):null))));function go(c){if(done)return;const n=C.cargoMove(s,c);if(!n){text='농부 없이 먹고 먹히는 조합이 남습니다. 다른 이동을 고르세요.';draw();return;}history.push([...s]);s=n;moves++;text='';draw();}replace(h((goal?'오른쪽':'왼쪽')+' 강가로 모두 건너기'),doneStatus(moves,done,done?moves+'번 만에 모두 건넜습니다.':'배는 '+(s[0]?'오른쪽':'왼쪽')+' · 이동 '+moves+'회'),banks,actions(btn('혼자 건너기',()=>go(-1),'button secondary'),...names.slice(1).map((name,j)=>{const bt=btn(name+'와 건너기',()=>go(j+1),'button secondary');bt.disabled=done||s[j+1]!==s[0];return bt;})),difficulty==='easy'&&!done?note('추천 다음 이동: '+(D.shortest(s,v=>v.every(x=>x===goal),v=>[-1,1,2,3].map(a=>[a,C.cargoMove(v,a)]))?.[0]===-1?'혼자 건너기':names[D.shortest(s,v=>v.every(x=>x===goal),v=>[-1,1,2,3].map(a=>[a,C.cargoMove(v,a)]))?.[0]]+'와 건너기')):null,note(text||'배에는 농부와 짐 하나까지만 탑니다.'),undo(history,v=>{s=v;moves--;text='';draw();}));}intro(draw);return true;
+  const goal=nextPuzzle();let s=Array(4).fill(1-goal),moves=0,history=[],text='';const names=['농부','늑대','염소','양배추'];function draw(){const done=s.every(v=>v===goal),banks=el('div',{class:'river-banks','data-bank':s[0]},...['왼쪽','오른쪽'].map((name,k)=>el('section',{},el('h3',{},name),...names.map((v,i)=>s[i]===k?el('p',{'data-cargo':i},v):null))));function go(c){if(done)return;const n=C.cargoMove(s,c);if(!n){text='농부 없이 먹고 먹히는 조합이 남습니다. 다른 이동을 고르세요.';draw();return;}history.push([...s]);s=n;moves++;text='';draw();}replace(h((goal?'오른쪽':'왼쪽')+' 강가로 모두 건너기'),doneStatus(moves,done,done?moves+'번 만에 모두 건넜습니다.':'배는 '+(s[0]?'오른쪽':'왼쪽')+' · 이동 '+moves+'회'),banks,actions(btn('혼자 건너기',()=>go(-1),'button secondary'),...names.slice(1).map((name,j)=>{const bt=btn(name+'와 건너기',()=>go(j+1),'button secondary');bt.disabled=done||s[j+1]!==s[0];return bt;})),difficulty==='easy'&&!done?note('추천 다음 이동: '+(D.shortest(s,v=>v.every(x=>x===goal),v=>[-1,1,2,3].map(a=>[a,C.cargoMove(v,a)]))?.[0]===-1?'혼자 건너기':names[D.shortest(s,v=>v.every(x=>x===goal),v=>[-1,1,2,3].map(a=>[a,C.cargoMove(v,a)]))?.[0]]+'와 건너기')):null,note(text||'배에는 농부와 짐 하나까지만 탑니다.'),undo(history,v=>{s=v;moves--;text='';draw();}));}intro(draw);return true;
  }
  if(id==='water-jugs'){
 
  const {caps,goal}=nextPuzzle();let state=[0,0],moves=0,history=[];const opts=[['fill0',caps[0]+'L 채우기'],['fill1',caps[1]+'L 채우기'],['empty0',caps[0]+'L 비우기'],['empty1',caps[1]+'L 비우기'],['pour01',caps[0]+'L → '+caps[1]+'L'],['pour10',caps[1]+'L → '+caps[0]+'L']];
  function draw(){const done=state.includes(goal);function go(action){if(done)return;const n=D.jugStep(state,action,caps);if(n.join()===state.join())return;history.push([...state]);state=n;moves++;draw();}const route=difficulty==='easy'?D.shortest(state,v=>v.includes(goal),v=>opts.map(([a])=>[a,D.jugStep(v,a,caps)])):null;
- replace(h('물병으로 '+goal+'리터'),doneStatus(moves,done,done?moves+'번 만에 목표를 만들었습니다.':caps[0]+'리터 병 '+state[0]+'L / '+caps[1]+'리터 병 '+state[1]+'L · '+moves+'회'),el('div',{class:'jugs'},...caps.map((cap,i)=>el('div',{class:'jug'},el('span',{class:'jug-water',style:'height:'+(state[i]/cap*100)+'%'}),el('strong',{},state[i]+' / '+cap+' L')))),actions(...opts.map(([a,t])=>btn(t,()=>go(a),'button secondary'))),route?.length?note('다음 이동 도움: '+opts.find(([a])=>a===route[0])[1]):null,undo(history,v=>{state=v;moves--;draw();}));}intro(draw);return true;
+ replace(h('물병으로 '+goal+'리터'),doneStatus(moves,done,done?moves+'번 만에 목표를 만들었습니다.':caps[0]+'리터 병 '+state[0]+'L / '+caps[1]+'리터 병 '+state[1]+'L · '+moves+'회'),el('div',{class:'jugs'},...caps.map((cap,i)=>el('div',{class:'jug',style:'--unit:'+100/cap+'%'},el('span',{class:'jug-water',style:'height:'+(state[i]/cap*100)+'%'}),el('strong',{},state[i]+' / '+cap+' L')))),actions(...opts.map(([a,t])=>btn(t,()=>go(a),'button secondary'))),route?.length?note('다음 이동 도움: '+opts.find(([a])=>a===route[0])[1]):null,undo(history,v=>{state=v;moves--;draw();}));}intro(draw);return true;
  }
  if(id==='river-team'){
 
  const{count,capacity}=nextPuzzle(),options=[];for(let a=0;a<=capacity;a++)for(let b=0;b<=capacity-a;b++)if(a+b)options.push([a,b]);let state=[count,count,0],moves=0,history=[],text='';
  function draw(){const done=state[0]===0&&state[1]===0;function go(a,b){if(done)return;const n=D.teamStep(state,a,b,count,capacity);if(!n){text='배 인원이나 강가의 팀 수를 확인하세요.';draw();return;}history.push([...state]);state=n;moves++;text='';draw();}const route=difficulty==='easy'?D.shortest(state,v=>v[0]===0&&v[1]===0,v=>options.map(([a,b])=>[[a,b],D.teamStep(v,a,b,count,capacity)])):null;
- replace(h('두 팀 강 건너기'),doneStatus(moves,done,done?moves+'회 이동으로 전원 도착':'배: '+(state[2]?'오른쪽':'왼쪽')+' · 배 정원 '+capacity+'명 · '+moves+'회'),el('div',{class:'river-banks'},el('section',{},el('h3',{},'왼쪽'),msg('A '+state[0]+'명 · B '+state[1]+'명')),el('section',{},el('h3',{},'오른쪽'),msg('A '+(count-state[0])+'명 · B '+(count-state[1])+'명'))),actions(...options.map(([a,b])=>btn('A '+a+'명 + B '+b+'명',()=>go(a,b),'button secondary'))),note(text||'A가 있는 강가에서 A 수는 B 수 이상이어야 합니다.'),route?.length?note('다음 이동 도움: A '+route[0][0]+'명 + B '+route[0][1]+'명'):null,undo(history,v=>{state=v;moves--;text='';draw();}));}intro(draw);return true;
+ replace(h('두 팀 강 건너기'),doneStatus(moves,done,done?moves+'회 이동으로 전원 도착':'배: '+(state[2]?'오른쪽':'왼쪽')+' · 배 정원 '+capacity+'명 · '+moves+'회'),el('div',{class:'river-banks','data-bank':state[2]},el('section',{},el('h3',{},'왼쪽'),msg('A '+state[0]+'명 · B '+state[1]+'명')),el('section',{},el('h3',{},'오른쪽'),msg('A '+(count-state[0])+'명 · B '+(count-state[1])+'명'))),actions(...options.map(([a,b])=>btn('A '+a+'명 + B '+b+'명',()=>go(a,b),'button secondary'))),note(text||'A가 있는 강가에서 A 수는 B 수 이상이어야 합니다.'),route?.length?note('다음 이동 도움: A '+route[0][0]+'명 + B '+route[0][1]+'명'):null,undo(history,v=>{state=v;moves--;text='';draw();}));}intro(draw);return true;
  }
  if(id==='last-stone'){
   let left=nextPuzzle(),wonByMe=false,text='내 차례',done=false;function draw(){replace(h('마지막 돌 가져가기'),doneStatus(wonByMe?2:0,done,left+'개 남음 · '+text),el('div',{class:'stone-pile'},...Array.from({length:left},()=>el('span',{},'●'))),actions(...[1,2,3].map(n=>{const bt=btn(n+'개 가져가기',()=>{if(done||n>left)return;left-=n;if(!left){done=true;wonByMe=true;text='내가 마지막 돌을 가져갔습니다!';draw();return;}const bot=difficulty==='easy'?1:difficulty==='hard'?C.nimBest(left):1+Math.floor(duelRoll()*Math.min(3,left));left-=bot;text='컴퓨터가 '+bot+'개 가져감 · '+(left?'내 차례':'컴퓨터 승리');if(!left)done=true;draw();});bt.disabled=done||n>left;return bt;})),btn('다시 시작',again,'button secondary'));}intro(draw);return true;
@@ -160,9 +161,7 @@ export function mountMore(id,api){
    replace(h(q.nums.join(' · ')+' → 24'),form,state,el('details',{},el('summary',{},'한 가지 풀이 보기'),msg(q.answer+' = 24')),btn('다른 문제',()=>{api.resetClock?.();draw()},'button secondary'));
   }intro(draw);return true;
  }
- if(id==='pipe-route'){
-  const size=D.choose(difficulty,2,4,6),puzzle=nextPuzzle();let b=[...puzzle.board],moves=0;const chars={3:'└',6:'┌',12:'┐',9:'┘',5:'│',10:'─'};function draw(){const board=grid(size,b.map(m=>chars[m]||'?'),i=>{b[i]=C.rotateMask(b[i]);moves++;draw();},'파이프','pipe-board'),state=status(C.pipeValid(b)?'물길 완성! '+moves+'회 회전':moves+'회 회전 · 왼쪽 위 입구 → 왼쪽 아래 출구');replace(h('돌려서 물길 잇기'),note('입구와 출구는 모두 판의 왼쪽입니다. '+(size*size)+'칸을 전부 이어 주세요.'),board,state,btn('연결 확인',()=>{if(C.pipeValid(b)){api.duel.measure(moves);finish('물길을 연결했습니다',moves+'회 회전');}else state.textContent='파이프가 서로 마주 보는지, 판 밖으로 새는 곳이 없는지 확인하세요.';}),el('details',{},el('summary',{},'완성 모양 보기'),el('pre',{class:'pipe-answer'},Array.from({length:size},(_,r)=>puzzle.solution.slice(r*size,r*size+size).map(m=>chars[m]).join(' ')).join('\n'))));}intro(draw);return true;
- }
+ if(id==='pipe-route'){intro(()=>pipeGame(api,nextPuzzle()));return true;}
  if(id==='color-code'){
 
  const puzzle=nextPuzzle(),{answer,length,colors,tries}=puzzle,names=['빨강','파랑','노랑','초록','보라','주황'];let guess=Array(length).fill(0),history=[];
@@ -172,7 +171,7 @@ export function mountMore(id,api){
   let level=0,s=C.warehouseParse(C.warehouseLevels[0]),history=[],moves=0;function move(d){if(C.warehouseSolved(s))return;const n=C.warehouseMove(s,d);if(n){history.push(C.clone(s));s=n;moves++;draw();}}function draw(){const solved=C.warehouseSolved(s),board=grid(s.w,Array.from({length:s.w*s.h},(_,i)=>s.walls.has(i)?'':s.player===i?'●':s.boxes.has(i)?'■':s.goals.has(i)?'◎':''),()=>{},'창고 판','warehouse');[...board.children].forEach((bt,i)=>{bt.disabled=true;if(s.walls.has(i))bt.classList.add('wall');if(s.goals.has(i))bt.classList.add('goal');if(s.boxes.has(i))bt.classList.add('crate');});replace(h('상자 밀어 넣기 · '+(level+1)+' / 3'),status(solved?'모든 상자가 목표에 도착했습니다.':moves+'회 이동 · ◎가 목표'),board,dpad(move),actions(undo(history,v=>{s=v;moves--;draw();}),btn(solved?'다음 판':'판 바꾸기',()=>{level=(level+1)%3;s=C.warehouseParse(C.warehouseLevels[level]);history=[];moves=0;draw();},'button secondary')));keyboard(board,move);}intro(draw);return true;
  }
  if(id==='knight-path'){
-  const goal=difficulty==='easy'?10:25;let path=[nextPuzzle()];function draw(){const legal=path.length?C.knightMoves(path.at(-1),path):Array.from({length:25},(_,i)=>i),board=grid(5,Array.from({length:25},(_,i)=>path.includes(i)?String(path.indexOf(i)+1):legal.includes(i)&&difficulty!=='hard'?'+':''),i=>{if(!legal.includes(i))return;path.push(i);if(path.length===goal)return finish(goal+'칸 완주', '같은 칸을 다시 밟지 않고 나이트 경로를 만들었습니다.');draw();},'나이트 경로');[...board.children].forEach((bt,i)=>{bt.disabled=!legal.includes(i);if(path.includes(i))bt.classList.add('visited');});replace(h('나이트로 한 바퀴'),status(path.length+' / '+goal+'칸'+(path.length&&!legal.length?' · 막혔습니다. 다시 시작하거나 허용된 되돌리기를 사용하세요.':'')),board,path.length>1?btn('한 수 되돌리기',()=>{path.pop();draw();},'button secondary'):null,note('1번 칸에서 출발합니다. L자로만 이동하세요.'));}intro(draw);return true;
+  const goal=difficulty==='easy'?10:25;let path=[nextPuzzle()];function draw(){const legal=path.length?C.knightMoves(path.at(-1),path):Array.from({length:25},(_,i)=>i),board=grid(5,Array.from({length:25},(_,i)=>path.includes(i)?String(path.indexOf(i)+1):legal.includes(i)&&difficulty!=='hard'?'+':''),i=>{if(!legal.includes(i))return;path.push(i);if(path.length===goal)return finish(goal+'칸 완주', '같은 칸을 다시 밟지 않고 나이트 경로를 만들었습니다.');draw();},'나이트 경로');[...board.children].forEach((bt,i)=>{bt.disabled=!legal.includes(i);if(path.includes(i))bt.classList.add('visited');if(i===path.at(-1))bt.classList.add('rider');});replace(h('나이트로 한 바퀴'),status(path.length+' / '+goal+'칸'+(path.length&&!legal.length?' · 막혔습니다. 다시 시작하거나 허용된 되돌리기를 사용하세요.':'')),board,path.length>1?btn('한 수 되돌리기',()=>{path.pop();draw();},'button secondary'):null,note('1번 칸에서 출발합니다. L자로만 이동하세요.'));}intro(draw);return true;
  }
  return false;
 }
@@ -255,10 +254,18 @@ function mountArcade(id,api,meta){
    fill(x,y,w,h,color);
    fill(x+2,y+1,w-4,3,'#ffffff70');
    fill(x,y+h-3,w,3,'#11153655');
-   fill(x,y,3,h,'#ffffff45');
+   fill(x,y,3,h,'#ffffff45');if(w>38){fill(x+6,y+4,8,2,'#ffffff96');fill(x+w-4,y+2,4,h-4,'#14123238');}
   }
   function scenery(){
-   fill(0,0,480,480,id==='snake-trail'?'#103439':'#1d1d49');
+   fill(0,0,480,480,id==='snake-trail'?'#14343c':id==='brick-bounce'?'#221e4b':'#151e46');
+   if(id==='snake-trail'){
+    for(let row=0;row<12;row++)for(let col=row%2;col<12;col+=2)fill(col*40,row*40,40,40,'#183f46');
+   }else if(id==='paddle-rally'){
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(240,240,58+i*7,0,2*Math.PI);ctx.strokeStyle='#303762';ctx.lineWidth=2;ctx.stroke();}
+    for(const x of [10,466])for(let i=0;i<12;i++)fill(x,10+i*40,4,20,x===10?'#504e91':'#654476');
+   }else{
+    for(let i=0;i<6;i++){fill(18+i*82,180,35,2,'#343060');fill(18+i*82,394,35,2,'#343060');}
+   }
    if(id!=='snake-trail')for(let i=1;i<=94;i++){
     const x=i*113%480,y=i*i*29%479;
     fill(x,y,2,2,i%9?'#404178':'#9899d7');
@@ -299,6 +306,7 @@ function mountArcade(id,api,meta){
      if(!paused){trail.push([ball.x,ball.y]);if(trail.length>9)trail.shift();}
      trail.forEach(([x,y],i)=>{const r=1+i*.55;fill(x-r,y-r,2*r,2*r,'#988cff99')});
     }
+    ctx.fillStyle='#171932';ctx.beginPath();ctx.arc(ball.x,ball.y,9,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffce6';ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();
    }
    if(paused){fill(0,0,480,480,'#11112899');fill(213,203,18,74,'#ffda47');fill(249,203,18,74,'#ffda47');}

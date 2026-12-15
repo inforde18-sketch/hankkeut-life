@@ -30,7 +30,7 @@ export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(locatio
  }
  function move(d){if(!active||!add({d}))return;const next=warehouseMove(state,d);if(next)state=next;else errors++;if(warehouseSolved(state)){cleared++;state=warehouseLevel(seed,cleared+1,difficulty);}draw();}
  function warehouse(){const board=el('div',{class:'warehouse more-grid',style:'--cols:'+state.w,'data-level-board':'',tabindex:'0','aria-label':'창고 판. 화살표 키로 이동'});
-  for(let i=0;i<state.w*state.h;i++){const tile=el('div',{class:'more-cell'+(state.walls.has(i)?' wall':'')+(state.goals.has(i)?' goal':'')+(state.boxes.has(i)?' crate':''),'aria-label':(i+1)+'번 칸'},state.walls.has(i)?'':state.player===i?'●':state.boxes.has(i)?'■':state.goals.has(i)?'◎':'');board.append(tile);}
+  for(let i=0;i<state.w*state.h;i++){const tile=el('div',{class:'more-cell'+(state.walls.has(i)?' wall':'')+(state.goals.has(i)?' goal':'')+(state.boxes.has(i)?' crate':'')+(state.player===i?' worker':''),'aria-label':(i+1)+'번 칸'},state.walls.has(i)?'':state.player===i?'●':state.boxes.has(i)?'■':state.goals.has(i)?'◎':'');board.append(tile);}
   const controls=el('div',{class:'dpad'},...[[0,'↑ 위'],[3,'← 왼쪽'],[2,'↓ 아래'],[1,'→ 오른쪽']].map(([d,label])=>btn(label,()=>move(d),'button secondary')));shell(status('■ 상자를 ◎ 목표로 모두 옮기세요. 실수 '+errors+'회'),board,controls,msg('선택한 난이도의 기본 판을 반복하며 좌우·상하 방향은 달라집니다. 판을 건너뛰거나 되돌릴 수 없습니다.','small-note'));
  }
 
