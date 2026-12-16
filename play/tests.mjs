@@ -61,6 +61,27 @@ assert.equal((await oldLink('/games/color-spot/','POST')).status,405);
 assert.equal((await oldLink('/articles/old/')).status,410);
 assert.equal((await oldLink('/not-a-game/')).status,404);
 const response=(path,method='GET')=>onRequest({request:new Request('https://piconori.pages.dev'+path,{method}),next:async()=>new Response('static asset')});
+// Pages injects its beacon into static HTML; simulate the asset binding without sending visits.
+const measuredPath='/games/initial-quiz/';
+const measuredUrl='https://piconori.pages.dev'+measuredPath;
+const beaconOrigin='https://static.cloudflareinsights.com/beacon.min.js';
+const measured=await onRequest({
+ request:new Request(measuredUrl+'?utm_source=ig'),
+ env:{ASSETS:{fetch:async url=>{
+  assert.equal(url,measuredUrl);
+  return new Response(pages.routes[measuredPath].body.replace('</body>',`<script defer src="${beaconOrigin}"></script></body>`),{headers:{'Content-Type':'text/html'}});
+ }}}
+});
+const rendered=await measured.text();
+assert.equal(rendered.split(beaconOrigin).length,2);
+assert.match(rendered,/data-kst-day=/);
+const policy=measured.headers.get('Content-Security-Policy');
+assert(policy.includes("script-src 'self' "+beaconOrigin+";"));
+assert(policy.includes("connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum;"));
+const fallback=await onRequest({request:new Request(measuredUrl),env:{ASSETS:{fetch:async()=>{throw Error('offline')}}}});
+assert.equal(await fallback.text(),await (await response(measuredPath)).text());
+assert(!(await response('/missing/')).headers.get('Content-Security-Policy').includes('cloudflareinsights'));
+assert(pages.routes['/privacy/'].body.includes('Cloudflare Web Analytics'));
 assert.equal((await response('/ranking/previous/')).headers.get('Location'),'https://hankkeut-life.pages.dev/ranking/previous/');
 assert.match(await (await response('/ranking/')).text(),/이전 기록 관리/);
 assert.match(await (await response('/ads.txt')).text(),/^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0\n$/);
