@@ -23,7 +23,7 @@ for(let j=0;j<2;j++){
  assert.equal(total,j+1);
 }
 const db=new DatabaseSync(':memory:');
-const env={COMMENTS_DB:{prepare(q){return {q,bind(...args){return {q,args}}}},async batch(stmts){return stmts.map(({q,args=[]})=>db.prepare(q).run(...args))}}};
+const env={COMMENTS_DB:{prepare(q){return {q,async all(){return db.prepare(q).all()},bind(...args){return {q,args}}}},async batch(stmts){return stmts.map(({q,args=[]})=>db.prepare(q).run(...args))}}};
 const t=Date.parse('2026-12-18T14:59:59Z');
 const data={game:'tower-hanoi',nonce:crypto.randomUUID(),source:'sns'};
 async function test(payload=data,now=t,from=origin){
@@ -31,6 +31,10 @@ async function test(payload=data,now=t,from=origin){
  const request=new Request(origin+'/api/play-start',{method:'POST',headers:{Origin:from,'Content-Type':'application/json','Content-Length':String(body.length)},body});
  return (await playStart({request,env},now)).status;
 }
+const probe=new Request(origin+'/api/play-start',{method:'HEAD'});
+assert.equal((await playStart({request:probe,env:{}})).status,503);
+assert.equal((await playStart({request:probe,env})).status,204);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM pico_starts').get().n,0);
 assert.equal(await test(data,t,'https://not.example'),403);
 assert.equal(await test({...data,name:'test'}),400);
 assert.equal(await test({...data,source:'instagram.com'}),400);
