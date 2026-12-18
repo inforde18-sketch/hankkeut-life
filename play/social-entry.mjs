@@ -1,3 +1,4 @@
+import './play-count.mjs';
 const grid=document.querySelector('[data-pico-grid]');
 if(grid){
  const feedback=document.querySelector('[data-pico-feedback]');

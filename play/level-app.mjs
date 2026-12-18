@@ -1,3 +1,4 @@
+import {countRun} from './play-count.mjs';
 import {duelColor,duelMemory} from './duel.mjs';
 import {difficultyFromSearch} from './game-session.mjs';
 import {LEVEL_LIMIT_MS,LEVEL_STEP_LIMITS,levelGames,difficulties,rankKeyFor,colorLevel,memoryLevel,warehouseLevel} from './level-rules.mjs';
@@ -8,6 +9,7 @@ export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(locatio
  const {root,el,btn,msg,status,replace,result,setCleanup}=api,meta=levelGames[id];
  const duel=api.duel;
  let difficulty=duel.incoming?.d||(Object.hasOwn(difficulties,initialDifficulty)?initialDifficulty:'normal');
+ let count=countRun(id);
  let active=false,started=null,seed='',cleared=0,errors=0,attempt=0,steps=[],clock=null,previewTimer=null,selected=new Set(),state=null,phase='',feedback='';
  const heading=text=>el('h2',{},text),remaining=()=>started===null?60:Math.max(0,Math.ceil((LEVEL_LIMIT_MS-(performance.now()-started))/1000));
  function dispose(){clearInterval(clock);clearTimeout(previewTimer);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('keydown',keys);}
@@ -21,17 +23,17 @@ export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(locatio
   if(duel.active)duel.startClock();else rankActivate();
   configure();
  }
- function add(step){if(!active)return false;const first=started===null;if(first)startClock();const at=first?0:Math.floor(performance.now()-started);if(at>=LEVEL_LIMIT_MS){finish();return false;}if(steps.length>=LEVEL_STEP_LIMITS[id]){root.querySelector('[role=status]').textContent='입력 한도에 도달했습니다. 시간이 끝나면 현재 기록을 등록합니다.';return false;}if(steps.length&&at-steps.at(-1).at<20)return false;steps.push({...step,at});return true;}
+ function add(step){if(!active)return false;const first=started===null;if(first)startClock();const at=first?0:Math.floor(performance.now()-started);if(at>=LEVEL_LIMIT_MS){finish();return false;}if(steps.length>=LEVEL_STEP_LIMITS[id]){root.querySelector('[role=status]').textContent='입력 한도에 도달했습니다. 시간이 끝나면 현재 기록을 등록합니다.';return false;}if(steps.length&&at-steps.at(-1).at<20)return false;count();steps.push({...step,at});return true;}
  function finish(){if(!active)return;active=false;dispose();if(duel.active){duel.measure(cleared,errors);result('60초 대결 종료',difficulties[difficulty].label+' · 완료한 레벨 기준',()=>begin(true));duel.finish(()=>begin(true),resetIntro);return;}
  const proof={version:1,steps:[...steps]};result('최고 완료 레벨 '+cleared,difficulties[difficulty].label+' · 60초 도전 · 실수 '+errors+'회 · 진행 중인 레벨은 기록에 포함하지 않습니다.',begin);api.personalBest(difficulty,cleared);root.querySelector('.actions')?.append(btn('난이도 바꾸기',resetIntro,'button secondary'),btn('친구 대결 시작',()=>begin(true),'button secondary'));const buttons=[...root.querySelectorAll('button'),document.querySelector('[data-reset]')].filter(Boolean);buttons.forEach(b=>b.disabled=true);rankFinish(proof).finally(()=>buttons.forEach(b=>{if(b.isConnected)b.disabled=false;}));}
- async function begin(friend=false){active=false;dispose();const paired=friend===true;if(paired){rankCancel();duel.begin(difficulty);}else duel.clear();const session=paired?null:await rankStart(rankKeyFor(id,difficulty));if(session?.cancelled||session?.blocked)return;seed=paired?duel.seed:(session?.seed||crypto.randomUUID());cleared=0;errors=0;attempt=0;steps=[];feedback='';started=paired&&duel.version<4?performance.now():null;active=true;state=id==='box-pusher'?warehouseLevel(seed,1,difficulty):null;draw();root.scrollIntoView({block:'start',behavior:'instant'});}
+ async function begin(friend=false){active=false;dispose();const paired=friend===true;if(paired){rankCancel();duel.begin(difficulty);}else duel.clear();const session=paired?null:await rankStart(rankKeyFor(id,difficulty));if(session?.cancelled||session?.blocked)return;count=countRun(id);seed=paired?duel.seed:(session?.seed||crypto.randomUUID());cleared=0;errors=0;attempt=0;steps=[];feedback='';started=paired&&duel.version<4?performance.now():null;active=true;state=id==='box-pusher'?warehouseLevel(seed,1,difficulty):null;draw();root.scrollIntoView({block:'start',behavior:'instant'});}
  function draw(){if(!active)return;if(id==='color-spot')colors();else if(id==='memory-grid')memory();else warehouse();}
  function colors(){const p=(duel.active?duelColor:colorLevel)(seed,cleared+1,difficulty),board=el('div',{class:'play-grid color-board',style:'--size:'+p.size,'data-size':p.size}),notice=status(started===null?'색이 다른 칸을 누르면 60초가 시작돼요.':'색이 다른 칸 하나를 고르세요.');
   for(let i=0;i<p.size*p.size;i++){const tile=btn('',()=>{if(!add({value:i}))return;if(i===p.target){cleared+=1;duel.mark();draw();}else{errors++;tile.disabled=true;tile.classList.add('miss');notice.textContent='다른 칸을 골라 보세요. 실수 '+errors+'회';}},'tile color-tile');tile.setAttribute('aria-label',(i+1)+'번 칸');tile.style.background='hsl('+p.hue+' 52% '+(i===p.target?48+p.difference:48)+'%)';board.append(tile);}shell(notice,board,msg('맞히면 바로 다음 레벨로 이어집니다.','small-note'));
  }
  function memory(){
   if(started===null){
-   shell(status('패턴을 보는 순간부터 60초를 셉니다.'),btn('패턴 보기',()=>{if(active&&started===null){startClock();memory();}}));
+   shell(status('패턴을 보는 순간부터 60초를 셉니다.'),btn('패턴 보기',()=>{if(active&&started===null){count();startClock();memory();}}));
    return;
   }
   const p=(duel.active?duelMemory:memoryLevel)(seed,cleared+1,attempt,difficulty),board=el('div',{class:'play-grid',style:'--size:'+p.size,'data-size':p.size}),notice=status((feedback?feedback+' · ':'')+'빛나는 '+p.targets.length+'칸을 기억하세요.');selected=new Set();phase='show';
