@@ -1,4 +1,5 @@
 import './start-count-tests.mjs';
+import './social-tests.mjs';
 import './balance-tests.mjs';
 import './replay-tests.mjs';
 import './random-tests.mjs';

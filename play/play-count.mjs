@@ -3,7 +3,8 @@ const host='piconori.pages.dev';
 export function channel(referrer,here,storage,now=Date.now()){
  let ref;
  try{ref=new URL(referrer);}catch{}
- const social=here.pathname==='/sns/'||here.pathname==='/sns';
+ const isHub=path=>/^\/sns(?:\/(?:index\.html)?)?$/.test(path);
+ const social=isHub(here.pathname);
  const key='pico-entry-v1';
  let source='other';
  if(ref?.origin===here.origin){
@@ -11,10 +12,13 @@ export function channel(referrer,here,storage,now=Date.now()){
    const saved=JSON.parse(storage?.getItem(key));
    if(saved?.until>now && ['ig','fb','sns'].includes(saved.source))source=saved.source;
   }catch{}
-  if(source==='other'&&ref.pathname==='/sns/')source='sns';
-  if(!social&&ref.pathname!=='/sns/')return source;
+  if(source==='other'&&isHub(ref.pathname))source='sns';
+  if(!social&&!isHub(ref.pathname))return source;
  }else if(/(^|\.)instagram\.com$/.test(ref?.hostname))source='ig';
  else if(/(^|\.)facebook\.com$/.test(ref?.hostname))source='fb';
+ // When the in-app browser strips the referrer, identify the tagged profile
+ // link only. A copied link cannot prove who clicked it or which reel led here.
+ if(social&&!ref&&here.searchParams?.get('utm_source')==='ig'&&here.searchParams.get('utm_medium')==='social')source='ig';
  if(social&&source==='other')source='sns';
  try{storage?.setItem(key,JSON.stringify({source,until:now+1800000}));}catch{}
  return source;

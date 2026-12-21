@@ -1,3 +1,4 @@
+import {instantDifficulty} from './social-games.mjs';
 import {countRun,playingInput} from './play-count.mjs';
 import {isMission} from './missions.mjs';
 import {gameSettings} from './difficulty-catalog.mjs';
@@ -59,5 +60,8 @@ export function mountGameDifficulty(id,api,run){
   try{run(wrapped);}catch(error){stop();throw error;}api.onReset(intro);
   if(!session.done){events.forEach(type=>root.addEventListener(type,guard,true));if(settings.seconds)clock=setInterval(tick,100);}
  }
- intro();return true;
+ if(!duel?.incoming && !location.hash && !settings.seconds && instantDifficulty(id,location.search)){
+  launch();
+ }else intro();
+ return true;
 }

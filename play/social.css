@@ -1,0 +1,21 @@
+.wrap.social-hub{max-width:600px;margin:auto;padding-block:24px 56px;word-break:keep-all;text-align:left}
+.social-hub h1{font-size:clamp(23px,6vw,32px);letter-spacing:-.055em;line-height:1.25;margin:0}
+.social-hub>p,.social-search p{font-size:14px;color:#505164;margin:6px 0 18px}
+.reel-games{display:flex;flex-direction:column;gap:10px}
+.reel-games a.reel-link{display:grid;grid-template-columns:clamp(52px,17vw,84px) 1fr auto;gap:clamp(8px,2.5vw,14px);align-items:center;border:1px solid #d2d0c8;border-radius:14px;padding:9px;background:#fffef9;text-decoration:none;color:#211f39;min-height:79px}
+.reel-link img{width:100%;height:auto;aspect-ratio:1.14;object-fit:cover;border-radius:8px}
+.reel-link strong,.reel-link small{display:block;line-height:1.35;letter-spacing:-.04em}
+.reel-link strong{font-size:clamp(16px,4.4vw,20px)}
+.reel-link small{margin-top:4px;font-size:clamp(12px,3.3vw,15px);color:#505164}
+.reel-link b{background:#24223c;color:white;border-radius:9px;text-align:center;font-size:13px;line-height:1.5;padding:6px 9px;white-space:nowrap}
+.reel-games a[data-lead]{order:-1;border:2px solid #24223c;background:#fff4bc;box-shadow:0 3px 0 #24223c;margin-bottom:3px}
+.reel-games a:is(:hover,:focus-visible){border-color:#24223c;outline:2px solid #24223c;outline-offset:1px}
+.social-search{margin:20px 0}
+.social-search input{border:1px solid #888799;border-radius:10px;width:100%;font:inherit;font-size:16px;padding:12px;background:white;color:#23223b}
+.social-search summary,.social-search a{padding:14px 0;cursor:pointer;font-weight:700}
+.social-search a:not([hidden]){display:flex;justify-content:space-between;align-items:center;border-top:1px solid #deddd7;color:inherit;text-decoration:none;gap:10px}
+.social-search a span{font-size:13px;flex:none}
+.social-hub [hidden]{display:none!important}
+.social-practice{text-align:center;border-top:2px dashed #d2d0c8;padding-top:24px}
+.social-practice h2{margin:0;font-size:23px}
+@media(max-width:365px){.wrap.social-hub{width:94%}.reel-games a.reel-link{padding:7px;grid-template-columns:46px 1fr auto}.reel-link b{padding:5px 7px}.social-hub>p{font-size:13px}}
