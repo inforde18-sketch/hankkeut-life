@@ -1,0 +1,20 @@
+import {islands} from './island-games.mjs';
+import {difficulties} from './level-rules.mjs';
+
+const rules={
+ 'star-shutter':{heading:'총점',unit:'점',direction:'DESC',extra:'틀 밖',rule:'총점이 높을수록 좋아요. 동점이면 틀 밖 촬영이 적은 순, 그다음은 완료 시간순이에요.'},
+ 'firefly-mail':{heading:'실수',unit:'회',direction:'ASC',extra:'다시 보기',rule:'실수가 적을수록 좋아요. 동점이면 다시 보기가 적은 순, 그다음은 완료 시간순이에요.'},
+ 'fruit-scale':{heading:'실수',unit:'회',direction:'ASC',rule:'무게 확인에 실패한 횟수가 적을수록 좋아요. 동점이면 더 빨리 마친 기록이 앞서요.'},
+ 'beacon-bay':{heading:'조작',unit:'회',direction:'ASC',extra:'힌트',rule:'설치와 철거의 합이 적을수록 좋아요. 동점이면 힌트가 적은 순, 그다음은 완료 시간순이에요.'}
+};
+export function islandRankKey(id,difficulty='normal'){
+ if(!Object.hasOwn(rules,id)||!Object.hasOwn(difficulties,difficulty))throw Error('게임과 난이도를 확인해 주세요.');
+ return id+(difficulty==='normal'?'':'-'+difficulty);
+}
+export const islandRanks=Object.fromEntries(islands.flatMap(({id,name})=>
+ Object.entries(difficulties).map(([difficulty,d],index)=>[islandRankKey(id,difficulty),
+  {id,difficulty,index,name:name+' · '+d.label,...rules[id]}])
+));
+export const islandRank=key=>typeof key==='string'&&Object.hasOwn(islandRanks,key)?islandRanks[key]:null;
+export const shotPause=550;
+export const stepLimit=2000;

@@ -1,3 +1,4 @@
+import {islandRank,islandRankKey} from './island-rank.mjs';
 import {instantDifficulty} from './social-games.mjs';
 import {countRun,playingInput} from './play-count.mjs';
 import {isMission} from './missions.mjs';
@@ -42,6 +43,7 @@ export function mountGameDifficulty(id,api,run){
  function result(title,detail){session.complete();clearInterval(clock);clock=null;removeGuard();api.result(title,detail+' · '+difficulties[difficulty].label,launch);root.scrollIntoView({block:'start',behavior:'instant'});if(duel?.active)duel.finish(()=>launch(true),intro,timedOut);
  else{const actions=root.querySelector('.actions');actions?.append(btn('난이도 바꾸기',intro,'button secondary'));if(duel)actions?.append(btn('친구 대결 시작',()=>launch(true),'button secondary'));}}
  function intro(){stop();rankCancel();settings=config(difficulty);
+ if(islandRank(id))rankSelect(islandRankKey(id,difficulty));
  const invite=duel?.invitation(difficulty,launch);
  if(duel?.incoming){replace(invite,(isMission(id)||id==='snake-trail'||id==='number-rush')?null:msg(settings.description+(settings.seconds?' · 제한 '+settings.seconds+'초':''),'small-note'));api.onReset(intro);return;}
  const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));for(const[key,d]of Object.entries(difficulties)){const b=btn(d.label,()=>{difficulty=key;const url=new URL(location.href);url.searchParams.delete('play');if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro();},'difficulty-option');b.dataset.difficulty=key;b.setAttribute('aria-pressed',String(key===difficulty));group.append(b);}replace(el('h2',{},'어떤 난이도로 해볼까요?'),group,msg(settings.description,'difficulty-description'),btn(difficulties[difficulty].label+' · 게임 시작',launch),settings.seconds?msg((id==='reaction-signal'?'신호 대기부터 ':'첫 조작부터 ')+settings.seconds+'초 · 이후에는 다른 화면에서도 시간이 흐릅니다.','small-note'):null,api.quickRules(),invite);if(id==='number-rush')rankSelect(numberRankKey(difficulty));api.onReset(intro);}

@@ -108,4 +108,92 @@ assert.equal((await call('/activate',{runId:waitId},activated+5000)).r.status,40
 assert.equal((await call('/finish',waitProof,activated+59999)).r.status,400);
 assert.equal((await call('/finish',waitProof,activated+60000)).r.status,200);
 assert.equal((await call('/publish',{runId:waitId,nickname:'첫입력',consent:true},activated+60001)).r.status,201);
+
+// Exercise the production rank handler using only an isolated in-memory database.
+const {islandRanks,islandRankKey}=await import('./island-rank.mjs');
+const {islandRound}=await import('./island-core.mjs');
+const {openingId,chooseSeed}=await import('./rank-opening.mjs');
+assert.equal(Object.keys(islandRanks).length,12);
+function solveBasket({k,values,total},picks=[],start=0){
+ if(picks.length===k)return picks.reduce((s,i)=>s+values[i],0)===total?picks:null;
+ for(let i=start;i<values.length;i++){
+  const found=solveBasket({k,values,total},[...picks,i],i+1);
+  if(found)return found;
+ }
+}
+let islandTime=activated+3600000;
+for(const [game,rank] of Object.entries(islandRanks)){
+ const {id,index,difficulty}=rank;
+ assert.equal(game,islandRankKey(id,difficulty));
+ const nickname='별빛산책';
+ cookie='';
+ const start=await call('/start',{game,nickname,consent:true},islandTime);
+ cookie=start.r.headers.get('set-cookie').split(';')[0];
+ const ownerCookie=cookie;
+ const {seed,runId}=start.value;
+ assert.equal(start.r.status,201);
+ const firstOpening=openingId(game,seed);
+ assert.ok(firstOpening);
+ assert.notEqual(openingId(game,chooseSeed(game,firstOpening)),firstOpening);
+ const board=islandRound(id,index,seed);
+ let steps,score,errors=0,invalid;
+ if(id==='star-shutter'){
+  steps=board.map(p=>Math.round((p.reverse?1-p.center:p.center)*p.duration));
+  steps[0]=0;score=400;errors=1;invalid=[-1,...steps.slice(1)];
+ }else if(id==='firefly-mail'){
+  errors=index===2?0:1;score=1;
+  steps=[...(errors?[-1]:[]),(board.paths[0][0]+1)%board.n,...board.paths.flat()];
+  invalid=[index===2?-1:board.n,...steps];
+ }else if(id==='fruit-scale'){
+  const solved=board.map(order=>solveBasket(order));
+  const wrong=[...solved[0]];wrong[0]=board[0].values.findIndex((_,j)=>!wrong.includes(j));
+  steps=[wrong,...solved];score=1;invalid=[wrong.map(()=>0),...solved];
+ }else{
+  const {solution,rocks}=board;
+  errors=index===2?0:1;
+  steps=[...(errors?[-1]:[]),solution[0],solution[0],...solution];
+  score=solution.length+2;
+  invalid=[index===2?-1:rocks[0],...steps];
+ }
+ const activateAt=islandTime+90000,done=activateAt+40000;
+ const finishData={runId,proof:{version:1,steps,score:12345}};
+ assert.equal((await call('/finish',finishData,activateAt-1)).r.status,409);
+ assert.equal((await call('/activate',{runId},activateAt)).r.status,200);
+ assert.equal((await call('/activate',{runId},activateAt+1)).r.status,409);
+ if(id==='star-shutter'||id==='firefly-mail')assert.equal((await call('/finish',finishData,activateAt+1000)).r.status,400);
+ for(const bad of [invalid,steps.slice(0,-1),[...steps,0],[],Array(2001).fill(0)]){
+  assert.equal((await call('/finish',{runId,proof:{version:1,steps:bad}},done)).r.status,400);
+ }
+ const verified=await call('/finish',finishData,done);
+ assert.deepEqual(verified.value,{game,score,errors,elapsed:40000,verified:true});
+ const publish=()=>call('/publish',{runId,nickname,consent:true},done);
+ assert.equal((await publish()).r.status,201);
+ assert.equal((await publish()).value.entry.id,runId);
+ for(const period of ['live','day','week','month','all']){
+  const list=await call('?game='+game+'&period='+period,null,done);
+  assert.equal(list.value.entries.length,1);
+  const entry=list.value.entries[0];
+  assert.equal(entry.isMine,true);assert.equal(entry.score,score);assert.equal(entry.errors,errors);
+  assert.equal(entry.rank,period==='live'?null:1);
+ }
+ // A different player beats this score, while the same player's worse score is filtered.
+ const add=(player,value,e,ms)=>sql.prepare('INSERT INTO play_rank_entries(id,player,game,nickname,score,errors,elapsed,created) VALUES (?,?,?,?,?,?,?,?)')
+   .run(crypto.randomUUID(),player,game,'비교기록',value,e,ms,done);
+ const better=rank.direction==='DESC'?1:-1;
+ add(crypto.randomUUID(),score+better,8,90000);
+ add(ownerCookie.split('=')[1],score-better,0,100);
+ add(crypto.randomUUID(),score,errors,41000);
+ add(crypto.randomUUID(),score,errors+1,1000);
+ const byDay=async()=> (await call('?game='+game+'&period=day',null,done)).value.entries;
+ const ordered=await byDay();
+ assert.equal(ordered.length,4);assert.equal(ordered[1].id,runId);
+ assert.equal(ordered[2].elapsed,41000);
+ cookie='noldagam_player='+crypto.randomUUID();
+ assert.equal((await call('/remove',{entryId:runId},done)).r.status,404);
+ cookie=ownerCookie;
+ assert.equal((await call('/remove',{entryId:runId},done)).r.status,200);
+ assert.ok(!(await byDay()).some(entry=>entry.id===runId));
+ islandTime=done+60000;
+}
+console.log('Island ranking passed: 12 boards, 5 periods, first action, scoring, invalid actions, tie order, duplicate publish and owner removal.');
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');

@@ -1,10 +1,22 @@
+import {islandRankKey,shotPause,stepLimit} from './island-rank.mjs';
+import {rankStart,rankActivate,rankFinish,rankSelect} from './leaderboard-client.mjs';
 import {fresh} from './replay.mjs';
 import {islandRound,opening,shot,positionAt,coverage} from './island-core.mjs';
 
-export function mountIsland(id,api){
+export async function mountIsland(id,api){
  const {el,btn,status,replace,settings,duel,result}=api;
  const level=settings.index;
- const puzzle=fresh(id+':'+level,seed=>islandRound(id,level,seed),r=>opening(id,r));
+ const solo=!duel.active;
+ const key=islandRankKey(id,api.difficulty);
+ if(solo)rankSelect(key);
+ const session=solo?await rankStart(key):null;
+ if(session?.cancelled||session?.blocked)return;
+ const puzzle=solo?islandRound(id,level,session.seed):
+  fresh(id+':'+level,seed=>islandRound(id,level,seed),r=>opening(id,r));
+ const steps=[];
+ function log(value){
+  if(session?.runId&&steps.length<=stepLimit)steps.push(value);
+ }
  const panel=el('div',{class:'isle'}),info=status(''),meter=el('strong',{class:'isle-meter'});
  const head=el('div',{class:'isle-head'},meter);
  const field=el('div',{class:'isle-field'}),controls=el('div',{class:'isle-actions'});
@@ -12,19 +24,24 @@ export function mountIsland(id,api){
  let begun=false,frame=0,timer=0,closed=false;
  function begin(){
   if(begun)return;
-  begun=true;duel.startClock();
+  begun=true;duel.startClock();if(session?.runId)rankActivate();
  }
  function finish(score,title,detail,errors=0){
   if(closed)return;
   duel.measure(score,errors);
   result(title,detail);
+  if(session?.runId){
+   const buttons=[...api.root.querySelectorAll('button:enabled')];
+   buttons.forEach(b=>b.disabled=true);
+   rankFinish({version:1,steps}).finally(()=>buttons.forEach(b=>{if(b.isConnected)b.disabled=false;}));
+  }
  }
  const totalText=(i,n,name)=>name+' '+(i+1)+' / '+n;
  const action=(label,fn)=>btn(label,fn,'button');
  const track=el('span',{class:'isle-track'});
  head.append(track);
  if(id==='star-shutter'){
-  let i=0,zero=null,position=0,score=0,misses=0,ready=false;
+  let i=0,zero=null,visibleMs=0,position=0,score=0,misses=0,ready=false;
   const strip=el('div',{class:'shot-film'}),sky=el('div',{class:'shot-sky'}),
    lane=el('div',{class:'shot-lane'}),target=el('div',{class:'shot-target'}),
    star=el('span',{class:'shot-star','aria-hidden':'true'},'★');
@@ -44,7 +61,8 @@ export function mountIsland(id,api){
   function move(now){
    if(closed)return;
    if(zero===null)zero=now;
-   position=positionAt(now-zero,puzzle[i]);positionStar();ready=true;
+   visibleMs=Math.max(0,Math.round(now-zero));
+   position=positionAt(visibleMs,puzzle[i]);positionStar();ready=true;
    frame=requestAnimationFrame(move);
   }
   stage();info.textContent='노란 틀 중앙에 별이 오면 촬영하세요.';
@@ -54,6 +72,7 @@ export function mountIsland(id,api){
    }
    if(!ready)return;
    ready=false;cancelAnimationFrame(frame);
+   log(visibleMs);
    const points=shot(position,puzzle[i]);
    score+=points;if(!points)misses++;
    photos[i].className=points?'shot-hit':'shot-miss';photos[i].textContent=points+'점';
@@ -63,7 +82,7 @@ export function mountIsland(id,api){
    timer=setTimeout(()=>{
     if(i===5)return finish(score,'유성 사진 5장 완성',score+' / 500점 · 프레임 안 '+(5-misses)+'장 · 최고 '+Math.max(...photos.map(p=>parseInt(p.textContent)))+'점',misses);
     stage();shutter.disabled=false;frame=requestAnimationFrame(move);
-   },550);
+   },shotPause);
   });
   controls.append(shutter);
  }else if(id==='firefly-mail'){
@@ -76,7 +95,7 @@ export function mountIsland(id,api){
   });
   const replay=action('경로 보기',()=>{
    if(showing)return;
-   if(active)replays++;
+   if(active){replays++;log(-1);}
    begin();showPath();
   });
   const canRepeat=!duel.active&&level<2;
@@ -102,6 +121,7 @@ export function mountIsland(id,api){
   }
   function pick(i){
    if(!active)return;
+   log(i);
    const line=paths[round];
    keys.forEach(k=>k.classList.remove('ok','oops'));
    if(i!==line[pos]){
@@ -123,6 +143,7 @@ export function mountIsland(id,api){
   field.append(order,basket);
   const check=action('무게 확인',()=>{
    const {k,total}=puzzle[round];if(selection.length!==k)return;
+   log([...selection]);
    if(sum()!==total){
     miss++;sync();const gap=total-sum();
     info.textContent=(gap>0?gap+'만큼 부족해요. ': -gap+'만큼 무거워요. ')+'담은 과일을 바꿔 보세요.';return;
@@ -182,9 +203,10 @@ export function mountIsland(id,api){
    if(chosen.includes(i))chosen=chosen.filter(v=>v!==i);
    else if(chosen.length<solution.length)chosen.push(i);
    else{info.textContent='등대를 하나 눌러 회수한 뒤 옮기세요.';return;}
-   moves++;update();
+   log(i);moves++;update();
   }
   if(!duel.active&&level<2)controls.append(btn('한 수 힌트',()=>{
+   begin();log(-1);
    const drop=chosen.find(i=>!solution.includes(i));
    const i=drop??solution.find(v=>!chosen.includes(v));
    tiles[i].classList.add('guide-beam');hints++;

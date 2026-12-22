@@ -1,8 +1,12 @@
+import {islandRank} from './island-rank.mjs';
+import {islandRound,opening} from './island-core.mjs';
 import {numberRank,numberChallenge} from './number-difficulty.mjs';
 import {levelRank,colorLevel,memoryLevel,warehouseLevel} from './level-rules.mjs';
 import {fingerprint} from './replay.mjs';
 
 export function openingId(game,seed){
+ const island=islandRank(game);
+ if(island)return fingerprint(opening(island.id,islandRound(island.id,island.index,seed)));
  const ranked=levelRank(game)||numberRank(game);
  if(!ranked)return null;
  const {id,difficulty:d}=ranked;
