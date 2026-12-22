@@ -1,5 +1,5 @@
 import './play-count.mjs';
-import {featuredAt,normalizeTitle} from './social-games.mjs';
+import {features,featuredAt,normalizeTitle} from './social-games.mjs';
 const hub=document.querySelector('.social-hub');
 if(hub){
  const front=hub.querySelector('[data-feature="'+featuredAt(Date.now())+'"]');
@@ -7,6 +7,25 @@ if(hub){
   hub.querySelector('[data-lead]')?.removeAttribute('data-lead');
   front.setAttribute('data-lead','');
   front.parentElement.prepend(front);
+ }
+ // Keep search within thumb reach even as new reels are added.
+ const cards=[...hub.querySelectorAll('[data-feature]')];
+ const published=new Set(features.filter(([day])=>Date.parse(day+'T00:00:00Z')<=Date.now()).map(([,id])=>id));
+ cards.sort((a,b)=>Number(published.has(b.dataset.feature))-Number(published.has(a.dataset.feature)));
+ for(const a of cards)a.parentElement.append(a);
+ const limit=4;
+ const older=cards.slice(limit);
+ if(older.length){
+  const more=document.createElement('button');
+  more.type='button';more.className='reel-more';
+  const toggle=expanded=>{
+   older.forEach(a=>a.hidden=!expanded);
+   more.textContent=expanded?'접기':'다른 영상 속 게임 '+older.length+'개 더 보기';
+   more.setAttribute('aria-expanded',String(expanded));
+  };
+  toggle(false);
+  cards.at(-1).after(more);
+  more.addEventListener('click',()=>toggle(more.getAttribute('aria-expanded')!=='true'));
  }
  const search=hub.querySelector('input[type=search]');
  const list=hub.querySelector('.social-search details');

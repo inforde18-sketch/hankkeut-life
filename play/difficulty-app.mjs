@@ -31,7 +31,7 @@ export function mountGameDifficulty(id,api,run){
   if(!session.done&&playingInput(event))count();
    if(session.running||session.done||!waitForInput())return;
   const target=event.target;
-  if(target.closest('[data-difficulty-hud],summary,a,button:disabled'))return;
+  if(target.closest('[data-difficulty-hud],summary,a,button:disabled,[data-nonplay]'))return;
   if(event.type==='keydown'&&!/^Arrow(Up|Down|Left|Right)$/.test(event.key))return;
   if(event.type==='keydown'&&target.closest('input,textarea,select'))return;
   if(event.type==='click'&&!target.closest('button,[role=button],select,input[type=checkbox],input[type=radio]'))return;
@@ -44,7 +44,7 @@ export function mountGameDifficulty(id,api,run){
  function intro(){stop();rankCancel();settings=config(difficulty);
  const invite=duel?.invitation(difficulty,launch);
  if(duel?.incoming){replace(invite,(isMission(id)||id==='snake-trail'||id==='number-rush')?null:msg(settings.description+(settings.seconds?' · 제한 '+settings.seconds+'초':''),'small-note'));api.onReset(intro);return;}
- const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));for(const[key,d]of Object.entries(difficulties)){const b=btn(d.label,()=>{difficulty=key;const url=new URL(location.href);if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro();},'difficulty-option');b.dataset.difficulty=key;b.setAttribute('aria-pressed',String(key===difficulty));group.append(b);}replace(el('h2',{},'어떤 난이도로 해볼까요?'),group,msg(settings.description,'difficulty-description'),btn(difficulties[difficulty].label+' · 게임 시작',launch),settings.seconds?msg((id==='reaction-signal'?'신호 대기부터 ':'첫 조작부터 ')+settings.seconds+'초 · 이후에는 다른 화면에서도 시간이 흐릅니다.','small-note'):null,invite);if(id==='number-rush')rankSelect(numberRankKey(difficulty));api.onReset(intro);}
+ const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));for(const[key,d]of Object.entries(difficulties)){const b=btn(d.label,()=>{difficulty=key;const url=new URL(location.href);url.searchParams.delete('play');if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro();},'difficulty-option');b.dataset.difficulty=key;b.setAttribute('aria-pressed',String(key===difficulty));group.append(b);}replace(el('h2',{},'어떤 난이도로 해볼까요?'),group,msg(settings.description,'difficulty-description'),btn(difficulties[difficulty].label+' · 게임 시작',launch),settings.seconds?msg((id==='reaction-signal'?'신호 대기부터 ':'첫 조작부터 ')+settings.seconds+'초 · 이후에는 다른 화면에서도 시간이 흐릅니다.','small-note'):null,api.quickRules(),invite);if(id==='number-rush')rankSelect(numberRankKey(difficulty));api.onReset(intro);}
  function launch(friend=false){stop();count=countRun(id);timedOut=false;
   const paired=friend===true&&!!duel;
   if(paired){rankCancel();duel.begin(difficulty);}else duel?.clear();
@@ -52,11 +52,12 @@ export function mountGameDifficulty(id,api,run){
   let opening=true;
   const wrapped={...api,countPlay:()=>count(),difficulty,settings,roundSeed:paired?duel.seed:crypto.randomUUID(),skipIntro:true,restart,complete,resetClock,onReset:()=>{},setCleanup:fn=>{if(timedOut)fn();else api.setCleanup(fn);},
    btn:(text,fn,cls)=>{const b=btn(text,fn,cls);
+    if(/^(새 배치|새 판|새 미로|다른 문제|다시 시작|처음 배치로|난이도 바꾸기|컴퓨터 대전|같은 기기 2인으로|한 수 되돌리기|한 조각 되돌리기|조각 다시 놓기)$/.test(text))b.dataset.nonplay='';
     if(paired&&['같은 기기 2인으로','새 판','다른 문제','새 미로','새 배치'].includes(text)){b.hidden=true;b.disabled=true;}
     if(difficulty==='hard'&&/되돌리|한 칸 힌트|정답 보기|길 힌트/.test(text)){b.disabled=true;b.title='어려움에서는 이 도움을 사용할 수 없습니다.';}return b;},
    el:(tag,attrs,...children)=>{if((difficulty==='hard'||paired)&&tag==='details'&&/힌트|풀이|완성 모양/.test(children[0]?.textContent||''))return msg(paired?'대결이 끝난 뒤 풀이를 확인해 보세요.':'어려움에서는 이 풀이 도움을 사용하지 않습니다.','small-note');return el(tag,attrs,...children);},
    replace:(...nodes)=>{if(timedOut)return;if(session.expired){expire();return;}if(paired&&session.done){const status=nodes.find(n=>n?.getAttribute?.('role')==='status');result('대결 종료',status?.textContent||'게임을 마쳤어요.');return;}
-   replace(hud(),...nodes);updateClock();if(opening){opening=false;root.scrollIntoView({block:"start",behavior:"instant"});}},result};
+   replace(hud(),...nodes,session.done&&!paired?api.nextGame():null);updateClock();if(opening){opening=false;root.scrollIntoView({block:"start",behavior:"instant"});}},result};
   try{run(wrapped);}catch(error){stop();throw error;}api.onReset(intro);
   if(!session.done){events.forEach(type=>root.addEventListener(type,guard,true));if(settings.seconds)clock=setInterval(tick,100);}
  }

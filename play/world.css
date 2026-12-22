@@ -269,3 +269,34 @@
 #game-panel [data-world] .mission-story{display:grid;gap:12px;width:min(100%,490px);margin:auto}
 #game-panel [data-world] .mission-story .button{white-space:normal;height:auto;width:100%;word-break:keep-all}
 #game-panel [data-world] .mission-target{font-size:clamp(16px,4.8vw,23px);line-height:1.5;word-break:keep-all}
+
+/* Short, in-context controls stay close to the board on small screens. */
+#game-panel .quick-rules{margin:9px 0 0;text-align:left;font-size:14px;color:#25243e;line-height:1.6}
+#game-panel .quick-rules summary{font-weight:800;cursor:pointer;min-height:44px;line-height:44px}
+#game-panel .quick-rules ol{margin:0;padding:10px 12px 10px 32px;background:#f6f5ed;border-left:3px solid #393457}
+#game-panel .quick-rules li+li{margin-top:6px}
+#game-panel .round-next{display:flex;width:min(100%,430px);align-items:center;gap:12px;text-align:left;text-decoration:none;color:#1c1b34;background:#fffef8;border:2px solid #1c1b34;border-radius:12px;box-shadow:0 3px #1c1b34;margin:20px auto 5px;padding:8px 12px 8px 8px;font-size:16px;font-weight:800;line-height:1.4}
+#game-panel .round-next img{display:block;flex:none;width:72px;height:50px;object-fit:cover;border-radius:7px}
+#game-panel .round-next small{display:block;font-weight:600;font-size:12px;color:#636175}
+#game-panel .round-next b{margin-left:auto;font-size:21px}
+#game-panel [data-world] .universal-hud button.button{min-height:42px}
+#game-panel [data-world] .clock-low{color:#a22415;background:#fff1c6;border-radius:6px;padding-inline:4px}
+#game-panel [data-world] .hanoi-tower.legal-drop{background:#c8f7df}
+#game-panel [data-world] .hanoi-tower.legal-drop:after{content:'↓';position:absolute;top:35px;left:50%;transform:translateX(-50%);background:#14223a;border-radius:50%;width:26px;line-height:26px;color:white;font-size:19px;font-weight:bold;z-index:2}
+#game-panel [data-world] .puzzle-coach{font-size:14px;line-height:1.5;font-weight:700;min-height:3em;margin:0 auto 4px;word-break:keep-all}
+#game-panel [data-world] .jug-commands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:400px;margin:12px auto 18px}
+#game-panel [data-world] .jug-commands .button,#game-panel [data-world] .puzzle-tools .button{padding:8px 6px;margin:0;min-height:44px;font-size:14px}
+#game-panel [data-world] .jug-commands .button:disabled,#game-panel [data-world] .puzzle-tools .button:disabled{opacity:.46;box-shadow:none}
+#game-panel [data-world] .puzzle-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px auto}
+#game-panel [data-world] .slide-puzzle .movable{border-color:#20203b;background:#ffdc63;color:#1d1d32}
+#game-panel [data-world] button.move-hint{outline:3px solid #00755f;outline-offset:1px;position:relative}
+#game-panel [data-world] button.move-hint:before{content:'★';position:absolute;right:2px;top:2px;background:#005e51;color:white;font-size:15px;width:22px;line-height:22px;border-radius:50%;z-index:3}
+#game-panel [data-world=last-stone] .grouped-stones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px;min-height:155px;align-content:center}
+#game-panel .grouped-stones>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#373858;border-radius:10px;padding:6px}
+#game-panel .grouped-stones>div span{width:100%;height:auto;aspect-ratio:1;max-width:30px}
+@media(max-width:480px){
+ #game-panel [data-world] .puzzle-tools .button{flex:1 0 auto;font-size:13px}
+ #game-panel [data-world] .hanoi-towers{margin:14px auto}
+ #game-panel [data-world] .hanoi-tower{padding-inline:2px}
+ #game-panel [data-world] .hanoi-tower .tower-name{font-size:12px}
+}

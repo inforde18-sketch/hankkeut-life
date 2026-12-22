@@ -19,3 +19,5 @@
 .social-practice{text-align:center;border-top:2px dashed #d2d0c8;padding-top:24px}
 .social-practice h2{margin:0;font-size:23px}
 @media(max-width:365px){.wrap.social-hub{width:94%}.reel-games a.reel-link{padding:7px;grid-template-columns:46px 1fr auto}.reel-link b{padding:5px 7px}.social-hub>p{font-size:13px}}
+
+.social-hub .reel-more{border:1px solid #cccbd3;background:#fffef9;min-height:44px;border-radius:10px;font-weight:700;font-size:14px;color:#302c51;cursor:pointer}

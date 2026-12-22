@@ -21,15 +21,37 @@ const el=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(co
 const btn=(text,fn,cls='button')=>el('button',{type:'button',class:cls,onclick:fn},text);
 const msg=(text,cls='game-message')=>el('p',{class:cls},text);
 const day=/^\d{4}-\d{2}-\d{2}$/.test(document.body.dataset.kstDay||'')?document.body.dataset.kstDay:kstDate();
-let cleanup=()=>{},currentReset=null,shareText='';
-let keyboardMode=false;document.addEventListener('keydown',()=>keyboardMode=true,true);document.addEventListener('pointerdown',()=>keyboardMode=false,true);const replace=createStageRenderer(root,{keyboard:()=>keyboardMode,beforeReplace:()=>{cleanup();cleanup=()=>{};}});
+let cleanup=()=>{},currentReset=null,shareText='',currentDuel=null;
+let keyboardMode=false;document.addEventListener('keydown',()=>keyboardMode=true,true);document.addEventListener('pointerdown',()=>keyboardMode=false,true);const renderStage=createStageRenderer(root,{keyboard:()=>keyboardMode,beforeReplace:()=>{cleanup();cleanup=()=>{};}});
+const replace=(...nodes)=>{
+ const output=document.querySelector('[data-share-output]');
+ if(output){output.hidden=true;output.value='';}
+ const shared=document.querySelector('[data-share-status]');
+ if(shared)shared.textContent='';
+ renderStage(...nodes);
+};
 const status=text=>el('p',{role:'status','aria-live':'polite',class:'game-status'},text);
 const heading=text=>el('h2',{},text);
+function quickRules(){
+ const game=games.find(g=>g.id===root.dataset.game);
+ return el('details',{class:'quick-rules'},el('summary',{},'조작법 보기'),
+  el('ol',{},...game.how.map(step=>el('li',{},step))));
+}
+function nextGame(){
+ const pick=document.querySelector('.also a[href^="/games/"]');
+ if(!pick)return null;
+ const link=pick.cloneNode(true);
+ link.className='round-next';
+ link.querySelector('small')?.remove();
+ link.querySelector('span')?.prepend(el('small',{},'다음 게임'));
+ link.append(el('b',{'aria-hidden':'true'},'→'));
+ return link;
+}
 function result(title,detail,restart){
  const game=games.find(g=>g.id===root.dataset.game);
  shareText=[game.name,title,detail,gameLink(location)].join('\n');
  replace(el('div',{class:'result'},el('span',{class:'result-symbol','aria-hidden':'true'},'✦'),heading(title),msg(detail),
-  el('div',{class:'actions'},btn('다시 도전',restart),btn('결과 공유',()=>share(shareText),'button secondary'))));
+  el('div',{class:'actions'},btn('다시 도전',restart),btn('결과 공유',()=>share(shareText),'button secondary'))),currentDuel?.active?null:nextGame());
 }
 function personalBest(difficulty,score){
  const message=compareRun(root.dataset.game,difficulty,score);
@@ -57,7 +79,7 @@ replace(heading(isRoom?'작은 방을 꾸며 보세요':'오늘의 나를 골라
 function numbers(api){const{el,btn,msg,status,replace,result,difficulty,setCleanup}=api;let start=0,next=1,mistakes=0,active=false,clicks=[];async function begin(){const duel=api.duel.active,session=duel?null:await rankStart(numberRankKey(difficulty));if(session?.cancelled||session?.blocked)return;const gameDay=session?.day||day,puzzle=duel?duelNumbers(api.duel.seed,difficulty):numberChallenge(session?.seed||crypto.randomUUID(),difficulty);next=1;mistakes=0;clicks=[];active=true;const board=el('div',{class:'play-grid','data-size':puzzle.size,style:'--size:'+puzzle.size}),state=status('다음 숫자: 1 · 실수 0회'),clock=el('p',{class:'clock','aria-label':'경과 시간'},'0.0초');for(const n of puzzle.board){const c=btn(String(n),async()=>{if(!active)return;clicks.push(n);if(n!==next){mistakes++;state.textContent='다음 숫자: '+next+' · 실수 '+mistakes+'회';return;}c.disabled=true;c.classList.add('done');next++;if(next>puzzle.count){active=false;const seconds=((performance.now()-start)/1000).toFixed(2);if(duel){api.duel.measure(Math.round(Number(seconds)*100),mistakes);result('숫자 순서 도전 완료','1~'+puzzle.count+' · 같은 숫자 배치');return;}result('기기 기록 '+seconds+'초',gameDay+' · 1~'+puzzle.count+' · 실수 '+mistakes+'회 · 서버에서 측정한 순위 기록과 차이가 날 수 있어요.');api.personalBest(difficulty,Number(seconds));const buttons=[...root.querySelectorAll('button'),...document.querySelectorAll('[data-reset]')];buttons.forEach(b=>b.disabled=true);try{await rankFinish({clicks});}finally{buttons.forEach(b=>{if(b.isConnected)b.disabled=false;});}}else state.textContent='다음 숫자: '+next+' · 실수 '+mistakes+'회';},'tile number-tile');board.append(c);}replace(heading('1 → '+puzzle.count+' 순서대로 누르세요'),msg(duel?'친구 대결 · 같은 숫자 배치':gameDay+' · 매번 새 무작위 배치','small-note'),clock,state,board);start=performance.now();const timer=setInterval(()=>{clock.textContent=((performance.now()-start)/1000).toFixed(1)+'초';},100),visibility=()=>{if(document.hidden&&active){active=false;rankCancel();replace(heading('기록을 중단했어요'),msg('다른 화면으로 이동했습니다. 다시 시작하면 새 기록을 잽니다.'),btn('다시 시작',api.restart));}};document.addEventListener('visibilitychange',visibility);setCleanup(()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',visibility);});}begin();}
 function lock(api){const{el,btn,msg,status,replace,result,difficulty}=api,p=fresh('lock:'+difficulty,s=>lockChallenge(s,difficulty),v=>[v.answer]),length=p.answer.length;let tries=0;const clues=el('ol',{class:'clue-list'},...p.clues.map(c=>el('li',{},el('strong',{},c.guess.join(' ')),el('span',{},'제자리 '+c.exact+'개 · 다른 자리 '+c.misplaced+'개')))),input=el('input',{id:'lock-input',inputmode:'numeric',pattern:'[0-9]{'+length+'}',maxlength:String(length),autocomplete:'off',placeholder:length===3?'예: 012':'예: 0123','aria-describedby':'lock-rule'}),state=status('서로 다른 숫자 '+length+'개를 입력하세요.'),form=el('form',{},el('label',{for:'lock-input'},'내가 생각한 코드'),input,el('button',{type:'submit',class:'button'},'코드 확인'));form.addEventListener('submit',event=>{event.preventDefault();const v=input.value;if(v.length!==length||!/^[0-9]+$/.test(v)||new Set(v).size!==length){state.textContent='0~9 중 서로 다른 숫자 '+length+'개를 입력하세요. 첫 자리는 0도 가능합니다.';return;}tries++;if(v===p.answer.join('')){api.duel.measure(tries);result('자물쇠를 열었습니다!',day+' 논리 퍼즐 · '+tries+'번 확인 · 정답 '+v);}else state.textContent=v+'는 모든 단서를 만족하지 않습니다. '+tries+'번 확인했습니다.';});replace(heading(length+'자리 자물쇠'),msg(day+' · 모든 단서를 만족하는 코드는 하나입니다.','small-note'),el('p',{id:'lock-rule'},'제자리: 숫자·위치 모두 일치 / 다른 자리: 숫자만 일치. 중복 숫자는 없습니다.'),...(difficulty==='easy'?[msg('첫 숫자 도움: '+p.answer[0])]:[]),clues,form,state,msg(api.duel.active?'친구와 같은 단서를 사용합니다.':'매번 새 문제입니다. 설명 페이지의 공통 풀이 예시는 실제 게임과 다른 문제입니다.','small-note'));}
 function dailySolution(){const target=document.querySelector('[data-daily-solution]');if(!target)return;const p=lockPuzzle(day);const details=el('details',{},el('summary',{},`${day} 공통 풀이 예시 · 실제 게임과 다른 문제`),el('p',{},'정답: '+p.answer.join('')),el('ol',{},...p.clues.map(c=>el('li',{},`${c.guess.join('')} · 제자리 ${c.exact} / 다른 자리 ${c.misplaced}: ${c.before}개 후보 → ${c.after}개 후보`))),el('p',{},`모든 단서를 적용한 남은 코드는 ${solveClues(p.clues)[0].join('')} 하나입니다. 후보는 0~9에서 서로 다른 세 숫자를 고르는 720개로 시작합니다.`));target.append(details);}
-if(root){try{const id=root.dataset.game,gameApi={root,personalBest,el,btn,msg,status,replace,result,share,day,onReset:fn=>{currentReset=fn;},setCleanup:fn=>{cleanup=fn;}};gameApi.duel=createDuel(games.find(g=>g.id===id),gameApi);if(levelGames[id])mountLevel(id,gameApi);else if(games.find(g=>g.id===id)?.kind==='test')mountExtra(id,gameApi);else mountGameDifficulty(id,gameApi,api=>{if(api.duel?.active&&isMission(id))mission(id,api);else if(Object.hasOwn(stories,id))story(id,api);else if(['room-maker','profile-card'].includes(id))maker(id,api);else if(id==='number-rush')numbers(api);else if(id==='daily-lock')lock(api);else if(!mountMore(id,api))mountExtra(id,api);});document.querySelector('[data-reset]')?.addEventListener('click',()=>{cleanup();rankCancel();currentReset?.();});}catch(error){console.error(error);replace(heading('게임을 시작하지 못했어요'),msg('페이지를 새로고침하거나 다른 게임을 이용해 주세요.'),btn('다시 불러오기',()=>location.reload()));}}
+if(root){try{const id=root.dataset.game,gameApi={root,quickRules,nextGame,personalBest,el,btn,msg,status,replace,result,share,day,onReset:fn=>{currentReset=fn;},setCleanup:fn=>{cleanup=fn;}};currentDuel=gameApi.duel=createDuel(games.find(g=>g.id===id),gameApi);if(levelGames[id])mountLevel(id,gameApi);else if(games.find(g=>g.id===id)?.kind==='test')mountExtra(id,gameApi);else mountGameDifficulty(id,gameApi,api=>{if(api.duel?.active&&isMission(id))mission(id,api);else if(Object.hasOwn(stories,id))story(id,api);else if(['room-maker','profile-card'].includes(id))maker(id,api);else if(id==='number-rush')numbers(api);else if(id==='daily-lock')lock(api);else if(!mountMore(id,api))mountExtra(id,api);});document.querySelector('[data-reset]')?.addEventListener('click',()=>{cleanup();rankCancel();currentReset?.();});}catch(error){console.error(error);replace(heading('게임을 시작하지 못했어요'),msg('페이지를 새로고침하거나 다른 게임을 이용해 주세요.'),btn('다시 불러오기',()=>location.reload()));}}
 dailySolution();
 import {discover} from './discover.mjs';
 discover(games,day,root?.dataset.game);

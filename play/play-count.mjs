@@ -47,7 +47,7 @@ async function submit(game){
  }catch{}
 }
 export function playingInput(e){
- if(!e.isTrusted||e.defaultPrevented||e.target.closest('[data-difficulty-hud],summary,a,button:disabled,[data-reset],details'))return false;
+ if(!e.isTrusted||e.defaultPrevented||e.target.closest('[data-difficulty-hud],summary,a,button:disabled,[data-reset],[data-nonplay],details'))return false;
  if(e.type==='input'||e.type==='change')return !!e.target.closest('input,textarea,select');
  if(e.type!=='click')return false;
  const control=e.target.closest('button,[role=button],input[type=checkbox],input[type=radio]');

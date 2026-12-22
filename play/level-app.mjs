@@ -15,12 +15,12 @@ export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(locatio
  function dispose(){clearInterval(clock);clearTimeout(previewTimer);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('keydown',keys);}
  function visibility(){if(document.hidden&&active){active=false;dispose();rankCancel();replace(heading('도전을 중단했어요'),msg('다른 화면으로 이동했습니다. 새 60초 도전으로 다시 시작해 주세요.'),btn('다시 시작',()=>begin(duel.active)));}}
  function keys(event){if(id!=='box-pusher'||!active||!root.contains(document.activeElement)||document.activeElement?.tagName==='INPUT')return;const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[event.key];if(d===undefined)return;event.preventDefault();move(d);root.querySelector('[data-level-board]')?.focus({preventScroll:true});}
- function configure(){dispose();if(!active)return;if(started!==null)clock=setInterval(()=>{const target=root.querySelector('[data-level-clock]');if(target)target.textContent=remaining()+'초';if(performance.now()-started>=LEVEL_LIMIT_MS)finish();},80);document.addEventListener('visibilitychange',visibility);document.addEventListener('keydown',keys);setCleanup(dispose);}
- function shell(...nodes){const hud=el('div',{class:'level-hud'},el('div',{},msg('남은 시간','small-note'),el('strong',{'data-level-clock':''},remaining()+'초')),el('div',{},msg('완료한 최고 레벨','small-note'),el('strong',{},'Lv. '+cleared)));replace(hud,heading((duel.active?'대결 · ':'')+meta.name+' · '+difficulties[difficulty].label+' · 레벨 '+(cleared+1)),...nodes);configure();}
+ function configure(){dispose();if(!active)return;if(started!==null)clock=setInterval(()=>{const target=root.querySelector('[data-level-clock]');if(target){const sec=remaining();if(target.textContent!==sec+'초')target.textContent=sec+'초';target.classList.toggle('clock-low',sec<=10);}if(performance.now()-started>=LEVEL_LIMIT_MS)finish();},80);document.addEventListener('visibilitychange',visibility);document.addEventListener('keydown',keys);setCleanup(dispose);}
+ function shell(...nodes){const hud=el('div',{class:'level-hud'},el('div',{},msg(started===null?'시작 전':'남은 시간','small-note'),el('strong',{'data-level-clock':''},remaining()+'초')),el('div',{},msg('완료한 최고 레벨','small-note'),el('strong',{},'Lv. '+cleared)));replace(hud,heading((duel.active?'대결 · ':'')+meta.name+' · '+difficulties[difficulty].label+' · 레벨 '+(cleared+1)),...nodes);configure();}
  function startClock(){
   if(!active||started!==null)return;
   started=performance.now();
-  if(duel.active)duel.startClock();else rankActivate();
+  const label=root.querySelector('.level-hud .small-note');if(label)label.textContent='남은 시간';if(duel.active)duel.startClock();else rankActivate();
   configure();
  }
  function add(step){if(!active)return false;const first=started===null;if(first)startClock();const at=first?0:Math.floor(performance.now()-started);if(at>=LEVEL_LIMIT_MS){finish();return false;}if(steps.length>=LEVEL_STEP_LIMITS[id]){root.querySelector('[role=status]').textContent='입력 한도에 도달했습니다. 시간이 끝나면 현재 기록을 등록합니다.';return false;}if(steps.length&&at-steps.at(-1).at<20)return false;count();steps.push({...step,at});return true;}
@@ -58,7 +58,7 @@ export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(locatio
    'memory-grid':{easy:'처음에는 두 칸을 2.4초 동안 보여줍니다. 칸 수가 천천히 늘어요.',normal:'처음에는 두 칸을 1.8초 동안 보여줍니다. 레벨에 따라 칸 수가 늘어요.',hard:'4×4에서 세 칸을 1.4초 동안 보여주며 시작합니다. 기억할 칸이 더 많아요.'},
    'box-pusher':{easy:'상자 한 개를 목표로 옮깁니다. 기본 판 하나를 방향을 바꿔 반복해요.',normal:'상자 한두 개가 있는 기본 판 3종을 차례로 풉니다.',hard:'더 넓은 판에서 상자 세 개를 옮깁니다. 이동할 공간을 살펴야 해요.'}
   };
-  replace(heading('60초 최고 레벨 도전'),msg('게임판에서 첫 조작을 하면 60초가 시작됩니다. 순위는 난이도별로 나눠집니다.'),group,msg(help[id][difficulty],'difficulty-description'),btn(difficulties[difficulty].label+' · 60초 도전 시작',begin),msg('일반 게임은 선택한 난이도의 순위에 자동 등록합니다. 다른 앱으로 이동하면 중단됩니다.','small-note'),invite);
+  replace(heading('60초 최고 레벨 도전'),msg('게임판에서 첫 조작을 하면 60초가 시작됩니다. 순위는 난이도별로 나눠집니다.'),group,msg(help[id][difficulty],'difficulty-description'),btn(difficulties[difficulty].label+' · 60초 도전 시작',begin),msg('일반 게임은 선택한 난이도의 순위에 자동 등록합니다. 다른 앱으로 이동하면 중단됩니다.','small-note'),api.quickRules(),invite);
   rankSelect(rankKeyFor(id,difficulty));if(keyboard)root.querySelector('[data-difficulty="'+difficulty+'"]').focus({preventScroll:true});
  }
  intro();api.onReset(resetIntro);return true;

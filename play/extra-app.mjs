@@ -1,3 +1,4 @@
+import {lightRoute,slideRoute,neighborsOfBlank} from './puzzle-help.mjs';
 import {gradedMaze} from './balance.mjs';
 import {roll as duelRoll,legacyDuel} from './duel.mjs';
 import {fresh,quizRound,quizBank} from './replay.mjs';
@@ -225,11 +226,57 @@ export function mountExtra(id,api){
  if(id==='matching-pairs'){
  let cards,opened=[],matched=new Set(),moves=0,busy=false,timer;function begin(){cards=fresh(key,s=>D.pairs(s,difficulty),cards=>[cards.map(c=>c.value)]);opened=[];matched=new Set();moves=0;busy=false;draw();}function draw(){const board=grid(4),state=status(`찾은 짝 ${matched.size/2}/${cards.length/2} · 선택 ${moves}회`);cards.forEach((card,i)=>{const b=btn(matched.has(i)||opened.includes(i)?card.value:'?',()=>{if(busy||matched.has(i)||opened.includes(i))return;opened.push(i);b.textContent=card.value;b.setAttribute('aria-label',`${i+1}번 카드 ${card.value}`);b.classList.add('chosen');if(opened.length===2){moves++;busy=true;const[a,c]=opened;if(cards[a].value===cards[c].value){matched.add(a);matched.add(c);opened=[];busy=false;if(matched.size===cards.length)return api.duel.measure(moves),result((cards.length/2)+'쌍을 모두 찾았어요',`${moves}회 선택으로 완료했습니다. 같은 두 장을 고르면 한 번으로 셉니다.`,begin);draw();}else{state.textContent=`다른 카드예요. 선택 ${moves}회`;timer=setTimeout(()=>{opened=[];busy=false;draw();},D.choose(difficulty,1500,1000,600));}}},'tile pair-card');b.setAttribute('aria-label',matched.has(i)?`${i+1}번 카드 ${card.value} 완성`:`${i+1}번 닫힌 카드`);if(matched.has(i)){b.disabled=true;b.classList.add('done');}board.append(b);});replace(h('기억하며 짝을 찾아요'),state,board);setCleanup(()=>clearTimeout(timer));}intro('열두 장, 여섯 쌍','두 장씩 뒤집어 같은 글자끼리 연결하세요.',begin);return true;
  }
- if(id==='slide-eight'){
- let initial,board,moves;function begin(){initial=fresh(key,s=>D.slide(s,difficulty));reset();}function reset(){board=[...initial];moves=0;draw();}function draw(){const panel=grid(3),state=status(`이동 ${moves}회 · 빈칸 옆 숫자만 움직일 수 있어요.`);board.forEach((n,i)=>{const b=btn(n?String(n):'',()=>{const next=slideMove(board,i);if(next.join()===board.join()){state.textContent='빈칸에 상하좌우로 붙은 숫자를 골라 주세요.';return;}board=next;moves++;if(slideSolved(board))return api.duel.measure(moves),result('숫자를 제자리에!',`${moves}회 이동했습니다. 최소 이동 횟수나 순위는 계산하지 않습니다.`,begin);draw();},'tile number-tile'+(n?'':' blank'));b.setAttribute('aria-label',n?`숫자 ${n}`:'빈칸');if(!n)b.disabled=true;panel.append(b);});replace(h('1 · 2 · 3 / 4 · 5 · 6 / 7 · 8 · 빈칸'),state,panel,btn('새 배치',again,'button secondary'),el('details',{},el('summary',{},'목표 배치 보기'),msg('1 2 3\n4 5 6\n7 8 빈칸')));}intro('한 칸씩 자리를 바꿔요','항상 해결 가능한 배치입니다. 시간 제한 없이 맞춰 보세요.',begin);return true;
- }
- if(id==='lights-out'){
- let puzzle,board,moves;function begin(){puzzle=fresh(key,s=>D.lights(s,difficulty),p=>[p.board]);reset();}function reset(){board=[...puzzle.board];moves=0;draw();}function draw(){const panel=grid(3);board.forEach((lit,i)=>{const b=btn(lit?'●':'○',()=>{board=toggleLights(board,i);moves++;if(board.every(v=>!v))return api.duel.measure(moves),result('아홉 불빛을 모두 껐어요',`${moves}회 선택했습니다. 힌트의 방법이 최소 횟수라는 뜻은 아닙니다.`,begin);draw();},'tile light-tile '+(lit?'on':'off'));b.setAttribute('aria-label',`${i+1}번 칸 ${lit?'켜짐':'꺼짐'}`);panel.append(b);});replace(h('자신과 이웃을 함께 바꿔요'),status(`선택 ${moves}회 · 켜진 불 ${board.filter(Boolean).length}개`),panel,el('details',{},el('summary',{},'해결 힌트 보기'),btn('처음 배치로',reset,'button secondary'),msg('시작 상태에서 다음 칸을 한 번씩 누르세요: '+puzzle.moves.map(i=>i+1).join(', ')+'. 진행 중이라면 ‘처음 배치로’를 누르세요.')));}intro('아홉 불빛 모두 끄기','자신과 상하좌우 이웃의 불이 함께 바뀝니다.',begin);return true;
+ if(id==='slide-eight'||id==='lights-out'){
+  const slide=id==='slide-eight',assisted=!api.duel?.active&&difficulty!=='hard';
+  let board,puzzle,history=[],moves=0,hints=0;
+  function begin(){
+   puzzle=slide?{board:fresh(key,s=>D.slide(s,difficulty))}:fresh(key,s=>D.lights(s,difficulty),p=>[p.board]);
+   board=[...puzzle.board];history=[];moves=0;hints=0;draw();
+  }
+  function draw(){
+   const panel=grid(3,slide?'slide-puzzle':'lights-puzzle'),legal=slide?neighborsOfBlank(board):[];
+   const info=status(slide?'이동 '+moves+'회 · 빈칸 옆 숫자를 눌러요.':'선택 '+moves+'회 · 켜진 불 '+board.filter(Boolean).length+'개');
+   function play(i){
+    if(slide&&!legal.includes(i)){info.textContent='빈칸과 변을 맞댄 숫자를 고르세요.';return;}
+    if(assisted)history.push(slide?board:i);
+    board=slide?slideMove(board,i):toggleLights(board,i);
+    moves++;
+    if(slide?slideSolved(board):board.every(v=>!v)){
+     api.duel.measure(moves);
+     const best=slide?slideRoute(puzzle.board).length:puzzle.moves.length;
+     const detail=(moves===best?'최소 횟수로 성공! ':'완성! ')+moves+'회 · 최단 '+best+'회'+(hints?' · 힌트 '+hints+'회':'');
+     return result(slide?'숫자를 제자리에!':'아홉 불빛을 모두 껐어요',detail,begin);
+    }
+    draw();
+   }
+   board.forEach((v,i)=>{
+    const cls=slide?'number-tile'+(!v?' blank':legal.includes(i)?' movable':''):'light-tile '+(v?'on':'off');
+    const b=btn(slide?(v?String(v):''):(v?'●':'○'),()=>play(i),'tile '+cls);
+    b.disabled=slide&&!v;
+    b.setAttribute('aria-label',slide?(v?'숫자 '+v:'빈칸'):(i+1)+'번 칸 '+(v?'켜짐':'꺼짐'));
+    panel.append(b);
+   });
+   const controls=[];
+   if(assisted){
+    const undo=btn('한 수 되돌리기',()=>{
+     if(!history.length)return;
+     board=slide?history.pop():toggleLights(board,history.pop());moves--;draw();
+    },'button secondary');
+    undo.disabled=!history.length;
+    const hint=btn('한 수 힌트',()=>{
+     const route=slide?slideRoute(board):lightRoute(puzzle.moves,history);
+     const pos=slide?board.indexOf(route[0]):route[0];
+     panel.children[pos].classList.add('move-hint');
+     info.textContent=(slide?'빈칸으로 옮길 숫자 '+board[pos]:(Math.floor(pos/3)+1)+'행 '+(pos%3+1)+'열을 눌러요.')+' · 남은 최단 '+route.length+'회';
+     hint.disabled=true;hints++;
+    },'button secondary');
+    controls.push(undo,hint);
+   }
+   if(!api.duel?.active)controls.push(btn('새 배치',again,'button secondary'));
+   replace(h(slide?'1 · 2 · 3 / 4 · 5 · 6 / 7 · 8 · 빈칸':'누른 칸과 상하좌우를 뒤집어요'),info,panel,controls.length?el('div',{class:'actions puzzle-tools'},...controls):null,
+    slide?el('details',{},el('summary',{},'목표 배치 보기'),msg('1 2 3\n4 5 6\n7 8 빈칸')):null);
+  }
+  begin();return true;
  }
  if(id==='mini-sudoku'){
  let puzzle,values,hints;function begin(){puzzle=fresh(key,s=>sudokuPuzzle(s,D.choose(difficulty,4,7,10)),p=>[p.board]);values=[...puzzle.board];hints=0;draw();}function draw(){const panel=grid(4,'sudoku-board'),state=status(`1~4를 한 번씩 채우세요. 힌트 ${hints}회 사용`);values.forEach((v,i)=>{const box=el('div',{class:'sudoku-cell'+(puzzle.board[i]?' given':'')});if(puzzle.board[i])box.append(el('span',{},String(v)));else{const input=el('input',{type:'text',inputmode:'numeric',maxlength:'1',value:v?String(v):'','aria-label':`${Math.floor(i/4)+1}행 ${i%4+1}열`});input.addEventListener('input',()=>{input.value=input.value.replace(/[^1-4]/g,'');values[i]=Number(input.value)||0;});box.append(input);}panel.append(box);});replace(h('가로·세로·작은 상자에 1~4'),panel,state,el('div',{class:'actions'},btn('정답 확인',()=>{if(validSudoku(values))result('작은 스도쿠 완성',`규칙을 모두 만족했습니다. 힌트 ${hints}회 사용.`,begin);else state.textContent=values.includes(0)?'아직 빈칸이 있습니다.':'겹치는 숫자가 있습니다. 가로·세로·2×2 상자를 다시 보세요.';}),btn('한 칸 힌트',()=>{const i=values.findIndex((v,i)=>v!==puzzle.solution[i]);if(i<0){state.textContent='모든 칸이 채워졌습니다. 정답 확인을 눌러 보세요.';return;}values[i]=puzzle.solution[i];hints++;draw();},'button secondary')));}intro('작지만 제대로 된 스도쿠','가로·세로·2×2 상자마다 1~4가 한 번씩 들어갑니다.',begin);return true;
@@ -246,7 +293,7 @@ export function mountExtra(id,api){
      if(pieces.map(p=>p.value).join('')===answer)pieces.push(pieces.shift());
      items[index]={answer,hint,pieces};
     }
-    const q=items[index],tiles=el('div',{class:'word-pieces'}),answer=el('p',{class:'word-answer','aria-live':'polite'},chosen.map(i=>q.pieces[i].value).join('')||'조각을 골라 주세요'),state=status('힌트를 읽고 순서대로 고릅니다.');q.pieces.forEach((piece,i)=>{const b=btn(piece.value,()=>{chosen.push(i);draw();},'button secondary');b.disabled=chosen.includes(i);b.setAttribute('aria-label',`${i+1}번 조각 ${piece.value}`);tiles.append(b);});const check=btn('단어 확인',()=>{checks++;const text=chosen.map(i=>q.pieces[i].value).join('');if(text!==q.answer){state.textContent='힌트의 단어와 다릅니다. 순서를 다시 골라 보세요.';return;}index++;chosen=[];if(index===items.length){api.duel.measure(checks);result(items.length+'단어를 완성했어요',`총 ${checks}번 확인했습니다.`,begin);}else draw();});check.disabled=chosen.length!==q.pieces.length;replace(note(`${index+1} / ${items.length}단어`),h(q.hint),answer,tiles,state,el('div',{class:'actions'},btn('한 조각 되돌리기',()=>{chosen.pop();draw();},'button secondary'),btn('조각 다시 놓기',()=>{chosen=[];draw();},'button secondary'),check));}intro('한글 조각을 연결해요','힌트가 가리키는 단어를 순서대로 완성하세요.',begin);return true;
+    const q=items[index],tiles=el('div',{class:'word-pieces'}),answer=el('p',{class:'word-answer','aria-live':'polite'},chosen.map(i=>q.pieces[i].value).join('')||'조각을 골라 주세요'),state=status('힌트를 읽고 순서대로 고릅니다.');q.pieces.forEach((piece,i)=>{const b=btn(piece.value,()=>{chosen.push(i);draw();},'button secondary');b.disabled=chosen.includes(i);b.setAttribute('aria-label',`${i+1}번 조각 ${piece.value}`);tiles.append(b);});const check=btn('단어 확인',()=>{checks++;const text=chosen.map(i=>q.pieces[i].value).join('');if(text!==q.answer){if(difficulty==='hard'||api.duel?.active){state.textContent='순서가 달라요. 조각을 다시 놓아 보세요.';}else{const keep=[...q.answer].findIndex((v,i)=>v!==[...text][i]);chosen=chosen.slice(0,keep);draw();root.querySelector('[role=status]').textContent=keep?'앞 '+keep+'글자는 맞았어요. 남은 조각을 다시 골라요.':'첫 글자부터 다시 골라 보세요.';}return;}index++;chosen=[];if(index===items.length){api.duel.measure(checks);result(items.length+'단어를 완성했어요',`총 ${checks}번 확인했습니다.`,begin);}else draw();});check.disabled=chosen.length!==q.pieces.length;replace(note(`${index+1} / ${items.length}단어`),h(q.hint),answer,tiles,state,el('div',{class:'actions'},btn('한 조각 되돌리기',()=>{chosen.pop();draw();},'button secondary'),btn('조각 다시 놓기',()=>{chosen=[];draw();},'button secondary'),check));}intro('한글 조각을 연결해요','힌트가 가리키는 단어를 순서대로 완성하세요.',begin);return true;
  }
  return false;
 }
