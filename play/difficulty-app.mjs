@@ -58,10 +58,13 @@ export function mountGameDifficulty(id,api,run){
    btn:(text,fn,cls)=>{const b=btn(text,fn,cls);
     if(/^(새 배치|새 판|새 미로|다른 문제|다시 시작|처음 배치로|난이도 바꾸기|컴퓨터 대전|같은 기기 2인으로|한 수 되돌리기|한 조각 되돌리기|조각 다시 놓기)$/.test(text))b.dataset.nonplay='';
     if(paired&&['같은 기기 2인으로','새 판','다른 문제','새 미로','새 배치'].includes(text)){b.hidden=true;b.disabled=true;}
-    if(difficulty==='hard'&&/되돌리|한 칸 힌트|정답 보기|길 힌트/.test(text)){b.disabled=true;b.title='어려움에서는 이 도움을 사용할 수 없습니다.';}return b;},
+    if(difficulty==='hard'&&/되돌리|한 칸 힌트|정답 보기|길 힌트/.test(text)){b.disabled=true;b.hidden=true;}return b;},
    el:(tag,attrs,...children)=>{if((difficulty==='hard'||paired)&&tag==='details'&&/힌트|풀이|완성 모양/.test(children[0]?.textContent||''))return msg(paired?'대결이 끝난 뒤 풀이를 확인해 보세요.':'어려움에서는 이 풀이 도움을 사용하지 않습니다.','small-note');return el(tag,attrs,...children);},
    replace:(...nodes)=>{if(timedOut)return;if(session.expired){expire();return;}if(paired&&session.done){const status=nodes.find(n=>n?.getAttribute?.('role')==='status');result('대결 종료',status?.textContent||'게임을 마쳤어요.');return;}
-   replace(hud(),...nodes,session.done&&!paired?api.nextGame():null);updateClock();if(opening){opening=false;root.scrollIntoView({block:"start",behavior:"instant"});}},result};
+   const ended=session.done&&!paired;
+   const summary=ended&&nodes.find(node=>node?.matches?.('.game-status'));
+   if(summary)summary.classList.add('final-status');
+   replace(hud(),...nodes,summary?btn('다시 도전',restart,'button round-restart'):null,ended?api.nextGame():null);updateClock();if(opening){opening=false;root.scrollIntoView({block:"start",behavior:"instant"});}},result};
   try{run(wrapped);}catch(error){stop();throw error;}api.onReset(intro);
   if(!session.done){events.forEach(type=>root.addEventListener(type,guard,true));if(settings.seconds)clock=setInterval(tick,100);}
  }

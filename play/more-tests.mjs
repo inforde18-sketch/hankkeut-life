@@ -67,3 +67,16 @@ for(const id of ['snake-trail','brick-bounce','paddle-rally']){
  }
 }
 console.log('30-game checks passed: unbeatable tic-tac-toe, reversible board moves, solvable river/jug/team/bottles/warehouse, Hanoi minima, merge-once semantics, safe mines, clue validation, code duplicates, safe 24 parser and knight tour.');
+
+for(const [w,h,k] of [[3,3,3],[7,6,4]]){
+ for(const delta of [1,w,w+1,w-1]){
+  const start=delta===w-1?k-1:0;
+  const ids=Array.from({length:k},(_,i)=>start+delta*i);
+  const board=Array(w*h).fill(0);
+  for(const i of ids)board[i]=2;
+  assert.deepEqual(C.winningLine(board,w,h,k),ids);
+  assert.equal(C.lineWinner(board,w,h,k),2);
+ }
+ const wrapped=Array(w*h).fill(0);wrapped.fill(1,w-1,w-1+k);
+ assert.deepEqual(C.winningLine(wrapped,w,h,k),[]);
+}

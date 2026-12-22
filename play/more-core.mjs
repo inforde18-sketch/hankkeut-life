@@ -3,7 +3,20 @@ export {MORE_GAME_IDS} from './more-content.mjs';
 export const clone=x=>structuredClone(x);
 export const directions=[[0,-1],[1,0],[0,1],[-1,0]];
 export const inside=(x,y,w,h=w)=>x>=0&&y>=0&&x<w&&y<h;
-export function lineWinner(board,w,h,k){for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(board[y*w+x])for(const[dx,dy]of [[1,0],[0,1],[1,1],[-1,1]])if(Array.from({length:k},(_,i)=>inside(x+dx*i,y+dy*i,w,h)&&board[(y+dy*i)*w+x+dx*i]===board[y*w+x]).every(Boolean))return board[y*w+x];return 0;}
+export function winningLine(board,w,h,k){
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const start=y*w+x;
+  if(!board[start])continue;
+  for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){
+   if(!inside(x+dx*(k-1),y+dy*(k-1),w,h))continue;
+   let n=1;
+   while(n<k&&board[start+n*(dy*w+dx)]===board[start])n++;
+   if(n===k)return Array.from({length:k},(_,i)=>start+i*(dy*w+dx));
+  }
+ }
+ return [];
+}
+export function lineWinner(board,w,h,k){return board[winningLine(board,w,h,k)[0]]||0;}
 export function ticBest(b,player=2){function score(a,p){const win=lineWinner(a,3,3,3);if(win)return win===player?10:-10;if(a.every(Boolean))return 0;const values=[];for(let i=0;i<9;i++)if(!a[i]){a[i]=p;values.push(score(a,3-p));a[i]=0;}return p===player?Math.max(...values):Math.min(...values);}let best=-Infinity,index=-1;for(let i=0;i<9;i++)if(!b[i]){const a=[...b];a[i]=player;const v=score(a,3-player);if(v>best){best=v;index=i;}}return index;}
 export function dropDisc(b,col,p){const a=[...b];if(col<0||col>6)return null;for(let r=5;r>=0;r--)if(!a[r*7+col]){a[r*7+col]=p;return a;}return null;}
 export function reverseStart(){const b=Array(36).fill(0);b[14]=b[21]=2;b[15]=b[20]=1;return b;}
@@ -70,4 +83,3 @@ export function rallyReturn(vx, offset, size) {
  const power=Math.abs(edge);
  return {vx:Math.min(330,Math.max(Math.abs(vx)*1.025,280*power)),vy:250*edge};
 }
-
