@@ -160,3 +160,37 @@
 #game-panel .color-board[data-size="7"]{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
 #game-panel .color-board[data-size="7"] .tile{min-width:0;min-height:0;padding:0}
 @media(max-width:420px){#game-panel .duel-box{padding:12px;gap:7px}#game-panel .duel-box .duel-title{font-size:18px}}
+
+/* Review one response without repeating the other five. */
+#game-panel .taste-summary,#game-panel .taste-copy,.taste-answer>span:last-child{min-width:0}
+#game-panel .taste-summary h2{word-break:keep-all}
+#game-panel .taste-line{font-size:17px;font-weight:800;line-height:1.55;text-wrap:pretty;word-break:keep-all;color:#4936ad;margin:0 0 10px}
+#game-panel .result-direction .taste-line{margin:12px 0 0}
+#game-panel .taste-reading .result-all-answers{border:1px solid #b9b2e6;background:#f5f3ff;border-radius:10px;padding:0 16px;margin:0 0 16px;text-align:left}
+#game-panel .result-all-answers>summary{cursor:pointer;font-size:16px;color:#372490;min-height:48px}
+#game-panel .taste-review{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#game-panel .taste-edit{width:100%;min-height:64px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;background:#fff;border:1px solid #d3cfee;border-radius:8px;text-align:left;font:inherit;line-height:1.48;padding:12px;color:var(--ink);cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+#game-panel .taste-edit>span,#game-panel .taste-edit small{font-size:13px;color:#555372}
+#game-panel .taste-edit strong{font-size:16px}
+#game-panel .taste-edit b{grid-column:2;grid-row:1/4;align-self:center;font-size:14px;color:#4836ac;text-decoration:underline;text-underline-offset:3px}
+#game-panel .taste-edit:hover{border-color:#5943bd}
+#game-panel .taste-edit:focus-visible,#game-panel .taste-answer:focus-visible,#game-panel .taste-next:focus-visible{outline:3px solid #503cca;outline-offset:2px}
+#game-panel .taste-reading .taste-conversation{padding:16px 18px;background:#fff0b3;border:0;border-radius:9px;margin-top:22px;word-break:keep-all}
+#game-panel .taste-conversation h3{font-size:15px}
+#game-panel .taste-conversation p{margin:5px 0 0;font-weight:700;line-height:1.6}
+#game-panel .taste-next{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:2px solid var(--ink);margin-top:24px;padding:16px 2px 0;text-align:left;text-decoration:none;color:var(--ink)}
+#game-panel .taste-next small{display:block;font-size:13px;color:#5840bd;font-weight:750;margin-bottom:4px}
+#game-panel .taste-next strong{font-size:18px;line-height:1.45;word-break:keep-all}
+#game-panel .taste-next b{font-size:26px}
+#game-panel .taste-next:hover strong{text-decoration:underline}
+#game-panel .taste-answer{touch-action:manipulation}
+@media(max-width:540px){
+ #game-panel .taste-line{font-size:16px}
+ #game-panel .taste-reading .result-all-answers{padding:0 10px}
+ #game-panel .taste-summary .taste-hint,#game-panel .taste-keep-row small{font-size:13px;word-break:keep-all}
+ #game-panel .taste-counts li{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 32px;font-size:14px;word-break:keep-all}
+ #game-panel .taste-foot .small-note{font-size:12px;word-break:keep-all}
+ #game-panel .taste-answer{font-size:15px}
+}
+
+@media(max-width:540px){#game-panel .taste-print{width:calc(100% + 16px);max-width:none;margin-inline:-8px}#game-panel .taste-outcome{grid-template-columns:minmax(0,1fr)}}

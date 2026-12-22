@@ -1,3 +1,4 @@
+import './taste-round-tests.mjs';
 import './puzzle-help-tests.mjs';
 import './start-count-tests.mjs';
 import './social-tests.mjs';
