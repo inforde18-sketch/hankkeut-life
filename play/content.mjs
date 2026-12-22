@@ -1,3 +1,4 @@
+import {islands} from './island-games.mjs';
 import {OTHER_DIFFICULTY_IDS,gameSettings} from './difficulty-catalog.mjs';
 import {levelContent} from './level-content.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
@@ -36,13 +37,13 @@ export const games=[
  {id:'daily-lock',name:'오늘의 세 자리 자물쇠',category:'오늘의 도전',tag:'논리 퍼즐',icon:'▣',color:'night',time:'약 3~5분',desc:'맞는 자리와 다른 자리. 단서를 모두 만족하는 세 숫자를 찾아보세요.',how:['세 자리 코드는 0~9의 서로 다른 숫자로 이루어집니다. 첫 자리도 0일 수 있습니다.','각 단서의 “제자리”는 숫자와 위치 모두 일치, “다른 자리”는 숫자만 일치한다는 뜻입니다.','세 숫자를 입력하고 확인하세요. 모르겠다면 힌트나 날짜별 풀이를 열 수 있습니다.'],explain:['가능한 코드는 10×9×8=720개입니다. 같은 날짜의 모든 단서를 만족하는 코드는 정확히 하나입니다.','한 단서에서 제자리 1개·다른 자리 1개라면 나머지 숫자 1개는 정답에 없습니다. 두 수는 중복으로 세지 않습니다.','한국 시간 날짜로 문제를 만듭니다. 단서가 많은 날도 있고 적은 날도 있어 풀이 시간이 서로 같지는 않습니다. 정답은 아래에서 직접 확인할 수 있습니다.'],example:['정답이 012이고 단서가 021이면 제자리 1개(0)·다른 자리 2개(2와 1)입니다.','정답이 012이고 단서가 345이면 제자리 0개·다른 자리 0개입니다.'],tips:'제자리·다른 자리 수가 모두 0인 단서부터 제외해 보면 경우의 수를 줄이기 쉽습니다.'}
 ];
 
-games.push(...extraGames,...moreGames,...newPreferenceTests,...preferenceTests);
+games.push(...extraGames,...moreGames,...islands,...newPreferenceTests,...preferenceTests);
 
 for(const game of games){if(levelContent[game.id])Object.assign(game,levelContent[game.id]);}
 
 for(const game of games){if(game.kind==='test')game.explain.push('상세 결과' +'는 실제 선택한 질문·보기의 근거, 주제별 해석과 구체적인 활동 두 가지를 보여 줍니다. 1등과 동점인 방향을 모두 해석하고, 다른 방향의 응답이 있으면 함께 나타난 취향도 따로 보여 줍니다. 이 해석은 표준화된 검사 결과가 아닌 자체 편집한 활동 아이디어입니다.');}
 
-for(const g of games){if(!OTHER_DIFFICULTY_IDS.includes(g.id))continue;const ds=['easy','normal','hard'].map(d=>gameSettings(g.id,d));g.how[0]='시작 전에 쉬움·보통·어려움을 선택합니다. '+g.how[0];g.explain.unshift(...ds.map((v,i)=>['쉬움','보통','어려움'][i]+': '+v.description+'.'));g.explain.push('별도 난이도 표시가 없는 아래 기본 규칙과 예시는 보통 기준입니다. 어려움의 제한시간은 화면에 표시되며, 풀이·되돌리기 도움은 사용할 수 없습니다. 난이도 바꾸기 또는 다시 시작으로 새로 도전할 수 있습니다.');}
+for(const g of games){if(!OTHER_DIFFICULTY_IDS.includes(g.id))continue;const ds=['easy','normal','hard'].map(d=>gameSettings(g.id,d));g.how[0]='시작 전에 쉬움·보통·어려움을 선택합니다. '+g.how[0];g.explain.unshift(...ds.map((v,i)=>['쉬움','보통','어려움'][i]+': '+v.description+'.'));if(!islands.includes(g))g.explain.push('별도 난이도 표시가 없는 아래 기본 규칙과 예시는 보통 기준입니다. 어려움의 제한시간은 화면에 표시되며, 풀이·되돌리기 도움은 사용할 수 없습니다. 난이도 바꾸기 또는 다시 시작으로 새로 도전할 수 있습니다.');}
 const revised={
  'number-rush':{name:'숫자 순서 도전',desc:'1부터 차례로 누르세요. 일반 순위는 6·9·16칸, 친구 대결은 9·16·25칸이에요.',how:['난이도를 고르고 시작하면 시간이 흐릅니다.','일반은 6·9·16개, 친구 대결은 9·16·25개를 1부터 순서대로 누릅니다.','일반 게임은 자동 순위에 등록됩니다. 대결은 기록 링크를 보낸 뒤 친구의 답장으로 결과를 확인하세요.'],explain:['쉬움은 3열 2행, 보통은 3×3, 어려움은 4×4입니다. 배치는 한국 시간 매일 바뀌며 같은 날짜·난이도는 같습니다.','완료 시간이 짧을수록 높은 순위입니다. 순위는 서버가 입력 순서와 소요 시간을 검증합니다. 기존 1~9 기록은 보통에 보존합니다.','잘못 누르면 실수만 늘어나고 다음 숫자는 그대로입니다. 다른 화면으로 이동하면 기록 도전이 취소됩니다.'],example:['쉬움에서 1~6을 끝내면 종료됩니다. 어려움은 16까지 눌러야 종료됩니다.']},
  'room-maker':{how:['쉬움은 자유롭게 꾸밉니다. 보통은 보이는 배경·가구·액자 조건을 맞춥니다.','어려움은 조건을 기억한 뒤 가리기 버튼을 누르고 맞춥니다.','조건을 맞춘 뒤에도 자유롭게 수정하고 PNG로 저장할 수 있습니다.']},
@@ -109,7 +110,7 @@ for(const g of games){
  if(g.id==='make-twentyfour')g.explain.push('직접 계산해 검증한 문제 모음을 섞어 제공합니다. 쉬움 67개·보통 80개·어려움 90개이며 어려움은 중간 분수 계산이 필요합니다. 새 판과 ‘다른 문제’ 버튼 모두 아직 보지 않은 숫자 조합을 먼저 보여 줍니다. 한 바퀴가 끝나면 다시 섞습니다.');
  if(['three-in-row','four-in-row','flip-discs','dots-boxes','pawn-race'].includes(g.id))g.explain.push('컴퓨터 대전에서는 첫 수의 위치와 선공을 섞어 보여 줍니다. 2인 모드는 기본 배치로 시작합니다. 컴퓨터가 동등하게 평가한 선택은 무작위로 고르며, 반드시 해야 하는 승리·방어 수는 유지합니다.');
  if(g.kind!=='test'&&!['night-library','last-train','room-maker','profile-card'].includes(g.id))g.explain.push('친구 대결은 난이도를 고르고 ‘친구 대결 시작’을 눌러 진행합니다. 한 판을 마친 뒤 링크를 보내면 친구가 같은 시작 조건으로 도전합니다. 친구가 ‘비교 결과 보내기’로 답장하면 두 기록을 함께 볼 수 있습니다. 친구 대결은 공개 순위에서 제외됩니다.');
- if(g.kind!=='test')g.explain.push('다른 게임 랜덤으로 버튼은 48개 게임을 섞어 한 바퀴 동안 중복 없이 이어 줍니다. 선택 순서는 주소에 담으며 별도 브라우저 저장소에 답변이나 취향을 저장하지 않습니다.');
+ if(g.kind!=='test')g.explain.push('다른 게임 랜덤으로 버튼은 52개 게임을 섞어 한 바퀴 동안 중복 없이 이어 줍니다. 선택 순서는 주소에 담으며 별도 브라우저 저장소에 답변이나 취향을 저장하지 않습니다.');
 }
 
 for(const g of games){if(g.id==='daily-lock'){g.desc='단서를 대조해 무작위 숫자 암호를 찾으세요. 다시 시작하면 새 코드가 나옵니다.';g.explain=g.explain.map(t=>t.replace('같은 날짜의 모든 단서를','제시된 모든 단서를').replace('한국 시간 날짜로 문제를 만듭니다. 단서가 많은 날도 있고 적은 날도 있어 풀이 시간이 서로 같지는 않습니다. 정답은 아래에서 직접 확인할 수 있습니다.','시작할 때 새 문제를 만듭니다. 세 자리는 720개, 네 자리는 5040개의 후보를 좁혀 정답 하나가 남는지 확인합니다. 단서 수와 풀이 시간은 문제마다 다릅니다.'));}if(g.id==='pipe-route')g.explain=g.explain.map(t=>t.replace('자체 제작한 4×4 한 줄 경로를 회전시킨 문제입니다. 표시된 16칸을 모두 연결하는 구성으로, 시작·끝의 바깥 입출구만 허용합니다.','난이도에 따라 2×2·4×4·6×6입니다. 모든 칸을 방문하는 경로를 먼저 만들고 파이프를 무작위로 회전합니다. 시작·끝의 바깥 입출구만 허용합니다.'));}

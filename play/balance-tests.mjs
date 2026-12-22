@@ -62,4 +62,4 @@ const b=[1,0,0,0,2,0,0,0,0],a=[1,1,0,0,2,0,0,0,0];
 assert.equal(pressure(b,a,1),1);assert.equal(pressure(a,[1,1,0,0,2,0,0,0,1],1),0);
 assert.equal(pressure([2,2,0,0,0,1,0,0,0],[2,2,1,0,0,1,0,0,0],1),3);
 assert.equal(resolveDraw([2,1]),1);assert.equal(resolveDraw([1,1]),0);
-console.log('Balance checks passed: 144 versioned links and replies, 120 shortest pours, 120 mazes, legacy seeds and tiebreaks.');
+console.log('Balance checks passed: 156 versioned links and replies, 120 shortest pours, 120 mazes, legacy seeds and tiebreaks.');

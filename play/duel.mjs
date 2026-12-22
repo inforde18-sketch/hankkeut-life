@@ -62,6 +62,9 @@ rule('tower-hanoi river-cargo river-team water-jugs pour-colors slide-eight maze
 rule('pipe-route','적은 회전 횟수','회');
 rule('lights-out','적게 누른 사람','회');
 rule('night-library last-train room-maker profile-card mini-sudoku typing-line word-search picture-logic make-twentyfour knight-path','짧은 완료 시간','초',false,false,8640000);
+rule('star-shutter','사진 다섯 장의 총점','점',true,true,500);
+rule('fruit-scale firefly-mail','실수 적은 순','회');
+rule('beacon-bay','설치와 철거가 적은 순','회');
 export const duelIds=Object.keys(metrics);
 const decimal=v=>(v/100).toFixed(2);
 const raceClock=new Set(['color-spot','memory-grid','box-pusher','snake-trail','brick-bounce','tap-target','mine-field','paddle-rally']);
@@ -73,7 +76,7 @@ function clockLabel(id){
 export function record(id,value,errors,elapsed,last,version){
  const m=metrics[id],aux=m.ties||version>=3&&sideScore[id]?errors:0;
  if(version<3)return [value,aux];
- const use=clockLabel(id)&&!(m.unit==='승패'&&!value)&&!(m.more&&!value)&&!(id==='color-code'&&!value);
+ const use=clockLabel(id)&&!(m.unit==='승패'&&!value)&&!(m.more&&!value&&id!=='star-shutter')&&!(id==='color-code'&&!value);
  const time=use?(raceClock.has(id)?last:elapsed):0;
  return [value,aux,Math.min(8640000,Math.max(0,time))];
 }

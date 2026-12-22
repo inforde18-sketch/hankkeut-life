@@ -7,7 +7,7 @@ import {newPuzzle} from './rounds.mjs';
 import {fresh,quizBank} from './replay.mjs';
 import * as D from './difficulty-generators.mjs';
 const ids=games.filter(g=>g.kind!=='test').map(g=>g.id);
-assert.equal(ids.length,48);assert.deepEqual(ids.sort(),[...duelIds].sort());
+assert.equal(ids.length,52);assert.deepEqual(ids.sort(),[...duelIds].sort());
 const seed='00123456abcdefff';
 const samples=d=>{
  resetStream(seed+d);
@@ -75,4 +75,4 @@ for(const [i,d] of ['easy','normal','hard'].entries()){
 }
 assert.equal(snakeMs('normal',4),230);assert.equal(snakeMs('normal',5),220);
 assert.equal(snakeMs('hard',2),155);assert.equal(snakeMs('hard',3),145);
-console.log('PASS 48 games × 3 difficulty levels, replay, comparison, 4500 shortest paths');
+console.log('PASS 52 games × 3 difficulty levels, replay, comparison, 4500 shortest paths');

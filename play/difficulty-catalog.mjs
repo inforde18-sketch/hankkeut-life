@@ -1,3 +1,4 @@
+import {islands} from './island-games.mjs';
 const rows={
  'night-library':[['추천 선택 안내','이야기','90초 안에 결말'],{hard:90}],
  'last-train':[['추천 선택 안내','이야기','90초 안에 결말'],{hard:90}],
@@ -45,6 +46,7 @@ const rows={
  'color-code':[['3자리 · 4색 · 중복 없음 · 12회','4자리 · 6색 · 10회','5자리 · 6색 · 8회 · 180초'],{hard:180}],
  'knight-path':[['10칸 방문 · 이동 도움','25칸 방문','25칸 · 이동 표시·되돌리기 없이 180초'],{hard:180}]
 };
+for(const g of islands)rows[g.id]=[g.modes,{}];
 export const OTHER_DIFFICULTY_IDS=Object.keys(rows);
 export function gameSettings(id,difficulty='normal'){
  if(!Object.hasOwn(rows,id)||!['easy','normal','hard'].includes(difficulty))throw Error('게임과 난이도를 확인해 주세요.');

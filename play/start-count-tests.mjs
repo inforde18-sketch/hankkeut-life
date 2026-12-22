@@ -44,13 +44,13 @@ for(const g of games){
  await test(p);
 }
 const sum=()=>db.prepare('SELECT SUM(starts) AS n FROM pico_starts').get().n;
-assert.equal(sum(),48);
+assert.equal(sum(),52);
 await test();await test(data,t+2000);
-assert.equal(sum(),49);
+assert.equal(sum(),53);
 await test({...data,nonce:crypto.randomUUID()},t+2000);
 assert.equal(db.prepare("SELECT SUM(starts) AS n FROM pico_starts WHERE day='2026-12-19'").get().n,1);
 await test({...data,nonce:crypto.randomUUID()},t+86402000);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pico_start_receipt').get().n,2);
-assert.equal(sum(),51);
+assert.equal(sum(),55);
 db.close();
-console.log('Start checks passed: 48 game IDs, 20 tests excluded, replay, duplicate requests, KST rollover, receipt cleanup and referrer groups.');
+console.log('Start checks passed: 52 game IDs, 20 tests excluded, replay, duplicate requests, KST rollover, receipt cleanup and referrer groups.');

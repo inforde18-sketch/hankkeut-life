@@ -300,3 +300,52 @@
  #game-panel [data-world] .hanoi-tower{padding-inline:2px}
  #game-panel [data-world] .hanoi-tower .tower-name{font-size:12px}
 }
+
+/* Four short games, each with a separate board and touch targets. */
+[data-world=star-shutter]{--paint:#f8ce55;--paper:#f2f0ff;--plastic:#c8c4ff}
+[data-world=firefly-mail]{--paint:#bded89;--paper:#f1fbeb;--plastic:#acf0ca}
+[data-world=fruit-scale]{--paint:#ffad84;--plastic:#ffcfaa;--paper:#fff5e6}
+[data-world=beacon-bay]{--paint:#74d9ee;--plastic:#abebeb;--paper:#edfcff}
+#game-panel .isle{max-width:400px;margin:0 auto;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+.isle-head,.fruit-order{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 1px 12px;font-size:clamp(13px,4vw,17px)}
+.isle-track{color:#373868}
+#game-panel .isle-actions{display:flex;justify-content:center}
+#game-panel .isle-actions button{min-width:55%;touch-action:manipulation}
+#game-panel .isle .game-status{font-size:clamp(13px,3.7vw,16px);margin:12px 0;min-height:1.6em}
+#game-panel .isle-field button{box-sizing:border-box;margin:0;min-width:0;padding:0;position:relative;display:grid;place-items:center;border:2px solid #161833;font:900 clamp(20px,6vw,28px)/1 system-ui;touch-action:manipulation;cursor:pointer}
+#game-panel .isle-field button:disabled{opacity:1;filter:none;cursor:default}
+#game-panel .isle-field button:enabled:active{transform:scale(.93)}
+.shot-sky,.mail-houses,.fruit-basket,.bay-grid{border:3px solid #191a34;border-radius:15px;box-shadow:0 3px #191a34;position:relative;isolation:isolate}
+.shot-sky{overflow:hidden;padding:44px 24px 58px;background:radial-gradient(circle at 85% 14%,#fffbc1 0 10px,transparent 11px),radial-gradient(#fff9bc 1px,transparent 1.5px) 0 0/51px 39px,radial-gradient(#c8bbff 1px,transparent 2px) 0 0/73px 65px,linear-gradient(#131435,#4d478e 68%,#f69691)}
+.shot-sky:after{content:"";position:absolute;inset:auto 0 0;height:58px;background:#1b1c42;clip-path:polygon(0 45%,15% 4%,35% 55%,52% 27%,68% 77%,86% 20%,100% 45%,100% 100%,0 100%)}
+.shot-lane{position:relative;height:104px;background:linear-gradient(transparent 49%,#fff7 49% 51%,transparent 51%)}
+.shot-target{position:absolute;inset-block:10%;box-sizing:border-box;border:3px solid #ffe568;border-radius:6px;background:linear-gradient(90deg,#ffcb3530 48%,#ffd969 48% 52%,#ffcb3530 52%)}
+.shot-star{position:absolute;top:50%;transform:translate(-50%,-50%);font:900 36px/1 sans-serif;color:#fff;text-shadow:0 0 8px #ffeb72,0 2px #231844}
+.shot-film{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px;text-align:center;font-size:clamp(12px,3.6vw,16px)}
+.shot-film span{background:#fff;border:2px solid #a4a1c1;border-radius:5px;padding:8px 0}
+.shot-film .shot-now{background:#ffdf59;border-color:#151733}
+.shot-film .shot-miss{background:#ffb49b}.shot-film .shot-hit{background:#adf9cb}
+.mail-houses,.bay-grid,.fruit-basket{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin:auto}
+.mail-houses{max-width:352px;padding:24px 5% 6%;gap:24px 6%;background:radial-gradient(#cff78f88 1px,transparent 2px) 4px 4px/28px 39px,linear-gradient(#133642,#276156)}
+#game-panel .mail-houses .mail-house{height:clamp(54px,16vw,78px);background:#a2d7c5;border-radius:4px 4px 8px 8px;box-shadow:inset 0 -6px #0002,0 4px #0a2430;color:#122839}
+.mail-house:before,.mail-house:after{content:"";position:absolute;inset:-17px -6px auto;height:18px;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);background:#161833}
+.mail-house:after{inset:-14px -2px auto;height:13px;background:#fb926d}
+#game-panel .mail-houses .glow{background:#fff770;outline:4px solid #ffc72c;box-shadow:0 0 22px 9px #ffd835;transform:translateY(-3px)}
+.mail-house.glow:after{background:#ffda4d}
+#game-panel .mail-houses .ok{background:#61f7ae;outline:3px solid white}
+#game-panel .mail-houses .oops{background:#ffa68f;outline:3px dashed #ffbf91}
+.fruit-order{justify-content:center;background:#253933;color:#e4ffac;border:3px solid #17182f;border-radius:8px;padding:8px 0;margin-bottom:10px;white-space:pre}
+.fruit-basket{--cols:3;gap:14px 6%;padding:20px 6% 12px;background:repeating-linear-gradient(0deg,#e6ac76 0 4px,#ffd69c 4px 29px,#ffebb7 29px 32px)}
+#game-panel .fruit-basket .fruit-piece{height:clamp(48px,13vw,66px);color:#201a35;background:#ff907e;box-shadow:inset 0 -6px #81302833,0 3px #512c32;border-radius:42% 42% 50% 50%}
+#game-panel .fruit-basket .fruit-piece:nth-child(3n+2){background:#ffcd45;border-radius:50%}
+#game-panel .fruit-basket .fruit-piece:nth-child(3n){background:#b2ea74}
+.fruit-piece:before{content:"";position:absolute;top:-11px;left:48%;border-radius:100% 0;background:#4dac62;width:15px;height:8px;border:2px solid #161833}
+#game-panel .fruit-basket .fruit-piece[aria-pressed=true]{color:white;background:#333466;outline:3px solid #fff}
+.fruit-piece[aria-pressed=true]:after{content:"✓";position:absolute;top:-7px;right:-5px;color:#152631;background:#adffd3;border:2px solid #152631;border-radius:50%;font-size:15px;padding:2px}
+.bay-grid{gap:3px;padding:5px;background:#175977;max-width:340px}
+#game-panel .bay-grid .bay-tile{aspect-ratio:1;border:0;border-radius:6px;background:#2980a2;color:#d4ffff;box-shadow:inset 0 -4px #021f4322}
+#game-panel .bay-grid .rock{color:#345348;background:radial-gradient(ellipse at 50% 56%,#9fbe79 39%,#ffdaa1 40% 54%,#62bfd5 55%)}
+#game-panel .bay-grid .light{color:#b6671f;background:#fff1ab}
+#game-panel .bay-grid .tower{color:transparent;background:#ffc83c}
+.bay-tile.tower:before{content:"";position:absolute;inset:12% 26%;background:linear-gradient(#26243c 24%,#fff876 24% 38%,#26243c 38% 47%,#fe5c50 47% 63%,white 63% 79%,#fe5c50 79%);clip-path:polygon(50% 0,100% 24%,82% 24%,82% 40%,100% 40%,100% 47%,76% 47%,95% 100%,5% 100%,24% 47%,0 47%,0 40%,18% 40%,18% 24%,0 24%)}
+#game-panel .bay-grid .guide-beam{outline:4px dashed #381844;outline-offset:-5px;background-color:#ffafae}
