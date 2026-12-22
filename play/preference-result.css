@@ -194,3 +194,22 @@
 }
 
 @media(max-width:540px){#game-panel .taste-print{width:calc(100% + 16px);max-width:none;margin-inline:-8px}#game-panel .taste-outcome{grid-template-columns:minmax(0,1fr)}}
+
+/* Real image target for the system press-and-hold menu. */
+#game-panel .taste-print{scroll-margin-top:78px}
+#game-panel .taste-print .card-message:empty{display:none}
+#game-panel .taste-print .card-message{color:#423185;font-weight:700}
+#game-panel .taste-print .card-controls{display:grid;gap:10px}
+#game-panel .taste-print .card-controls .button{margin:0;min-height:48px}
+#game-panel .taste-print .card-recovery{padding:0;margin:12px 0 0;border:0;border-top:1px solid #cdc7e3;background:transparent}
+#game-panel .taste-print .card-recovery summary{cursor:pointer;min-height:46px;padding:12px 0;font-size:14px;color:#392988;font-weight:750;text-align:center}
+#game-panel .taste-print .card-recovery p{margin-top:0}
+#game-panel .card-url{width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;font-size:16px;user-select:text;-webkit-user-select:text;border:1px solid #4836ac;border-radius:6px}
+#game-panel .taste-capture{display:grid;gap:8px;padding:20px 12px;background:#fff9e9;border:4px solid var(--ink);line-height:1.45;word-break:keep-all;color:#1d1830}
+#game-panel .taste-capture b{font-size:20px;color:#423185;margin-top:10px}
+#game-panel .taste-capture small{margin-top:10px}
+@media(max-width:540px){
+ #game-panel .taste-print{scroll-margin-top:62px}
+ #game-panel .taste-print img{max-height:55vh;max-height:55svh;object-fit:contain}
+ #game-panel .taste-print p{font-size:14px}
+}

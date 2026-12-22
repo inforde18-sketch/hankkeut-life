@@ -10,87 +10,7 @@ import {preferenceDetails,preferenceReport} from './preference-details.mjs';
 import {newPreferenceTests} from './new-preferences.mjs';
 import {pairDeck,slideBoard,slideMove,slideSolved,lightPuzzle,toggleLights,sudokuPuzzle,validSudoku,mathQuestions,sequenceQuestions,mazePuzzle,mazeMove,mazeRoute,wordQuestions,colorQuestions,preferenceResult,NEW_GAME_IDS} from './extra-core.mjs';
 import {extraGames,preferenceTests} from './extra-content.mjs';
-// Build the file before the tap so the system share sheet opens in the user gesture.
-function cardShareData(blob,name){
- try{
-  if(!blob||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;
-  const data={files:[new File([blob],name,{type:'image/png'})]};
-  return navigator.canShare(data)?data:null;
- }catch{return null;}
-}
-function cardShareButton(data,tip){
- const share=document.createElement('button');
- share.type='button';share.className='button secondary';share.textContent='이미지 공유';
- share.addEventListener('click',async()=>{
-  if(share.disabled)return;
-  share.disabled=true;
-  try{
-   await navigator.share(data);
-   tip.textContent='저장 위치는 공유 메뉴에서 선택한 앱을 확인해 주세요.';
-  }catch(error){
-   tip.textContent=error.name==='AbortError'?'공유를 취소했어요. PNG 다운로드도 가능해요.':'공유 메뉴가 열리지 않으면 PNG 다운로드를 누르거나 그림을 길게 눌러 보세요.';
-  }finally{share.disabled=false;}
- });
- return share;
-}
-// Draw the public-facing result only. The six individual answers stay off the image.
-async function saveTasteCard(test,report,art,feedback,button,preview,openPreview,setCleanup){
- let url=null;
- button.disabled=true;
- try{
-  await art.decode();
-  const canvas=document.createElement('canvas');
-  canvas.width=1080;canvas.height=1350;
-  const ctx=canvas.getContext('2d'),ink='#191a32';
-  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
-  const write=(str,x,y,size,width,c=ink)=>{
-   ctx.fillStyle=c;ctx.textAlign='center';ctx.font='900 '+size+'px system-ui, sans-serif';
-   ctx.fillText(str,x,y,width);
-  };
-  rect(0,0,1080,1350,ink);rect(20,20,1040,1310,'#fff9e9');
-  write(test.name,540,110,46,940);
-  const n=report.names.length;
-  const w=n===3?720:n===2?840:928,height=Math.round(w*5/8),x=(1080-w)/2;
-  rect(x-6,155,w+12,height+12,ink);ctx.drawImage(art,x,161,w,height);
-  const labelY=height+230;
-  write(n===1?'나의 취향':'함께 나온 취향 '+n+'가지',540,labelY,36,910,'#5346bf');
-  report.names.forEach((name,i)=>{
-   const mid=n===3?778+143*i:n===2?872+170*i:981;
-   write(name,540,mid,n===1?80:n===2?62:52,930);
-   write(postcards[test.id].lines[report.winners[i]],540,mid+(n===1?68:53),n===1?43:39,936,'#45445d');
-  });
-  for(let x=70;x<993;x+=31)rect(x,1154,16,4,ink);
-  write('피코노리   /   취향 테스트',540,1255,40,850);
-  const blob=typeof canvas.toBlob==='function'
-   ?await new Promise(resolve=>canvas.toBlob(resolve,'image/png')):null;
-  if(!button.isConnected)return;
-  const name='피코노리-'+test.id+'.png';
-  const link=document.createElement('a');
-  if(blob?.size&&URL.createObjectURL)url=URL.createObjectURL(blob);
-  link.href=url||canvas.toDataURL('image/png');
-  link.download=name;link.textContent='PNG 다운로드';link.className='button';
-  const image=new Image();
-  image.src=link.href;image.alt=test.name+' 결과 카드 · '+report.names.join(', ');
-  await image.decode();
-  if(!button.isConnected)return;
-  const tip=document.createElement('p');
-  tip.setAttribute('role','status');
-  const data=cardShareData(blob,name);
-  tip.textContent=data?'그림을 길게 누르거나 이미지 공유 메뉴에서 저장 방법을 선택하세요.':'휴대폰에서는 그림을 길게 눌러 저장할 수도 있어요.';
-  link.addEventListener('click',()=>{
-   tip.textContent='다운로드 목록을 확인해 주세요. 파일이 없으면 위 그림을 길게 눌러 저장해 보세요.';
-  });
-  preview.replaceChildren(image,tip,link);
-  if(data)preview.append(cardShareButton(data,tip));
-  if(url){
-   const fileURL=url;
-   setCleanup(()=>URL.revokeObjectURL(fileURL));
-   url=null;
-  }
-  openPreview();
- }catch{feedback.textContent='그림을 만들지 못했어요. 카드 저장을 다시 눌러 보세요.';}
- finally{if(url)URL.revokeObjectURL(url);button.disabled=false;}
-}
+import {cardTop,saveTasteCard} from './card-save.mjs';
 export function mountExtra(id,api){
  const {el,btn,msg,status,replace,result,share,day,setCleanup}=api,difficulty=api.difficulty||'normal',root=api.root;
  const h=text=>el('h2',{},text),note=text=>msg(text,'small-note'),grid=(size,cls='')=>el('div',{class:'play-grid '+cls,'data-size':size,style:`--size:${size}`}),key=id+':'+difficulty;
@@ -169,12 +89,12 @@ export function mountExtra(id,api){
     meter,prompt,opts,el('div',{class:'taste-foot'},back,note(editing?'고르면 결과가 다시 계산돼요.':index===total-1?'선택하면 결과가 나와요.':'하나를 고르면 다음으로 넘어가요.')));
    replace(body);scrollStage(prompt);
   }
-  function finish(kept=null){
+  function finish(kept=null,viaCard=false){
    const report=kept||preferenceReport(test,answers),names=report.names.join(' · ');
    const invite=location.origin+location.pathname+'#taste='+report.winners.join('');
    const title=h(names),art=picture();
    const caption=report.winners.length===1?el('p',{class:'taste-line'},card.lines[report.winners[0]]):null;
-   const subtitle=kept?'이 기기에 보관한 유형이에요.':report.primary.length>1?
+   const subtitle=viaCard?'링크로 불러온 카드예요.':kept?'이 기기에 보관한 유형이에요.':report.primary.length>1?
     '여섯 답에서 '+report.primary.length+'가지 취향이 '+report.primary[0].count+'번씩 나란히 나왔어요.':
     report.primary[0].count===total?'여섯 번 모두 같은 취향을 골랐어요.':
     '여섯 번 중 '+report.primary[0].count+'번 골랐어요.'+(report.secondary.length===1?' 그다음은 ‘'+report.secondary[0].name+'’ 취향을 '+report.secondary[0].count+'번 골랐어요.':'');
@@ -219,7 +139,7 @@ export function mountExtra(id,api){
    function openPreview(){
     preview.hidden=false;save.textContent='카드 닫기';save.setAttribute('aria-expanded','true');
     feedback.textContent='';
-    preview.scrollIntoView({block:'nearest',behavior:'instant'});
+    preview.scrollIntoView({block:'start',behavior:'instant'});
    }
    save.setAttribute('aria-controls','taste-print');save.setAttribute('aria-expanded','false');
    const isKept=()=>readTop(id).join('')===report.winners.join('');
@@ -254,8 +174,13 @@ export function mountExtra(id,api){
      el('a',{class:'taste-next',href:'/games/'+related.id+'/'},
       el('span',{},el('small',{},'이어서 해볼 테스트'),el('strong',{},related.name)),el('b',{'aria-hidden':'true'},'→'))));
    replace(block);scrollStage(title);
+   if(viaCard)save.click();
   }
-  api.onReset(()=>{start();scrollStage(root.querySelector('h2'));});start();return true;
+  api.onReset(()=>{start();scrollStage(root.querySelector('h2'));});
+  const direct=cardTop(location.hash);
+  if(direct.length)finish(restore(direct),true);
+  else start();
+  return true;
  }
  if(!NEW_GAME_IDS.includes(id))return false;
  if(id==='reaction-signal'){

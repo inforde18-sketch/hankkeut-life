@@ -1,3 +1,4 @@
+import './card-save-tests.mjs';
 import './taste-round-tests.mjs';
 import './puzzle-help-tests.mjs';
 import './start-count-tests.mjs';
