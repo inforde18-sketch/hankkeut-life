@@ -1,10 +1,11 @@
+import {firstStep} from './first-play.mjs';
 import {countRun} from './play-count.mjs';
 import {duelColor,duelMemory} from './duel.mjs';
-import {difficultyFromSearch} from './game-session.mjs';
+import {entryDifficulty} from './game-session.mjs';
 import {LEVEL_LIMIT_MS,LEVEL_STEP_LIMITS,levelGames,difficulties,rankKeyFor,colorLevel,memoryLevel,warehouseLevel} from './level-rules.mjs';
 import {warehouseMove,warehouseSolved} from './more-core.mjs';
 import {rankStart,rankActivate,rankFinish,rankCancel,rankSelect} from './leaderboard-client.mjs';
-export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(location.search)){
+export function mountLevel(id,api,initialDifficulty=entryDifficulty(location.search)){
  if(!Object.hasOwn(levelGames,id))return false;
  const {root,el,btn,msg,status,replace,result,setCleanup}=api,meta=levelGames[id];
  const duel=api.duel;
@@ -52,13 +53,13 @@ export function mountLevel(id,api,initialDifficulty=difficultyFromSearch(locatio
   const invite=duel.invitation(difficulty,begin);
   if(duel.incoming){replace(invite);return;}
   const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));
-  for(const [key,value]of Object.entries(difficulties)){const b=btn(value.label,event=>{difficulty=key;const url=new URL(location.href);if(key==='normal')url.searchParams.delete('difficulty');else url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro(event.detail===0);},'difficulty-option');b.setAttribute('aria-pressed',String(difficulty===key));b.dataset.difficulty=key;group.append(b);}
+  for(const [key,value]of Object.entries(difficulties)){const b=btn(value.label,event=>{difficulty=key;const url=new URL(location.href);url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro(event.detail===0);},'difficulty-option');b.setAttribute('aria-pressed',String(difficulty===key));b.dataset.difficulty=key;group.append(b);}
   const help={
    'color-spot':{easy:'3×3에서 천천히 커집니다. 색 차이가 비교적 뚜렷해요.',normal:'3×3에서 시작해 6×6까지 커지고 색 차이가 줄어듭니다.',hard:'처음부터 4×4입니다. 판이 빨리 커지고 색 차이도 작아요.'},
    'memory-grid':{easy:'처음에는 두 칸을 2.4초 동안 보여줍니다. 칸 수가 천천히 늘어요.',normal:'처음에는 두 칸을 1.8초 동안 보여줍니다. 레벨에 따라 칸 수가 늘어요.',hard:'4×4에서 세 칸을 1.4초 동안 보여주며 시작합니다. 기억할 칸이 더 많아요.'},
    'box-pusher':{easy:'상자 한 개를 목표로 옮깁니다. 기본 판 하나를 방향을 바꿔 반복해요.',normal:'상자 한두 개가 있는 기본 판 3종을 차례로 풉니다.',hard:'더 넓은 판에서 상자 세 개를 옮깁니다. 이동할 공간을 살펴야 해요.'}
   };
-  replace(heading('60초 최고 레벨 도전'),msg('게임판에서 첫 조작을 하면 60초가 시작됩니다. 순위는 난이도별로 나눠집니다.'),group,msg(help[id][difficulty],'difficulty-description'),btn(difficulties[difficulty].label+' · 60초 도전 시작',begin),msg('일반 게임은 선택한 난이도의 순위에 자동 등록합니다. 다른 앱으로 이동하면 중단됩니다.','small-note'),api.quickRules(),invite);
+  replace(el('h2',{class:'start-heading'},'난이도 선택'),group,msg(help[id][difficulty],'difficulty-description'),btn(difficulties[difficulty].label+' · 60초 도전 시작',begin),msg('첫 조작부터 60초를 재요. 다른 앱으로 이동하면 중단돼요.','small-note'),msg(firstStep[id],'start-tip'),api.quickRules(),invite);
   rankSelect(rankKeyFor(id,difficulty));if(keyboard)root.querySelector('[data-difficulty="'+difficulty+'"]').focus({preventScroll:true});
  }
  intro();api.onReset(resetIntro);return true;

@@ -23,7 +23,7 @@ export function inviteTop(hash){
 }
 export function gameLink(page){
  const difficulty=new URLSearchParams(page.search).get('difficulty');
- return page.origin+page.pathname+(['hard','easy'].includes(difficulty)?'?difficulty='+difficulty:'');
+ return page.origin+page.pathname+(['hard','easy','normal'].includes(difficulty)?'?difficulty='+difficulty:'');
 }
 // Compare completed runs only, independently of public leaderboard registration.
 export function compareRun(id,difficulty,score){

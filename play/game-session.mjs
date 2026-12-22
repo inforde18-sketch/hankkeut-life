@@ -12,3 +12,5 @@ export function gameSession(seconds,now=()=>performance.now()){
  };
 }
 export function difficultyFromSearch(search){const value=new URLSearchParams(search).get('difficulty');return ['easy','normal','hard'].includes(value)?value:'normal';}
+
+export function entryDifficulty(search){return new URLSearchParams(search).has('difficulty')?difficultyFromSearch(search):'easy';}

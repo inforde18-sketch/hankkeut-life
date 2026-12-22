@@ -349,3 +349,108 @@
 #game-panel .bay-grid .tower{color:transparent;background:#ffc83c}
 .bay-tile.tower:before{content:"";position:absolute;inset:12% 26%;background:linear-gradient(#26243c 24%,#fff876 24% 38%,#26243c 38% 47%,#fe5c50 47% 63%,white 63% 79%,#fe5c50 79%);clip-path:polygon(50% 0,100% 24%,82% 24%,82% 40%,100% 40%,100% 47%,76% 47%,95% 100%,5% 100%,24% 47%,0 47%,0 40%,18% 40%,18% 24%,0 24%)}
 #game-panel .bay-grid .guide-beam{outline:4px dashed #381844;outline-offset:-5px;background-color:#ffafae}
+
+/* Game pages only. Keep the same cartridge artwork and controls across widths. */
+.console-page[data-mode=game] #game-panel{border:2px solid #1c203b;border-radius:19px;box-shadow:0 4px 0 #1c203b;background:#fffefa}
+.console-page[data-mode=game] #game-panel:has(.difficulty-picker){background:#fffefa;grid-template-columns:46% minmax(0,1fr)}
+#game-panel .game-stage[data-world]:has(.difficulty-picker){background:none;padding:21px 6% 24px}
+#game-panel .game-stage[data-world]:has(.difficulty-picker) .start-heading{font-size:16px;display:flex;align-items:center;gap:9px;margin:0 0 12px}
+#game-panel .start-heading:before{content:'';display:block;width:13px;height:13px;border-radius:50%;border:2px solid var(--lineart);background:var(--paint);box-shadow:inset 0 -3px #0002}
+#game-panel [data-world] .difficulty-picker .difficulty-option{font-size:15px;min-height:46px;gap:6px;border:1.5px solid #c3c5d0;color:#484c65;background:#fff;border-radius:11px;box-shadow:0 2px #e1e1e7}
+#game-panel [data-world] .difficulty-picker .difficulty-option[aria-pressed=true]{background:var(--plastic);color:var(--lineart);border:2px solid var(--lineart);box-shadow:0 3px var(--lineart);font-weight:900}
+#game-panel .difficulty-picker .difficulty-option[aria-pressed=true]:before{background:currentColor}
+#game-panel .game-stage[data-world] .difficulty-description{font-size:14px!important;line-height:1.45!important;color:#313655;margin:14px 0!important;word-break:keep-all}
+#game-panel .game-stage[data-world]:has(.difficulty-picker)>.button{border-radius:12px;min-height:52px;background:#ffe063;color:#1b1e39;box-shadow:0 4px #161937;border:2px solid #161937;letter-spacing:-.04em}
+#game-panel .game-stage[data-world]:has(.difficulty-picker) .start-tip{display:flex;align-items:flex-start;gap:9px;background:var(--paper);border-left:4px solid var(--paint);border-radius:4px 9px 9px 4px;padding:10px 12px;font-size:14px;line-height:1.5;margin:16px 0 4px;font-weight:650;color:#252a48;text-align:left;word-break:keep-all}
+#game-panel .start-tip:before{content:'TIP';font:bold 11px/21px ui-monospace,monospace;letter-spacing:.04em;color:#555978}
+#game-panel .game-stage[data-world] .quick-rules{border:0;margin:3px 0 0;padding:0}
+#game-panel .game-stage[data-world] .quick-rules summary,#game-panel .step-aid summary{padding:10px 2px;line-height:1.5;font-size:14px;font-weight:750;cursor:pointer}
+#game-panel [data-world]:has(.difficulty-picker) .duel-box{background:none;border:0;border-top:1px solid #dcdce2;border-radius:0;margin:6px 0 0;padding:14px 0 0;box-shadow:none}
+#game-panel [data-world]:has(.difficulty-picker) .duel-go{width:100%;min-height:46px;background:#f0edff;color:#3a3197;box-shadow:0 2px #a7a1d7;border:1.5px solid #8580c5;border-radius:11px;font-size:15px}
+#game-panel [data-world]:has(.difficulty-picker) .duel-box p{margin:8px 0 0;font-size:13px;line-height:1.45}
+#game-panel:has([data-world] .difficulty-picker) .rank-auto{padding:14px 0 10px;margin:0 6%;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,44%);align-items:center;gap:6px 8px;text-align:left}
+#game-panel .rank-auto[hidden],#game-panel .rank-auto [data-rank-status]:empty{display:none!important}
+#game-panel:has(.difficulty-picker) .rank-auto label{margin:0;line-height:1.4;font-size:13px;word-break:keep-all}
+#game-panel:has(.difficulty-picker) .rank-auto input{margin:0;font-size:16px;min-width:0;width:100%;height:42px;padding:6px 9px}
+#game-panel .rank-auto :is(p,details){grid-column:1/-1;margin:0;line-height:1.5;font-size:13px}
+#game-panel .rank-info summary{color:#403692;font-size:13px;font-weight:700;cursor:pointer}
+#game-panel .rank-info[open] p{margin-top:6px}
+#game-panel .game-stage[data-world]:not(:has(.difficulty-picker)){background:linear-gradient(180deg,var(--paper),#fffefa 85%);padding-top:10px}
+#game-panel [data-world] .universal-hud,#game-panel [data-world] .level-hud{background:#20223e;color:white;border:0;border-radius:13px;box-shadow:inset 0 -3px #0002;margin:0 auto 13px;padding:6px 7px;gap:6px;min-height:52px;width:100%;max-width:540px;display:flex;align-items:center;justify-content:space-between}
+#game-panel [data-world] .universal-hud strong{background:var(--paint);border:0;box-shadow:none;border-radius:8px;color:#151930;padding:7px 10px;font-size:14px}
+#game-panel [data-world] .universal-hud .small-note,#game-panel [data-world] .level-hud .small-note{color:#f1f1ff;font-weight:700;font-size:13px;line-height:1.3;margin:0;text-align:center;font-variant-numeric:tabular-nums}
+#game-panel [data-world] .universal-hud .button{margin:0;min-height:42px;color:white;background:#393c5a;border:1px solid #747898;border-radius:8px;padding:7px 10px;box-shadow:none;font-size:13px}
+#game-panel [data-world] .level-hud>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;flex:1;background:none;border:0;padding:4px;color:white}
+#game-panel [data-world] .level-hud strong{color:#ffe360;font-size:21px;font-weight:900;line-height:1.1}
+#game-panel .game-stage[data-world] .game-status{line-height:1.45;word-break:keep-all;font-variant-numeric:tabular-nums}
+#game-panel .step-aid{max-width:420px;margin:8px auto;text-align:center;background:#fff8dd;border:1px solid #e9cb7a;border-radius:10px}
+#game-panel .step-aid[open]{padding-bottom:9px}
+#game-panel [data-world] .ladder-picks{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:430px;margin:10px auto 14px}
+#game-panel [data-world] .ladder-picks .button{font:bold 17px/1.35 ui-monospace,monospace;min-height:46px;padding:7px 12px;display:flex;align-items:center;gap:6px;margin:0}
+#game-panel .ladder-picks small{font:700 12px system-ui}
+#game-panel [data-world] :is(.ladder-picks,.more-grid,.more-actions) button.move-hint{background:#ffde5d!important;color:#151831!important;outline:2px solid #1c2753;outline-offset:-2px;box-shadow:0 3px #b69b42}
+#game-panel .merge-board{touch-action:none;user-select:none;-webkit-user-select:none}
+#game-panel .merge-board>button{pointer-events:none}
+#game-panel .flow-buttons{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto;flex-wrap:wrap}
+#game-panel .flow-buttons .button{min-height:46px;margin:0;font-size:14px;padding:10px 12px}
+#game-panel [data-world=river-team] .more-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:376px;margin:12px auto}
+#game-panel [data-world=river-team] .more-actions button{margin:0;min-height:43px;padding:7px 2px;font-size:14px}
+#game-panel [data-world] .more-dpad{max-width:410px;display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+#game-panel [data-world] .more-dpad button{flex:1;min-width:0;min-height:48px;font-size:15px;line-height:1.3;margin:0;padding:6px 3px;white-space:nowrap}
+@media(max-width:720px){
+ .console-page[data-mode=game] #game-panel:has(.difficulty-picker) .cart-sleeve{display:none}
+ .console-page[data-mode=game] #game-panel:has(.difficulty-picker) .rank-auto{margin:0 14px}
+ #game-panel .game-stage[data-world]:has(.difficulty-picker){padding:13px 14px 18px}
+ #game-panel .game-stage[data-world]:has(.difficulty-picker) .start-heading{margin-bottom:12px;font-size:17px}
+ #game-panel .game-stage[data-world]:has(.difficulty-picker) .start-heading:before{content:'';width:74px;height:46px;flex-shrink:0;border-radius:8px;background:var(--cover) center/cover no-repeat;border:2px solid #1c203b;box-shadow:0 2px #1c203b}
+ #game-panel .game-stage[data-world]:not(:has(.difficulty-picker))>h2{margin-block:8px 10px;font-size:18px}
+ #game-panel [data-world] .story-text{font-size:15px;line-height:1.6;padding:0 13px 12px;margin:8px auto 12px}
+ #game-panel [data-world] .story-text:before{width:calc(100% + 26px);margin:0 -13px 12px;height:clamp(76px,14svh,130px)}
+ #game-panel [data-world] .story-choices{gap:8px;margin:10px 0}
+ #game-panel [data-world] .story-choices button.story-choice{min-height:46px;margin:0;padding:10px;font-size:14px;line-height:1.45}
+ #game-panel [data-world] .maker-preview{width:min(100%,245px);margin:8px auto}
+ #game-panel [data-world] .maker-preview svg{max-height:25svh}
+ #game-panel [data-world] .maker-controls{margin:10px auto;gap:7px}
+ #game-panel [data-world] .clue-list{gap:4px;margin:7px 0}
+ #game-panel [data-world] .clue-list li{padding:6px 2px;line-height:1.4;gap:5px;font-size:13px}
+ #game-panel [data-world] .clue-list li strong{padding:4px 6px}
+}
+@media(max-width:375px){
+ #game-panel [data-world] .universal-hud strong,#game-panel [data-world] .universal-hud .button{font-size:12px;padding-inline:7px}
+ #game-panel [data-world] .universal-hud .small-note{font-size:12px}
+ #game-panel [data-world] .more-dpad button{font-size:13px;white-space:normal}
+ #game-panel [data-world=river-team] .more-actions button{font-size:13px}
+ #game-panel .game-stage[data-world] .difficulty-description{margin:10px 0 12px!important}
+}
+
+#game-panel .game-stage[data-world] .start-tip:before{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+#game-panel [data-world] :is(.ladder-picks,.more-grid,.more-actions) button.move-hint:before{display:none}
+#game-panel [data-world] .clue-list li.clue-conflict{background:#fff1a6;outline:2px solid #be6130;border-radius:7px}
+#game-panel [data-world=daily-lock] #lock-rule{font-size:14px;line-height:1.45;margin:8px 0}
+#game-panel [data-world=daily-lock] #lock-input{font-size:19px;letter-spacing:.1em;padding:6px;min-width:0;min-height:46px}
+#game-panel [data-world=daily-lock] .clue-list li{flex-wrap:nowrap}
+#game-panel [data-world=daily-lock] .clue-list strong{white-space:nowrap}
+@media(max-width:720px){
+ #game-panel .game-stage[data-world] .maker-controls fieldset{display:grid;grid-template-columns:1fr;margin:0;padding:0;min-width:0}
+ #game-panel .game-stage[data-world] .maker-controls legend{margin:0;padding:0 0 4px;font-size:13px}
+ #game-panel .game-stage[data-world] .maker-controls .option-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:6px}
+ #game-panel .game-stage[data-world] .maker-controls .option-row button{margin:0;min-height:44px;line-height:1.22;font-size:13px;word-break:keep-all;padding:4px 2px;min-width:0}
+ #game-panel .game-stage[data-world] .maker-goal{margin:6px auto;padding:8px 10px;min-height:0}
+ #game-panel .game-stage[data-world] .maker-goal p{margin:0;font-size:14px;line-height:1.42}
+ #game-panel .game-stage[data-world] .maker-preview{max-width:208px;margin:8px auto 12px}
+ #game-panel .game-stage[data-world] .maker-controls{gap:9px}
+ #game-panel .game-stage[data-world=daily-lock] .clue-list{padding:4px 8px;margin:8px auto 12px}
+ #game-panel .game-stage[data-world=daily-lock] .clue-list li{padding:4px 1px;min-height:0}
+ #game-panel .game-stage[data-world=daily-lock] .clue-list li strong{font-size:14px;letter-spacing:0;padding:4px 6px}
+ #game-panel .game-stage[data-world=daily-lock] form{margin:10px auto;gap:6px}
+ #game-panel .game-stage[data-world=daily-lock] form .button{font-size:15px;min-height:46px;padding:7px 10px}
+ #game-panel .game-stage[data-world=daily-lock] .game-message{font-size:14px;line-height:1.35;margin:9px 0}
+ #game-panel .game-stage[data-world=daily-lock] .small-note{font-size:13px;margin:6px 0}
+ #game-panel .game-stage[data-world=daily-lock] .game-status{min-height:0;margin:10px auto}
+ #game-panel .game-stage[data-world=double-tiles] .more-dpad button{white-space:nowrap;font-size:clamp(12px,3.7vw,16px);padding:5px 0}
+ #game-panel .game-stage[data-world=double-tiles] .more-dpad button:last-child{flex:1.25}
+ #game-panel .game-stage[data-world=river-team] .more-actions:has(>button:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #game-panel .game-stage[data-world=river-team] .more-actions:has(>button:nth-child(7)) button{font-size:12px;white-space:nowrap;padding-inline:0}
+}
+
+#game-panel :is([data-world=room-maker],[data-world=profile-card]) :is(.maker-goal,.game-status):empty{display:none}

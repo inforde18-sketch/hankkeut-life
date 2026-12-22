@@ -33,6 +33,11 @@ export function snakeMs(d,score,version=2){
 const bookRules=['추천 경로 · 결말 1개','결말 2개','결말 3개'].map(x=>x+' · 다른 결말마다 +2초');
 const artRules=[1,2,3].map(n=>'조건에 맞는 그림 찾기 · '+n*2+'장 중 1장 × '+n+'판 · 실수마다 +2초');
 export const duelHelp={
+ 'double-tiles':['대결 목표 128','대결 목표 2048','대결 목표 4096'],
+ 'knight-path':['대결 10칸','대결 25칸','대결 25칸'],
+ 'matching-pairs':['4쌍 · 1.5초','6쌍 · 1초','8쌍 · 0.6초'],
+ 'reaction-signal':['3회 · 2.5초','4회 · 1.5초','5회 · 0.8초'],
+ 'tap-target':['표적 1.6초','표적 1초','표적 0.6초'],
  'night-library':bookRules,'last-train':bookRules,'room-maker':artRules,'profile-card':artRules,
  'snake-trail':['한 칸 0.35초 고정','0.23초부터 5개마다 가속 · 최단 0.17초','0.155초부터 3개마다 가속 · 최단 0.105초'],
  'number-rush':['3×3 · 1~9','4×4 · 1~16','5×5 · 1~25'],

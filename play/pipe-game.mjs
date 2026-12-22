@@ -53,7 +53,10 @@ export function pipeGame(api,puzzle){
  const board=pipes(cells),tiles=Array.from(board.querySelectorAll('.pipe-cell'));
  const count=el('strong'),turn=el('strong'),gauge=el('div',{class:'flow-meter','aria-hidden':'true'},el('i'));
  const stats=el('div',{class:'flow-stats'},el('span',{},'연결 ',count),gauge,el('span',{},'회전 ',turn));
- const coach=api.difficulty==='easy'&&!api.duel?.active;
+ let coach=api.difficulty==='easy'&&!api.duel?.active;
+ const assist=api.difficulty==='normal'&&!api.duel?.active?btn('다음 회전 힌트',()=>{
+  coach=true;refresh();
+ },'button secondary'):null;
  const hint=el('p',{class:'flow-hint',role:'status','aria-live':'polite'});
  const verify=btn('연결 확인',()=>{
   if(won)return;
@@ -65,7 +68,7 @@ export function pipeGame(api,puzzle){
   hint.textContent=out?'출구에 먼저 닿았어요. 모든 칸을 지나야 해요.':!wet.size?'맨 왼쪽 위 파이프를 입구와 이어 보세요.':'표시한 칸에서 물길이 끊겼어요. 양쪽 방향을 맞춰 보세요.';
  },'button flow-check');
  function rotate(i){
-  cells[i]=rotateMask(cells[i]);moves++;angles[i]+=90;
+  if(assist)coach=false;cells[i]=rotateMask(cells[i]);moves++;angles[i]+=90;
   tiles[i].querySelector('svg').style.transform='rotate('+angles[i]+'deg)';
   refresh();
  }
@@ -90,6 +93,6 @@ export function pipeGame(api,puzzle){
   verify.classList.toggle('ready',ok);board.classList.toggle('complete',ok);
  }
  refresh();
- replace(el('h2',{},'돌려서 물길 잇기'),stats,board,hint,verify,
+ replace(el('h2',{},'돌려서 물길 잇기'),stats,board,hint,el("div",{class:"flow-buttons"},verify,assist),
   el('details',{class:'flow-help'},el('summary',{},'완성 모양 보기'),pipes(puzzle.solution,true)));
 }

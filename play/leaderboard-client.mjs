@@ -21,7 +21,7 @@ if(nickname)nickname.value='익명_'+crypto.randomUUID().slice(0,5);
 let active=null,generation=0;
 const api=createRankTransport();
 function inform(text){if(notice)notice.textContent=text;}
-export function rankCancel(){generation++;api.cancelWrites();active=null;if(nickname)nickname.disabled=false;if(panel){panel.hidden=true;panel.replaceChildren();}inform('일반 게임만 순위에 자동 참여합니다.');}
+export function rankCancel(){generation++;api.cancelWrites();active=null;if(nickname)nickname.disabled=false;if(panel){panel.hidden=true;panel.replaceChildren();}inform('');}
 export async function rankStart(game){rankCancel();if(!nickname)return localRound(game);const version=generation,buttons=[...document.querySelectorAll('[data-game] button')],name=nickname.value.trim();buttons.forEach(b=>b.disabled=true);inform('자동 순위 도전을 준비하고 있습니다…');try{const data=await api('/start',{game,waitForInput:!!levelRank(game)||!!islandRank(game),nickname:name,consent:true,previousOpening:previousOpening(game)});if(version!==generation)return{cancelled:true};saveOpening(game,openingId(game,data.seed));active={...data,game,nickname:name,generation:version};nickname.disabled=true;inform('순위 자동 참여 중 · 완료하면 '+name+' 이름으로 기록이 공개됩니다.');return active;}catch(e){if(version!==generation)return{cancelled:true};if(e.status===400){inform(e.message);nickname.focus();return{blocked:true};}inform(e.message+' 이번 판은 화면 기록만 표시하며 순위에는 저장되지 않습니다.');return localRound(game);}finally{buttons.forEach(b=>{if(b.isConnected)b.disabled=false;});}}
 export function rankActivate(){
  const session=active;
