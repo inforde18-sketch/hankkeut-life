@@ -118,7 +118,19 @@ for(const [id,key]of [['color-spot','color-spot-level'],['memory-grid','memory-g
 assert(pages.routes['/privacy/'].body.includes('별도의 동의 체크나 등록 버튼은 없습니다.'));
 // Every runtime import must share one release URL, including transitive dependencies.
 const entryVersion=pages.routes['/games/color-spot/'].body.match(/app\.mjs\?v=([a-f0-9]{12})/)[1];
-for(const file of pages.assets.filter(p=>p.endsWith('.mjs'))){const source=await readFile('dist'+file,'utf8');for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/[^'"]+\.mjs([^'"]*)['"]/g))assert.equal(match[1],'?v='+entryVersion,'Mixed or unversioned runtime import: '+file);}
+const dir='/play-assets/v-'+entryVersion+'/';
+for(const route of Object.values(pages.routes)){
+ if(route.body.includes('app.mjs?v='))assert(route.body.includes(dir+'app.mjs?v='+entryVersion));
+}
+const {gameSettings:builtSettings}=await import('../dist'+dir+'difficulty-catalog.mjs?v='+entryVersion);
+const {islandIds:builtIslands}=await import('../dist'+dir+'island-games.mjs?v='+entryVersion);
+for(const id of islandIds){
+ assert(builtIslands.includes(id),id);
+ for(const d of ['easy','normal','hard'])assert.equal(builtSettings(id,d).id,id);
+}
+for(const file of pages.assets.filter(p=>p.endsWith('.mjs'))){
+ assert(file.startsWith(dir),file);
+ const source=await readFile('dist'+file,'utf8');for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/[^'"]+\.mjs([^'"]*)['"]/g))assert.equal(match[1],'?v='+entryVersion,'Mixed or unversioned runtime import: '+file);}
 const app=await readFile('play/app.mjs','utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(app));
 assert(!(await readFile('.github/workflows/free-publish.yml','utf8')).includes('schedule:'));
 console.log(`Playground checks passed: 54 games + 20 tests / 74 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
