@@ -121,16 +121,23 @@ export function mountRace(api,track,{begin,log,finish}){
   else if(e.code==='Space')launch();
  }
  const background=()=>{if(live&&!paused)toggle();};
- let fittedWidth=window.innerWidth;
+ // Turning the phone moves the pads. Freeze the run until the player resumes.
+ // A browser bar expanding within the same orientation must not pause a run.
+ let width=window.innerWidth,landscape=width>window.innerHeight;
  function resize(){
-  if(fittedWidth===window.innerWidth)return;
-  fittedWidth=window.innerWidth;
+  const next=window.innerWidth>window.innerHeight;
+  if(width===window.innerWidth&&next===landscape)return;
+  width=window.innerWidth;
+  if(next!==landscape){
+   landscape=next;
+   if(live&&!paused){toggle();return;}
+  }
   fit();
  }
  function fit(){
   if(closed||!panel.isConnected)return;
   const bounds=panel.getBoundingClientRect();
-  if(bounds.bottom>window.innerHeight-8||bounds.top<56)
+  if(bounds.bottom>window.innerHeight-8||bounds.top<parseFloat(getComputedStyle(panel).scrollMarginTop)-3)
    panel.scrollIntoView({block:'center',behavior:'instant'});
  }
  replace(panel);paint();fit();
