@@ -1,9 +1,29 @@
 import assert from 'node:assert/strict';
-import {course,runner,advance,distance,stage,speed,verifyRace} from './run-core.mjs';
+import {course,runner,raceControls,advance,distance,stage,speed,verifyRace} from './run-core.mjs';
 import {compare,formatRun,record,encode,decode} from './duel.mjs';
 
 for(const id of ['roof-dash','neon-drive'])for(let level=0;level<3;level++){
  const roof=id==='roof-dash';
+ // Start with a move, then double-tap faster than the 100ms cooldown.
+ const player=runner(course(id,level,31)),controls=raceControls(player),proof=[];
+ const tick=()=>{const dir=controls.step();if(dir)proof.push(dir*player.t);};
+ controls.push(roof?1:-1);tick();
+ assert.equal(roof?player.jumps:player.lane,roof?1:0);
+ controls.push(1);controls.push(1);controls.push(-1);
+ for(let i=0;i<4;i++)tick();
+ assert.equal(proof.length,1);
+ tick();
+ assert.equal(roof?player.jumps:player.lane,roof?2:1);
+ if(!roof){
+  for(let i=0;i<5;i++)tick();
+  assert.equal(player.lane,2);
+  controls.push(-1);controls.clear();
+ }
+ for(let i=0;i<10;i++)tick();
+ assert.deepEqual(proof,roof?[1,6]:[-1,6,11]);
+ while(player.hearts&&player.t<5000)tick();
+ assert.equal(player.hearts,0);
+ assert.equal(verifyRace(course(id,level,31),[...proof,-player.t],player.t*20).score,distance(player));
  for(const t of [0,500,6000,18000,90000]){
   assert(speed(t,level,roof)<speed(t+500,level,roof));
   assert.equal(stage(t+500),stage(t)+1);

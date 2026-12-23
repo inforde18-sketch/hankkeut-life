@@ -49,12 +49,37 @@ export function runner(track){
  return {track,x:0,t:0,y:0,vy:0,jumps:0,lane:1,from:1,moved:-100,hearts:[4,3,2][track.level],
   items:0,flash:-100,spark:-100,next:0,speed:0,last:-10};
 }
+const inputGap=5;
+// Buffer one quick follow-up while the previous move animates. Only applied
+// inputs enter the replay, at exactly the tick accepted by the simulation.
+export function raceControls(s){
+ const queue=[];
+ return {
+  push(dir){
+   if(queue.length>=2||Math.abs(dir)!==1)return;
+   if(s.track.roof){
+    if(dir!==1||s.jumps+queue.length>=2)return;
+   }else{
+    const lane=s.lane+(queue[0]||0)+dir;
+    if(lane<0||lane>2)return;
+   }
+   queue.push(dir);
+  },
+  clear(){queue.length=0;},
+  step(){
+   const dir=s.t-s.last>=inputGap&&queue.length?queue.shift():0;
+   if(advance(s,dir))return dir;
+   advance(s);
+   return 0;
+  }
+ };
+}
 // A recorded input belongs to the next fixed simulation tick. No device frame rates in the rules.
 export function advance(s,action=0){
  const {track}=s;
  if(!s.hearts)return false;
  if(action){
-  if(s.t-s.last<5)return false;
+  if(s.t-s.last<inputGap)return false;
   if(track.roof){
    if(action!==1||s.jumps===2)return false;
    s.vy=s.jumps?68:94;s.jumps++;
