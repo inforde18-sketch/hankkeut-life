@@ -43,7 +43,7 @@ for(const game of games){if(levelContent[game.id])Object.assign(game,levelConten
 
 for(const game of games){if(game.kind==='test')game.explain.push('상세 결과' +'는 실제 선택한 질문·보기의 근거, 주제별 해석과 구체적인 활동 두 가지를 보여 줍니다. 1등과 동점인 방향을 모두 해석하고, 다른 방향의 응답이 있으면 함께 나타난 취향도 따로 보여 줍니다. 이 해석은 표준화된 검사 결과가 아닌 자체 편집한 활동 아이디어입니다.');}
 
-for(const g of games){if(!OTHER_DIFFICULTY_IDS.includes(g.id))continue;const ds=['easy','normal','hard'].map(d=>gameSettings(g.id,d));g.how[0]='시작 전에 쉬움·보통·어려움을 선택합니다. '+g.how[0];g.explain.unshift(...ds.map((v,i)=>['쉬움','보통','어려움'][i]+': '+v.description+'.'));if(!islands.includes(g))g.explain.push('별도 난이도 표시가 없는 아래 기본 규칙과 예시는 보통 기준입니다. 어려움의 제한시간은 화면에 표시되며, 풀이·되돌리기 도움은 사용할 수 없습니다. 난이도 바꾸기 또는 다시 시작으로 새로 도전할 수 있습니다.');}
+for(const g of games){if(g.raceMode||!OTHER_DIFFICULTY_IDS.includes(g.id))continue;const ds=['easy','normal','hard'].map(d=>gameSettings(g.id,d));g.how[0]='시작 전에 쉬움·보통·어려움을 선택합니다. '+g.how[0];g.explain.unshift(...ds.map((v,i)=>['쉬움','보통','어려움'][i]+': '+v.description+'.'));if(!islands.includes(g))g.explain.push('별도 난이도 표시가 없는 아래 기본 규칙과 예시는 보통 기준입니다. 어려움의 제한시간은 화면에 표시되며, 풀이·되돌리기 도움은 사용할 수 없습니다. 난이도 바꾸기 또는 다시 시작으로 새로 도전할 수 있습니다.');}
 const revised={
  'number-rush':{name:'숫자 순서 도전',desc:'1부터 차례로 누르세요. 일반 순위는 6·9·16칸, 친구 대결은 9·16·25칸이에요.',how:['난이도를 고르고 시작하면 시간이 흐릅니다.','일반은 6·9·16개, 친구 대결은 9·16·25개를 1부터 순서대로 누릅니다.','일반 게임은 자동 순위에 등록됩니다. 대결은 기록 링크를 보낸 뒤 친구의 답장으로 결과를 확인하세요.'],explain:['쉬움은 3열 2행, 보통은 3×3, 어려움은 4×4입니다. 배치는 한국 시간 매일 바뀌며 같은 날짜·난이도는 같습니다.','완료 시간이 짧을수록 높은 순위입니다. 순위는 서버가 입력 순서와 소요 시간을 검증합니다. 기존 1~9 기록은 보통에 보존합니다.','잘못 누르면 실수만 늘어나고 다음 숫자는 그대로입니다. 다른 화면으로 이동하면 기록 도전이 취소됩니다.'],example:['쉬움에서 1~6을 끝내면 종료됩니다. 어려움은 16까지 눌러야 종료됩니다.']},
  'room-maker':{how:['쉬움은 자유롭게 꾸밉니다. 보통은 보이는 배경·가구·액자 조건을 맞춥니다.','어려움은 조건을 기억한 뒤 가리기 버튼을 누르고 맞춥니다.','조건을 맞춘 뒤에도 자유롭게 수정하고 PNG로 저장할 수 있습니다.']},
@@ -71,7 +71,7 @@ const descriptions={
  'mine-field':'작은 5×5부터 큰 8×8까지. 지뢰를 피하고 안전한 칸을 모두 여세요.',
  'word-search':'판 속에 숨은 단어를 찾아보세요. 난이도가 오르면 판과 단어가 늘어납니다.',
  'color-code':'3·4·5자리 색 암호를 단서로 추리하세요. 어려울수록 시도 횟수가 적습니다.'
-};for(const g of games){if(descriptions[g.id])g.desc=descriptions[g.id];if(g.id==='color-code')g.name='색 암호 맞추기';if(['four-in-row','flip-discs','dots-boxes','pawn-race'].includes(g.id))g.desc=g.desc.replace('한 화면에서 둘이 번갈아 둡니다.','컴퓨터 대전과 같은 기기 2인이 가능합니다.').replace('두 사람용','컴퓨터·2인용');if(g.id==='three-in-row')g.explain=g.explain.map(v=>v.replace('컴퓨터는 가능한 수를 끝까지 비교합니다.','어려움의 컴퓨터는 가능한 수를 끝까지 비교합니다.'));if(OTHER_DIFFICULTY_IDS.includes(g.id)&&!g.how[0].includes('난이도')&&!g.how[0].includes('쉬움'))g.how[0]='난이도를 고른 뒤 시작합니다. '+g.how[0];}
+};for(const g of games){if(descriptions[g.id])g.desc=descriptions[g.id];if(g.id==='color-code')g.name='색 암호 맞추기';if(['four-in-row','flip-discs','dots-boxes','pawn-race'].includes(g.id))g.desc=g.desc.replace('한 화면에서 둘이 번갈아 둡니다.','컴퓨터 대전과 같은 기기 2인이 가능합니다.').replace('두 사람용','컴퓨터·2인용');if(g.id==='three-in-row')g.explain=g.explain.map(v=>v.replace('컴퓨터는 가능한 수를 끝까지 비교합니다.','어려움의 컴퓨터는 가능한 수를 끝까지 비교합니다.'));if(!g.raceMode&&OTHER_DIFFICULTY_IDS.includes(g.id)&&!g.how[0].includes('난이도')&&!g.how[0].includes('쉬움'))g.how[0]='난이도를 고른 뒤 시작합니다. '+g.how[0];}
 const newHow={
  'water-jugs':['난이도를 고르면 물통 용량과 목표 리터가 표시됩니다.','채우기·비우기·붓기를 선택하세요. 붓기는 출발 통이 비거나 도착 통이 찰 때까지입니다.','어느 한 물통에 목표량을 정확히 남기면 완료합니다.'],
  'river-team':['게임을 시작하면 이번 판의 팀별 인원과 배 정원이 표시됩니다.','배에 탈 A·B팀 인원 조합을 선택해 건너갑니다. 빈 배는 이동하지 않습니다.','A팀이 있는 강가에서 B팀이 A팀보다 많아지지 않게 모두 건너세요.'],
@@ -109,7 +109,7 @@ for(const g of games){
  if(g.id==='word-ladder'){g.how[2]='매번 달라지는 화면의 목표 단어에 도착하면 완료합니다.';g.explain.push('연결 가능한 단어 쌍에서 시작·목표를 무작위로 고릅니다. 최단 경로는 쉬움 2~3회, 보통 4~5회, 어려움 6회 이상인 쌍을 사용합니다.');}
  if(g.id==='make-twentyfour')g.explain.push('직접 계산해 검증한 문제 모음을 섞어 제공합니다. 쉬움 67개·보통 80개·어려움 90개이며 어려움은 중간 분수 계산이 필요합니다. 새 판과 ‘다른 문제’ 버튼 모두 아직 보지 않은 숫자 조합을 먼저 보여 줍니다. 한 바퀴가 끝나면 다시 섞습니다.');
  if(['three-in-row','four-in-row','flip-discs','dots-boxes','pawn-race'].includes(g.id))g.explain.push('컴퓨터 대전에서는 첫 수의 위치와 선공을 섞어 보여 줍니다. 2인 모드는 기본 배치로 시작합니다. 컴퓨터가 동등하게 평가한 선택은 무작위로 고르며, 반드시 해야 하는 승리·방어 수는 유지합니다.');
- if(g.kind!=='test'&&!['night-library','last-train','room-maker','profile-card'].includes(g.id))g.explain.push('친구 대결은 난이도를 고르고 ‘친구 대결 시작’을 눌러 진행합니다. 한 판을 마친 뒤 링크를 보내면 친구가 같은 시작 조건으로 도전합니다. 친구가 ‘비교 결과 보내기’로 답장하면 두 기록을 함께 볼 수 있습니다. 친구 대결은 공개 순위에서 제외됩니다.');
+ if(g.kind!=='test'&&!['night-library','last-train','room-maker','profile-card'].includes(g.id))g.explain.push((g.raceMode?'친구 대결은 ':'친구 대결은 난이도를 고르고 ')+'‘친구 대결 시작’을 눌러 진행합니다. 한 판을 마친 뒤 링크를 보내면 친구가 같은 시작 조건으로 도전합니다. 친구가 ‘비교 결과 보내기’로 답장하면 두 기록을 함께 볼 수 있습니다. 친구 대결은 공개 순위에서 제외됩니다.');
  if(g.kind!=='test')g.explain.push('다른 게임 랜덤으로 버튼은 54개 게임을 섞어 한 바퀴 동안 중복 없이 이어 줍니다. 선택 순서는 주소에 담으며 별도 브라우저 저장소에 답변이나 취향을 저장하지 않습니다.');
 }
 

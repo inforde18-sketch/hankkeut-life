@@ -1,3 +1,4 @@
+import {sprintIndex} from './run-core.mjs';
 import {islands} from './island-games.mjs';
 const rows={
  'night-library':[['추천 선택 안내','자유롭게 결말 찾기','90초 안에 결말'],{hard:90}],
@@ -49,6 +50,10 @@ const rows={
 for(const g of islands)rows[g.id]=[g.modes,{}];
 export const OTHER_DIFFICULTY_IDS=Object.keys(rows);
 export function gameSettings(id,difficulty='normal'){
+ if(difficulty==='sprint'){
+  const race=islands.find(g=>g.id===id&&g.raceMode);
+  if(race)return {id,difficulty,index:sprintIndex,description:race.raceMode,seconds:0,assists:false};
+ }
  if(!Object.hasOwn(rows,id)||!['easy','normal','hard'].includes(difficulty))throw Error('게임과 난이도를 확인해 주세요.');
  const index=['easy','normal','hard'].indexOf(difficulty),[descriptions,limits]=rows[id];return{id,difficulty,index,description:descriptions[index],seconds:limits[difficulty]||0,assists:difficulty!=='hard'};
 }

@@ -113,7 +113,7 @@ assert.equal((await call('/publish',{runId:waitId,nickname:'첫입력',consent:t
 const {islandRanks,islandRankKey}=await import('./island-rank.mjs');
 const {islandRound}=await import('./island-core.mjs');
 const {openingId,chooseSeed}=await import('./rank-opening.mjs');
-assert.equal(Object.keys(islandRanks).length,18);
+assert.equal(Object.keys(islandRanks).length,20);
 function solveBasket({k,values,total},picks=[],start=0){
  if(picks.length===k)return picks.reduce((s,i)=>s+values[i],0)===total?picks:null;
  for(let i=start;i<values.length;i++){
@@ -203,5 +203,5 @@ for(const [game,rank] of Object.entries(islandRanks)){
  assert.ok(!(await byDay()).some(entry=>entry.id===runId));
  islandTime=done+60000;
 }
-console.log('Island ranking passed: 18 boards, 5 periods, first action, scoring, invalid actions, tie order, duplicate publish and owner removal.');
+console.log('Island ranking passed: 20 boards, 5 periods, first action, scoring, invalid actions, tie order, duplicate publish and owner removal.');
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');

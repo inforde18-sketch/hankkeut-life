@@ -119,8 +119,11 @@ export function encode(id,d,seed,run,prior,version=1){
 export function decode(id,hash){
  if(!Object.hasOwn(metrics,id)||hash.length>130||!hash.startsWith('#duel='))return null;
  const parts=hash.slice(6).split('.'),sum=parts.pop(),[v,d,seed,...raw]=parts;
- const width=v==='3'||v==='4'?3:2;
- if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&v!=='3'&&v!=='4'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
+ const sprint=v==='5'&&!!collectibles[id]&&d==='sprint';
+ const previous=['1','3','4'].includes(v)||(v==='2'&&id==='snake-trail');
+ if(!sprint&&(!previous||!Object.hasOwn(difficulties,d)))return null;
+ const width=v==='3'||v==='4'||sprint?3:2;
+ if(sum!==check(id+'.'+parts.join('.'))||!/^[a-f0-9]{16}$/.test(seed)||
   ![width,width*2].includes(raw.length)||!raw.every(n=>/^(0|[1-9]\d{0,7})$/.test(n)))return null;
  const nums=raw.map(Number),m=metrics[id];
  const cap=[m.cap,collectibles[id]&&width===3?9999999:m.ties?99999:width===3&&sideScore[id]?1000:0,8640000];
@@ -133,7 +136,8 @@ export function createDuel(game,api){
  const {el,btn,msg,root}=api;
  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#duel='))location.reload();});
  let incoming=decode(id,location.hash),active=false,seed,d,started,measured,extra=0,last=0;
- const version=incoming?(incoming.version||1):4;
+ const version=incoming?(incoming.version||1):(collectibles[id]?5:4);
+ const modeLabel=key=>key==='sprint'?'하트 3개 · 10초마다 가속':(collectibles[id]?'이전 대결 · ':'')+difficulties[key].label;
  const wrong=location.hash.startsWith('#duel=')&&!incoming;
  const rank=document.querySelector('.rank-auto');
  const ordinary=document.querySelector('[data-share-link]');
@@ -158,7 +162,7 @@ export function createDuel(game,api){
   if(incoming){
    const {prior,run,d}=incoming;
    const head=prior?compare(id,prior,run).replace('내 승리','첫 기록 승리').replace('친구 승리','답장 기록 승리').replace('나만','첫 기록만').replace('친구만','답장 기록만'):'친구가 도전장을 보냈어요';
-   return box(el('strong',{class:'duel-title'},head),note(difficulties[d].label+' · '+rules(d)),
+   return box(el('strong',{class:'duel-title'},head),note(modeLabel(d)+' · '+rules(d)),
     prior?pair('처음 기록',prior):null,pair(prior?'답장 기록':'친구 기록',run),
     btn(prior?'답장 기록에 도전':'같은 조건으로 대결',()=>launch(true),'button duel-go'),
     note('같은 시작 조건으로 진행해요. 링크에 담긴 비공식 기록이며 공개 순위에 올라가지 않아요.'),
@@ -185,13 +189,13 @@ export function createDuel(game,api){
   if(timeout||!run){
    actions.replaceChildren(btn('다시 도전',replay),btn('대결 나가기',incoming?leave:menu,'button secondary'));return;
   }
-  const url=location.origin+location.pathname+'?difficulty='+d+encode(id,d,seed,run,previous,version);
+  const url=location.origin+location.pathname+(d==='sprint'?'':'?difficulty='+d)+encode(id,d,seed,run,previous,version);
   const link=el('textarea',{class:'duel-url',readonly:'',hidden:'','aria-label':'친구 대결 주소',rows:3});
   link.value=url;
   const status=el('small',{class:'duel-note',role:'status'});
   async function send(native){
    try{
-    if(native&&navigator.share){await navigator.share({title:'피코노리 · '+game.name,text:game.name+' · '+difficulties[d].label+' · '+formatRun(id,run),url});status.textContent='공유 창을 닫았어요.';return;}
+    if(native&&navigator.share){await navigator.share({title:'피코노리 · '+game.name,text:game.name+' · '+modeLabel(d)+' · '+formatRun(id,run),url});status.textContent='공유 창을 닫았어요.';return;}
     link.hidden=false;await navigator.clipboard.writeText(url);
     status.textContent='링크를 복사했어요. 대화창에 붙여 넣으세요.';
    }catch(e){
@@ -200,7 +204,7 @@ export function createDuel(game,api){
    }
   }
   actions.before(box(el('strong',{class:'duel-title'},previous?compare(id,run,previous):'친구에게 도전장을 보내세요'),
-   note(difficulties[d].label+' · '+rules(d)),pair('내 기록',run),previous?pair('친구 기록',previous):null,
+   note(modeLabel(d)+' · '+rules(d)),pair('내 기록',run),previous?pair('친구 기록',previous):null,
    btn(previous?'비교 결과 보내기':'친구에게 대결 보내기',()=>send(true),'button duel-go'),
    btn('대결 링크 복사',()=>send(false),'button secondary'),status,link,
    note(previous?'답장 링크를 보내면 두 기록을 바로 볼 수 있어요.':'친구가 완료한 뒤 비교 결과를 보내면 내 화면에서도 확인할 수 있어요.')));

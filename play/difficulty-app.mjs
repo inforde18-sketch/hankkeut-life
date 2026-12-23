@@ -1,3 +1,4 @@
+import {isRun} from './run-core.mjs';
 import {duelHelp} from './duel.mjs';
 import {firstStep} from './first-play.mjs';
 import {islandRank,islandRankKey} from './island-rank.mjs';
@@ -10,7 +11,7 @@ import {rankCancel,rankSelect} from './leaderboard-client.mjs';
 import {numberRankKey} from './number-difficulty.mjs';
 import {gameSession,entryDifficulty} from './game-session.mjs';
 export function mountGameDifficulty(id,api,run){
- const duel=api.duel;
+ const duel=api.duel,race=isRun(id);
  let count=countRun(id);
  const config=key=>{
   const current=gameSettings(id,key);
@@ -20,7 +21,7 @@ export function mountGameDifficulty(id,api,run){
   if(id==='double-tiles'&&key==='hard')current.seconds=240;
   return current;
  };
- let difficulty=duel?.incoming?.d||entryDifficulty(location.search),clock=null,timedOut=false,settings=config(difficulty),session=gameSession(settings.seconds);
+ let difficulty=duel?.incoming?.d||(race?'sprint':entryDifficulty(location.search)),clock=null,timedOut=false,settings=config(difficulty),session=gameSession(settings.seconds);
  const{root,el,btn,msg,replace}=api,events=['click','submit','keydown','input','change'];
  const waitForInput=()=>settings.seconds>0&&id!=='reaction-signal'&&(!duel?.active||duel.version>=4);
  const removeGuard=()=>events.forEach(type=>root.removeEventListener(type,guard,true));
@@ -41,13 +42,20 @@ export function mountGameDifficulty(id,api,run){
   session.start();duel?.startClock();updateClock();
  }
  function tick(){if(session.expired)expire();else if(session.running)updateClock();}
- function hud(){const box=el('div',{class:'universal-hud'},el('strong',{},(duel?.active?'대결 · ':'')+difficulties[difficulty].label),msg('','small-note'),btn(duel?.active?'대결 중단':'난이도 바꾸기',intro,'button secondary'));box.setAttribute('data-difficulty-hud','');return box;}
- function result(title,detail){session.complete();clearInterval(clock);clock=null;removeGuard();api.result(title,detail+' · '+difficulties[difficulty].label,launch);root.scrollIntoView({block:'start',behavior:'instant'});if(duel?.active)duel.finish(()=>launch(true),intro,timedOut);
- else{const actions=root.querySelector('.actions');actions?.append(btn('난이도 바꾸기',intro,'button secondary'));if(duel)actions?.append(btn('친구 대결 시작',()=>launch(true),'button secondary'));}}
+ function hud(){
+  if(race)return duel?.active?el('div',{class:'universal-hud'},el('strong',{},'친구 대결'),btn('대결 중단',intro,'button secondary')):null;
+  const box=el('div',{class:'universal-hud'},el('strong',{},(duel?.active?'대결 · ':'')+difficulties[difficulty].label),msg('','small-note'),btn(duel?.active?'대결 중단':'난이도 바꾸기',intro,'button secondary'));box.setAttribute('data-difficulty-hud','');return box;}
+ function result(title,detail){session.complete();clearInterval(clock);clock=null;removeGuard();api.result(title,race?detail:detail+' · '+difficulties[difficulty].label,launch);root.scrollIntoView({block:'start',behavior:'instant'});if(duel?.active)duel.finish(()=>launch(true),intro,timedOut);
+ else{const actions=root.querySelector('.actions');if(!race)actions?.append(btn('난이도 바꾸기',intro,'button secondary'));if(duel)actions?.append(btn('친구 대결 시작',()=>launch(true),'button secondary'));}}
  function intro(){stop();rankCancel();settings=config(difficulty);
  if(islandRank(id))rankSelect(islandRankKey(id,difficulty));
  const invite=duel?.invitation(difficulty,launch);
  if(duel?.incoming){replace(invite,(isMission(id)||Object.hasOwn(duelHelp,id))?null:msg(settings.description+(settings.seconds?' · 제한 '+settings.seconds+'초':''),'small-note'));api.onReset(intro);return;}
+ if(race){
+  replace(el('h2',{class:'start-heading'},settings.description),msg(firstStep[id],'start-tip'),
+   btn('게임 시작',launch),api.quickRules(),invite);
+  api.onReset(intro);return;
+ }
  const group=el('fieldset',{class:'difficulty-picker'},el('legend',{},'난이도 선택'));for(const[key,d]of Object.entries(difficulties)){const b=btn(d.label,()=>{difficulty=key;const url=new URL(location.href);url.searchParams.delete('play');url.searchParams.set('difficulty',key);history.replaceState(null,'',url.pathname+url.search+url.hash);intro();},'difficulty-option');b.dataset.difficulty=key;b.setAttribute('aria-pressed',String(key===difficulty));group.append(b);}replace(el('h2',{class:'start-heading'},'난이도 선택'),group,msg(settings.description,'difficulty-description'),btn(difficulties[difficulty].label+' · 게임 시작',launch),settings.seconds?msg((id==='reaction-signal'?'신호 대기부터 ':'첫 조작부터 ')+settings.seconds+'초 · 이후에는 다른 화면에서도 시간이 흐릅니다.','small-note'):null,msg(firstStep[id],'start-tip'),api.quickRules(),invite);if(id==='number-rush')rankSelect(numberRankKey(difficulty));api.onReset(intro);}
  function launch(friend=false){stop();count=countRun(id);timedOut=false;
   const paired=friend===true&&!!duel;

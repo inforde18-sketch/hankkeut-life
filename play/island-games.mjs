@@ -33,5 +33,5 @@ export const islands=[
 export const islandIds=islands.map(g=>g.id);
 for(const g of islands){
  g.icon='✦';g.color='mint';g.sources=[];
- g.explain.push('일반 게임은 난이도별 공개 순위에 자동 참여합니다. 시간은 첫 조작부터 서버에서 재며, 시작 준비와 플레이는 각각 30분 이내여야 기록을 등록할 수 있어요. 친구 대결은 공개 순위에 반영하지 않아요.');
+ g.explain.push((g.raceMode?'모두 같은 조건으로 출발해 게임별로 하나의 순위에 참여합니다.':'일반 게임은 난이도별 공개 순위에 자동 참여합니다.')+' 시간은 첫 조작부터 서버에서 재며, 시작 준비와 플레이는 각각 30분 이내여야 기록을 등록할 수 있어요. 친구 대결은 공개 순위에 반영하지 않아요.');
 }

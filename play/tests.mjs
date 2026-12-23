@@ -124,7 +124,7 @@ assert.equal((await response('/sns/old/')).status,410);
 assert.equal((await response('/not-a-game/')).status,404);assert.equal((await response('/games/color-spot')).status,200);
 const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,54);assert.equal(status.testCount,20);assert.equal(status.contentCount,74);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
 assert(!Object.keys(pages.routes).some(p=>p.startsWith('/articles/')));assert.deepEqual(meta.articles,[]);
-for(const [id,key]of [['color-spot','color-spot-level'],['memory-grid','memory-grid-level'],['box-pusher','box-pusher-level'],['number-rush','number-rush'],...islandIds.map(id=>[id,id])]){const html=pages.routes['/games/'+id+'/'].body;assert(html.includes('data-rank-nickname'));assert(!html.includes('data-rank-optin'));assert(html.includes('data-leaderboard-game="'+key+'"'));assert(html.includes('완료 후 닉네임·기록·등록 시각이 자동 공개됩니다.'));}
+for(const [id,key]of [['color-spot','color-spot-level'],['memory-grid','memory-grid-level'],['box-pusher','box-pusher-level'],['number-rush','number-rush'],...islandIds.map(id=>[id,['roof-dash','neon-drive'].includes(id)?id+'-sprint':id])]){const html=pages.routes['/games/'+id+'/'].body;assert(html.includes('data-rank-nickname'));assert(!html.includes('data-rank-optin'));assert(html.includes('data-leaderboard-game="'+key+'"'));assert(html.includes('완료 후 닉네임·기록·등록 시각이 자동 공개됩니다.'));}
 assert(pages.routes['/privacy/'].body.includes('별도의 동의 체크나 등록 버튼은 없습니다.'));
 // Every runtime import must share one release URL, including transitive dependencies.
 const entryVersion=pages.routes['/games/color-spot/'].body.match(/app\.mjs\?v=([a-f0-9]{12})/)[1];
@@ -136,6 +136,10 @@ const {gameSettings:builtSettings}=await import('../dist'+dir+'difficulty-catalo
 const {islandIds:builtIslands}=await import('../dist'+dir+'island-games.mjs?v='+entryVersion);
 for(const id of islandIds){
  assert(builtIslands.includes(id),id);
+ if(['roof-dash','neon-drive'].includes(id)){
+  assert.equal(builtSettings(id,'sprint').index,3);
+  for(const type of ['games','guides'])assert.doesNotMatch(pages.routes['/'+type+'/'+id+'/'].body,/난이도|쉬움|보통|어려움/);
+ }
  for(const d of ['easy','normal','hard'])assert.equal(builtSettings(id,d).id,id);
 }
 for(const file of pages.assets.filter(p=>p.endsWith('.mjs'))){

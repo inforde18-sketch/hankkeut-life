@@ -2,8 +2,17 @@ import assert from 'node:assert/strict';
 import {course,runner,raceControls,advance,distance,stage,speed,verifyRace} from './run-core.mjs';
 import {compare,formatRun,record,encode,decode} from './duel.mjs';
 
-for(const id of ['roof-dash','neon-drive'])for(let level=0;level<3;level++){
- const roof=id==='roof-dash';
+for(const id of ['roof-dash','neon-drive'])for(let level=0;level<4;level++){
+ const roof=id==='roof-dash',hearts=level===3?3:4-level;
+ if(level===3){
+  assert.equal(speed(0,level,roof),roof?7.5:8.4);
+  assert(speed(0,level,roof)>speed(0,2,roof));
+  const seed='1234567890abcdef',run=[52,2,0];
+  const current=encode(id,'sprint',seed,run,run,5);
+  assert.deepEqual(decode(id,current),{version:5,d:'sprint',seed,run,prior:run});
+  assert.equal(decode(id,encode(id,'easy',seed,run,null,5)),null);
+  assert.equal(decode(id,encode(id,'sprint',seed,run,null,4)),null);
+ }
  // Start with a move, then double-tap faster than the 100ms cooldown.
  const player=runner(course(id,level,31)),controls=raceControls(player),proof=[];
  const tick=()=>{const dir=controls.step();if(dir)proof.push(dir*player.t);};
@@ -42,7 +51,7 @@ for(const id of ['roof-dash','neon-drive'])for(let level=0;level<3;level++){
    }
    assert(advance(s,input));
    if(input)steps.push(s.t*input);
-   assert.equal(s.hearts,4-level,id+' '+level+' '+seed+' '+s.t);
+   assert.equal(s.hearts,hearts,id+' '+level+' '+seed+' '+s.t);
   }
   assert(s.items>0);
   if(!seed)continue;
@@ -60,4 +69,4 @@ for(const id of ['roof-dash','neon-drive'])for(let level=0;level<3;level++){
  assert(formatRun(id,run).includes('5개'));
  assert.deepEqual(decode(id,encode(id,'easy','1234567890abcdef',run,null,4)).run,run);
 }
-console.log('Endless races: 144 courses, 3 difficulties, 30+ minute survival, replay proof and item tie-breaks passed.');
+console.log('Endless races: 48 sprint courses + 144 legacy courses, 30+ minute survival, replay proof and item tie-breaks passed.');

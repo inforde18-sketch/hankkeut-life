@@ -1,18 +1,22 @@
 import {random} from './core.mjs';
 
 export const isRun=id=>id==='roof-dash'||id==='neon-drive';
+// 0..2 are retained for earlier challenges and any in-flight verified runs.
+export const sprintIndex=3;
 export const tickMs=20;
 export const stage=t=>1+Math.floor(t/500);
 // Each ten seconds of active play tightens the course. Diminishing increments retain
 // at least 42 ticks between roof hazards and 26 between traffic waves, even late on.
 export const speed=(t,level,roof)=>{
  const n=stage(t)-1;
+ if(level===sprintIndex)return (roof?7.5:8.4)+(roof?3.5:4.1)*n/(n+5);
  return 4+level+(roof?4.5:6)*n/(n+5);
 };
 export const distance=s=>Math.floor(s.x/12);
 export const height=s=>s.y/10;
 export function course(id,level,seed){
  const roof=id==='roof-dash';
+ const layout=level===sprintIndex?1:level;
  const next=random(id+':v1:'+level+':'+seed);
  const events=[];
  let pos=roof?465:730, lane=1;
@@ -22,7 +26,7 @@ export function course(id,level,seed){
    const roll=next(),index=events.length,pressure=index/(index+32);
    if(roof){
     const gap=roll<.48;
-    events.push({at:pos,gap,width:gap?80+level*12+Math.floor(100*pressure):46+Math.floor(22*pressure),
+    events.push({at:pos,gap,width:gap?80+layout*12+Math.floor(100*pressure):46+Math.floor(22*pressure),
       top:gap?1:48+Math.floor(23*pressure),
       target:next()<.3?153:92});
    }else{
@@ -31,14 +35,14 @@ export function course(id,level,seed){
     const overdue=lastBlocked.findIndex(i=>index-i>=4);
     let target=lane===1?(roll<.5?0:2):roll<pressure*.55?2-lane:1;
     if(overdue===target)target=3-lane-target;
-    if(overdue>=0||next()<[.1,.38,.62][level]+.36*pressure){
+    if(overdue>=0||next()<[.1,.38,.62][layout]+.36*pressure){
      block.push(3-lane-target);
      lastBlocked[block[1]]=index;
     }
     events.push({at:pos,block,target});
     lane=target;
    }
-   const span=roof?[538,502,480][level]-35*pressure:[555,505,455][level]-135*pressure;
+   const span=roof?[538,502,480][layout]-35*pressure:[555,505,455][layout]-135*pressure;
    pos+=Math.round(span+next()*98);
   }
  }
@@ -46,7 +50,7 @@ export function course(id,level,seed){
  return {roof,level,seed,events,extend};
 }
 export function runner(track){
- return {track,x:0,t:0,y:0,vy:0,jumps:0,lane:1,from:1,moved:-100,hearts:[4,3,2][track.level],
+ return {track,x:0,t:0,y:0,vy:0,jumps:0,lane:1,from:1,moved:-100,hearts:[4,3,2,3][track.level],
   items:0,flash:-100,spark:-100,next:0,speed:0,last:-10};
 }
 const inputGap=5;
