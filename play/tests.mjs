@@ -87,6 +87,16 @@ assert.match(rendered,/data-kst-day=/);
 const policy=measured.headers.get('Content-Security-Policy');
 assert(policy.includes("script-src 'self' "+beaconOrigin+";"));
 assert(policy.includes("connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum;"));
+for(const path of ['/games/roof-dash/','/games/neon-drive/']){
+ const current=pages.routes[path].body;
+ const prior=current.replace(/play-assets\/v-[a-f0-9]+\/app\.mjs/,'play-assets/v-old/app.mjs');
+ assert.notEqual(current,prior);
+ const stale=await onRequest({
+  request:new Request('https://piconori.pages.dev'+path),
+  env:{ASSETS:{fetch:async()=>new Response(prior,{headers:{'Content-Type':'text/html'}})}}
+ });
+ assert.equal(await stale.text(),await (await response(path)).text());
+}
 const fallback=await onRequest({request:new Request(measuredUrl),env:{ASSETS:{fetch:async()=>{throw Error('offline')}}}});
 assert.equal(await fallback.text(),await (await response(measuredPath)).text());
 assert(!(await response('/missing/')).headers.get('Content-Security-Policy').includes('cloudflareinsights'));
