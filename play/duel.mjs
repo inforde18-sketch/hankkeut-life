@@ -67,14 +67,17 @@ rule('tower-hanoi river-cargo river-team water-jugs pour-colors slide-eight maze
 rule('pipe-route','적은 회전 횟수','회');
 rule('lights-out','적게 누른 사람','회');
 rule('night-library last-train room-maker profile-card mini-sudoku typing-line word-search picture-logic make-twentyfour knight-path','짧은 완료 시간','초',false,false,8640000);
+rule('roof-dash neon-drive','멀리 달린 사람','m',true,false,99999999);
 rule('star-shutter','사진 다섯 장의 총점','점',true,true,500);
 rule('fruit-scale firefly-mail','실수 적은 순','회');
 rule('beacon-bay','설치와 철거가 적은 순','회');
 export const duelIds=Object.keys(metrics);
 const decimal=v=>(v/100).toFixed(2);
 const raceClock=new Set(['color-spot','memory-grid','box-pusher','snake-trail','brick-bounce','tap-target','mine-field','paddle-rally']);
-const sideScore={'flip-discs':'돌','dots-boxes':'땅','three-in-row':'전술 점수','four-in-row':'전술 점수'};
+const collectibles={'roof-dash':'별','neon-drive':'번개'};
+const sideScore={...collectibles,'flip-discs':'돌','dots-boxes':'땅','three-in-row':'전술 점수','four-in-row':'전술 점수'};
 function clockLabel(id){
+ if(collectibles[id])return '';
  if(metrics[id].unit==='초'||id==='reaction-signal')return '';
  return raceClock.has(id)?'마지막 성공':'완료';
 }
@@ -88,6 +91,7 @@ export function record(id,value,errors,elapsed,last,version){
 export function formatRun(id,[n,e,t]){
  const {unit,ties}=metrics[id];
  const detail=t?' · '+clockLabel(id)+' '+decimal(t)+'초':'';
+ if(collectibles[id])return n+'m · '+collectibles[id]+' '+e+'개';
  if(unit==='승패')return ['패배','무승부','승리'][n]+(t!==undefined&&sideScore[id]?' · '+sideScore[id]+' '+e:'')+detail;
  if(id==='color-code'&&n===0)return '미해결';
  const value=id==='paddle-rally'?n-5:unit==='초'?decimal(n):n;
@@ -119,7 +123,7 @@ export function decode(id,hash){
  if(sum!==check(id+'.'+parts.join('.'))||(v!=='1'&&v!=='3'&&v!=='4'&&!(v==='2'&&id==='snake-trail'))||!Object.hasOwn(difficulties,d)||!/^[a-f0-9]{16}$/.test(seed)||
   ![width,width*2].includes(raw.length)||!raw.every(n=>/^(0|[1-9]\d{0,7})$/.test(n)))return null;
  const nums=raw.map(Number),m=metrics[id];
- const cap=[m.cap,m.ties?99999:width===3&&sideScore[id]?1000:0,8640000];
+ const cap=[m.cap,collectibles[id]&&width===3?9999999:m.ties?99999:width===3&&sideScore[id]?1000:0,8640000];
  if(nums.some((n,i)=>n>cap[i%width]))return null;
  return {...(v==='1'?{}:{version:Number(v)}),d,seed,run:nums.slice(0,width),prior:nums.length===width*2?nums.slice(width):null};
 }

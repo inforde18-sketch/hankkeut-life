@@ -1,6 +1,7 @@
 import './first-play-tests.mjs';
 import {islandIds} from './island-games.mjs';
 import './island-tests.mjs';
+import './run-tests.mjs';
 import './card-save-tests.mjs';
 import './taste-round-tests.mjs';
 import './puzzle-help-tests.mjs';
@@ -33,7 +34,7 @@ import {onRequest} from '../functions/_middleware.js';
 const config=JSON.parse(await readFile('site.config.json','utf8'));
 assert.equal(config.siteExperience,'play');assert(config.siteClosed&&config.publicationPaused&&!config.ads.enabled&&!config.social.enabled);
 for(const[path,expected]of [['content/articles.json','fc8148d53ed9691f9f8e2bf65746b1eb618a4a90'],['content/queue.json','543b9b98ed4b52a6830fc3e461ac12d1d8f7c63e']]){const b=await readFile(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),expected,'Original content changed');}
-assert.deepEqual(games.map(g=>g.id),[...GAME_IDS,...NEW_GAME_IDS,...MORE_GAME_IDS,...islandIds,...newPreferenceTests.map(t=>t.id),...preferenceTests.map(t=>t.id)]);assert.equal(games.length,72);
+assert.deepEqual(games.map(g=>g.id),[...GAME_IDS,...NEW_GAME_IDS,...MORE_GAME_IDS,...islandIds,...newPreferenceTests.map(t=>t.id),...preferenceTests.map(t=>t.id)]);assert.equal(games.length,74);
 assert.equal(kstDate(new Date('2026-12-12T14:59:59Z')),'2026-12-12');assert.equal(kstDate(new Date('2026-12-12T15:00:00Z')),'2026-12-13');
 let puzzleChecks=0;
 for(let n=0;n<120;n++){
@@ -96,7 +97,7 @@ assert.match(await (await response('/ads.txt')).text(),/^google\.com, pub-\d{16}
 assert.equal((await response('/ads.txt','POST')).status,410);
 const actualNow=Date.now;
 try { for(const [instant,expected]of [['2026-12-12T14:59:59Z','2026-12-12'],['2026-12-12T15:00:00Z','2026-12-13']]) {Date.now=()=>Date.parse(instant);assert((await (await response('/games/number-rush/')).text()).includes('data-kst-day="'+expected+'"'));} } finally {Date.now=actualNow;}
-assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,72);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,72);
+assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/games/')).length,74);assert.equal(Object.keys(pages.routes).filter(p=>p.startsWith('/guides/')).length,74);
 for(const[path,route]of Object.entries(pages.routes)){
  assert.equal((await response(path)).status,200,path);const head=await response(path,'HEAD');assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal((await response(path,'POST')).status,path==='/sns/'?410:405);
  if(!route.type.startsWith('text/html'))continue;assert(route.body.includes('lang="ko"'));assert.equal((route.body.match(/<h1[ >]/g)||[]).length,1);assert(!/undefined|googlesyndication|api\.openai\.com|onclick=/.test(route.body));
@@ -111,7 +112,7 @@ for(const path of ['/sns','/sns/','/sns/?utm_source=ig','/sns/index.html']){
 }
 assert.equal((await response('/sns/old/')).status,410);
 assert.equal((await response('/not-a-game/')).status,404);assert.equal((await response('/games/color-spot')).status,200);
-const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,52);assert.equal(status.testCount,20);assert.equal(status.contentCount,72);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
+const status=await (await response('/api/publication-status')).json();assert.equal(status.gameCount,54);assert.equal(status.testCount,20);assert.equal(status.contentCount,74);assert.equal(status.publicArticleCount,0);assert.equal(status.nextRelease,null);
 assert(!Object.keys(pages.routes).some(p=>p.startsWith('/articles/')));assert.deepEqual(meta.articles,[]);
 for(const [id,key]of [['color-spot','color-spot-level'],['memory-grid','memory-grid-level'],['box-pusher','box-pusher-level'],['number-rush','number-rush'],...islandIds.map(id=>[id,id])]){const html=pages.routes['/games/'+id+'/'].body;assert(html.includes('data-rank-nickname'));assert(!html.includes('data-rank-optin'));assert(html.includes('data-leaderboard-game="'+key+'"'));assert(html.includes('완료 후 닉네임·기록·등록 시각이 자동 공개됩니다.'));}
 assert(pages.routes['/privacy/'].body.includes('별도의 동의 체크나 등록 버튼은 없습니다.'));
@@ -120,7 +121,7 @@ const entryVersion=pages.routes['/games/color-spot/'].body.match(/app\.mjs\?v=([
 for(const file of pages.assets.filter(p=>p.endsWith('.mjs'))){const source=await readFile('dist'+file,'utf8');for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/[^'"]+\.mjs([^'"]*)['"]/g))assert.equal(match[1],'?v='+entryVersion,'Mixed or unversioned runtime import: '+file);}
 const app=await readFile('play/app.mjs','utf8');assert(!/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/.test(app));
 assert(!(await readFile('.github/workflows/free-publish.yml','utf8')).includes('schedule:'));
-console.log(`Playground checks passed: 52 games + 20 tests / 72 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
+console.log(`Playground checks passed: 54 games + 20 tests / 74 guides; ${puzzleChecks} unique daily puzzles; 27 room combinations; story branches; safe SVG text; all internal links; retired articles & comment POST blocked; 34+6 source archive unchanged.`);
 
 import {traceWater} from './pipe-game.mjs';
 import {pipes as randomPipes} from './random-puzzles.mjs';

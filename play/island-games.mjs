@@ -1,4 +1,6 @@
+import {races} from './run-games.mjs';
 export const islands=[
+ ...races,
  {id:'star-shutter',name:'유성 사진관',category:'순발력 게임',tag:'타이밍 별 셔터',time:'약 30초',
  desc:'별이 노란 프레임 한가운데 닿는 순간 찰칵! 다섯 장의 사진으로 점수를 겨뤄요.',
  how:['별 출발을 누르면 별이 좌우로 왕복합니다.','별의 중심이 노란 프레임에 들어오면 촬영을 누르세요.','다섯 장을 찍으면 합계가 나옵니다. 프레임 밖은 0점이에요.'],

@@ -26,6 +26,7 @@ for(const id of islandIds)for(let level=0;level<3;level++){
  a.forEach((v,i)=>assert.notDeepEqual(v,b[i]));
  for(let seed=0;seed<100;seed++){
   const r=make(seed);
+  if(r.events){assert.deepEqual(r.events,make(seed).events);continue;}
   assert.deepEqual(r,make(seed));
   if(id==='fruit-scale'){
    assert.equal(new Set(r.map(o=>o.total)).size,3);
@@ -59,4 +60,4 @@ for(const id of islandIds)for(let level=0;level<3;level++){
   }
  }
 }
-console.log('4 games × 3 levels × 100 seeds verified');
+console.log('6 games × 3 levels × 100 seeds verified');

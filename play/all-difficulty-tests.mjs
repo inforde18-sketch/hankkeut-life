@@ -8,7 +8,7 @@ import * as E from './extra-core.mjs';
 import {numberChallenge,numberRank,numberRankKey} from './number-difficulty.mjs';
 import {numberBoard,feedback} from './core.mjs';
 import {verifyProof,rankedGames} from '../lib/leaderboard.mjs';
-assert.equal(OTHER_DIFFICULTY_IDS.length,49);
+assert.equal(OTHER_DIFFICULTY_IDS.length,51);
 assert.deepEqual([...OTHER_DIFFICULTY_IDS].sort(),games.filter(g=>g.kind!=='test'&&!levelGames[g.id]).map(g=>g.id).sort());
 for(const id of OTHER_DIFFICULTY_IDS){const settings=['easy','normal','hard'].map(d=>gameSettings(id,d));assert.equal(new Set(settings.map(v=>v.description)).size,3,id);assert(settings.every(v=>v.seconds>=0));}
 let cases=0;
@@ -38,4 +38,4 @@ for(const d of ['easy','normal','hard'])for(let k=0;k<12;k++){
 }
 assert.deepEqual(numberChallenge('2026-12-13').board,numberBoard('2026-12-13'));
 for(const d of ['easy','normal','hard']){const b=[1,1,0,2,0,0,0,0,0];assert(!b[D.ticMove(b,d)]);if(d!=='easy')assert.equal(D.ticMove(b,d),2);const board=Array(42).fill(0);board[35]=board[36]=board[37]=1;assert(!board[D.connectMove(board,d)]);if(d!=='easy')assert.equal(D.connectMove(board,d),3);const rev=C.reverseStart();assert(C.reverseMoves(rev,2).includes(D.reverseMove(rev,d)));assert(!C.boxesStart().edges[D.dotsMove(C.boxesStart(),d)]);const pawn=D.pawnMove(C.pawnStart(),d);assert(C.pawnMoves(C.pawnStart(),2).some(m=>m.join()===pawn.join()));}
-console.log('All-game difficulty checks passed: 49 remaining games × 3 settings; '+cases+' generated solvable sets, legal AI moves, number proof lengths and normal records preserved.');
+console.log('All-game difficulty checks passed: 51 remaining games × 3 settings; '+cases+' generated solvable sets, legal AI moves, number proof lengths and normal records preserved.');

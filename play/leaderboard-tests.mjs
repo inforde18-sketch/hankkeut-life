@@ -113,7 +113,7 @@ assert.equal((await call('/publish',{runId:waitId,nickname:'첫입력',consent:t
 const {islandRanks,islandRankKey}=await import('./island-rank.mjs');
 const {islandRound}=await import('./island-core.mjs');
 const {openingId,chooseSeed}=await import('./rank-opening.mjs');
-assert.equal(Object.keys(islandRanks).length,12);
+assert.equal(Object.keys(islandRanks).length,18);
 function solveBasket({k,values,total},picks=[],start=0){
  if(picks.length===k)return picks.reduce((s,i)=>s+values[i],0)===total?picks:null;
  for(let i=start;i<values.length;i++){
@@ -121,6 +121,7 @@ function solveBasket({k,values,total},picks=[],start=0){
   if(found)return found;
  }
 }
+const {runner,advance,distance}=await import('./run-core.mjs');
 let islandTime=activated+3600000;
 for(const [game,rank] of Object.entries(islandRanks)){
  const {id,index,difficulty}=rank;
@@ -137,7 +138,14 @@ for(const [game,rank] of Object.entries(islandRanks)){
  assert.notEqual(openingId(game,chooseSeed(game,firstOpening)),firstOpening);
  const board=islandRound(id,index,seed);
  let steps,score,errors=0,invalid;
- if(id==='star-shutter'){
+ if(rank.collect){
+  const s=runner(board);steps=[];
+  while(s.hearts){
+   const input=s.t===0?1:0;
+   advance(s,input);if(input)steps.push(s.t);
+  }
+  steps.push(-s.t);invalid=[0,-s.t];score=distance(s);errors=s.items;
+ }else if(id==='star-shutter'){
   steps=board.map(p=>Math.round((p.reverse?1-p.center:p.center)*p.duration));
   steps[0]=0;score=400;errors=1;invalid=[-1,...steps.slice(1)];
  }else if(id==='firefly-mail'){
@@ -160,7 +168,7 @@ for(const [game,rank] of Object.entries(islandRanks)){
  assert.equal((await call('/finish',finishData,activateAt-1)).r.status,409);
  assert.equal((await call('/activate',{runId},activateAt)).r.status,200);
  assert.equal((await call('/activate',{runId},activateAt+1)).r.status,409);
- if(id==='star-shutter'||id==='firefly-mail')assert.equal((await call('/finish',finishData,activateAt+1000)).r.status,400);
+ if(rank.collect||id==='star-shutter'||id==='firefly-mail')assert.equal((await call('/finish',finishData,activateAt+1000)).r.status,400);
  for(const bad of [invalid,steps.slice(0,-1),[...steps,0],[],Array(2001).fill(0)]){
   assert.equal((await call('/finish',{runId,proof:{version:1,steps:bad}},done)).r.status,400);
  }
@@ -178,7 +186,7 @@ for(const [game,rank] of Object.entries(islandRanks)){
  }
  // A different player beats this score, while the same player's worse score is filtered.
  const add=(player,value,e,ms)=>sql.prepare('INSERT INTO play_rank_entries(id,player,game,nickname,score,errors,elapsed,created) VALUES (?,?,?,?,?,?,?,?)')
-   .run(crypto.randomUUID(),player,game,'비교기록',value,e,ms,done);
+   .run(crypto.randomUUID(),player,game,'비교기록',value,e,ms,done+(rank.collect?1:0));
  const better=rank.direction==='DESC'?1:-1;
  add(crypto.randomUUID(),score+better,8,90000);
  add(ownerCookie.split('=')[1],score-better,0,100);
@@ -186,8 +194,8 @@ for(const [game,rank] of Object.entries(islandRanks)){
  add(crypto.randomUUID(),score,errors+1,1000);
  const byDay=async()=> (await call('?game='+game+'&period=day',null,done)).value.entries;
  const ordered=await byDay();
- assert.equal(ordered.length,4);assert.equal(ordered[1].id,runId);
- assert.equal(ordered[2].elapsed,41000);
+ assert.equal(ordered.length,4);assert.equal(ordered[rank.collect?2:1].id,runId);
+ assert.equal(ordered[rank.collect?3:2].elapsed,41000);
  cookie='noldagam_player='+crypto.randomUUID();
  assert.equal((await call('/remove',{entryId:runId},done)).r.status,404);
  cookie=ownerCookie;
@@ -195,5 +203,5 @@ for(const [game,rank] of Object.entries(islandRanks)){
  assert.ok(!(await byDay()).some(entry=>entry.id===runId));
  islandTime=done+60000;
 }
-console.log('Island ranking passed: 12 boards, 5 periods, first action, scoring, invalid actions, tie order, duplicate publish and owner removal.');
+console.log('Island ranking passed: 18 boards, 5 periods, first action, scoring, invalid actions, tie order, duplicate publish and owner removal.');
 sql.close();console.log('Leaderboard checks passed: SQLite persistence, empty lists, proof replay, ownership, difficulty-separated automatic ranks, KST periods, per-player best, idempotence, invalid nicknames, limits, removal, safe failure. Fixtures are local only.');

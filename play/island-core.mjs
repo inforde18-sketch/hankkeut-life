@@ -1,3 +1,4 @@
+import {isRun,course} from './run-core.mjs';
 import {random,shuffle} from './core.mjs';
 const range=n=>Array.from({length:n},(_,i)=>i);
 function combinations(items,k,visit,start=0,selected=[]){
@@ -65,6 +66,7 @@ export function lighthouse(size,rocks){
  return {size,rocks,rays,all,solution};
 }
 export function islandRound(id,level,seed){
+ if(isRun(id))return course(id,level,seed);
  const rng=random(id+'-'+level+'-'+seed);
  if(id==='star-shutter'){
   return shuffle([18,28,38,48,58,68,78],rng).slice(0,5).map(x=>({
@@ -93,6 +95,7 @@ export function islandRound(id,level,seed){
  throw Error('알 수 없는 게임');
 }
 export function opening(id,r){
+ if(isRun(id))return [r.events.slice(0,3)];
  if(id==='star-shutter')return [r[0].center];
  if(id==='firefly-mail')return [r.paths[0]];
  if(id==='fruit-scale')return [r[0].values,r[0].total];

@@ -44,4 +44,4 @@ for(const d of ['easy','normal','hard']){
 assert.ok(ladders>0);
 assert.equal(soloGoals('double-tiles','normal',true),2048);
 assert.equal(soloGoals('knight-path','normal',true),25);
-console.log('First play checks passed: 52 tips, deep links, solo/duel goals, 10 knight paths, '+ladders+' word ladders.');
+console.log('First play checks passed: 54 tips, deep links, solo/duel goals, 10 knight paths, '+ladders+' word ladders.');

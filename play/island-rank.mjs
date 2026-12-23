@@ -2,6 +2,8 @@ import {islands} from './island-games.mjs';
 import {difficulties} from './level-rules.mjs';
 
 const rules={
+ 'roof-dash':{heading:'거리',unit:'m',direction:'DESC',extra:'별',collect:true,rule:'거리순으로 겨뤄요. 같은 거리라면 별이 많은 순이에요. 유효 조작 1,999회까지 등록돼요.'},
+ 'neon-drive':{heading:'거리',unit:'m',direction:'DESC',extra:'번개',collect:true,rule:'거리순으로 겨뤄요. 같은 거리라면 번개가 많은 순이에요. 유효 조작 1,999회까지 등록돼요.'},
  'star-shutter':{heading:'총점',unit:'점',direction:'DESC',extra:'틀 밖',rule:'총점이 높을수록 좋아요. 동점이면 틀 밖 촬영이 적은 순, 그다음은 완료 시간순이에요.'},
  'firefly-mail':{heading:'실수',unit:'회',direction:'ASC',extra:'다시 보기',rule:'실수가 적을수록 좋아요. 동점이면 다시 보기가 적은 순, 그다음은 완료 시간순이에요.'},
  'fruit-scale':{heading:'실수',unit:'회',direction:'ASC',rule:'무게 확인에 실패한 횟수가 적을수록 좋아요. 동점이면 더 빨리 마친 기록이 앞서요.'},

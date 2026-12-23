@@ -1,3 +1,4 @@
+import {mountRace} from './run-app.mjs';
 import {islandRankKey,shotPause,stepLimit} from './island-rank.mjs';
 import {rankStart,rankActivate,rankFinish,rankSelect} from './leaderboard-client.mjs';
 import {fresh} from './replay.mjs';
@@ -36,6 +37,7 @@ export async function mountIsland(id,api){
    rankFinish({version:1,steps}).finally(()=>buttons.forEach(b=>{if(b.isConnected)b.disabled=false;}));
   }
  }
+ if(puzzle.events)return mountRace(api,puzzle,{begin,log,finish});
  const totalText=(i,n,name)=>name+' '+(i+1)+' / '+n;
  const action=(label,fn)=>btn(label,fn,'button');
  const track=el('span',{class:'isle-track'});
